@@ -1,56 +1,78 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BodyPassport для специалистов · тарифы</title><link rel="icon" href="icons/logo.svg">
-<meta name="description" content="Видеотест движения по камере телефона для кинезиотерапевтов, тренеров, массажистов и студий. Карта мышц, было → стало, тест клиента из дома.">
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BodyPassport для специалистов · тарифы</title><link rel="icon" type="image/png" href="icons/bp7-64.png"><link rel="apple-touch-icon" href="icons/bp7-apple-180.png"><link rel="canonical" href="https://www.bodypassport.app/pricing">
+<meta name="theme-color" content="#161617">
+<meta property="og:title" content="BodyPassport для специалистов"><meta property="og:image" content="https://www.bodypassport.app/img/og.jpg"><meta property="og:url" content="https://www.bodypassport.app/pricing">
+<meta name="description" content="Замер осанки по четырём фото и отчёт клиенту с вашим именем. 7 дней PRO бесплатно, дальше $9 в месяц.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F4F0E8;--navy:#1E2533;--lime:#C6E84B;--coral:#E8765A;--sub:#6E6A63;--line:#D8D0C2}
-*{box-sizing:border-box}body{font:16px/1.5 Onest,system-ui,sans-serif;background:var(--bg);color:#1C1B19;margin:0}
-main{max-width:860px;margin:0 auto;padding:28px 18px 60px}h1{font-size:30px;letter-spacing:-.03em;line-height:1.15;margin:8px 0}h2{font-size:22px;margin:40px 0 12px;letter-spacing:-.02em}
-.caps{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--coral)}.sub{color:var(--sub)}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.card{background:#fff;border-radius:22px;padding:18px}
-.card h3{margin:0 0 4px;font-size:17px}.card p{margin:6px 0;font-size:14px}.card ul{margin:8px 0 0;padding-left:18px;font-size:14px}.card li{margin:4px 0}
-.plan{display:flex;flex-direction:column}.plan .price{font-size:24px;font-weight:800;margin:6px 0 2px}.plan.pro{background:var(--navy);color:#fff}.plan.pro .sub{color:#C9CDD6}
-.tag{display:inline-block;background:var(--lime);color:#1C1B19;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700}
-.btn{display:block;text-align:center;margin-top:auto;padding:14px;border-radius:16px;background:var(--navy);color:#fff;text-decoration:none;font-weight:600}.plan.pro .btn{background:var(--lime);color:#1C1B19}
-.note{background:var(--lime);border-radius:18px;padding:14px 16px;font-size:15px;margin-top:16px}
-</style></head><body><main>
-<div class="caps">BodyPassport для специалистов · бета</div>
-<h1>Видеотест движения, который объясняет клиенту, зачем ему к вам</h1>
-<p class="sub">Телефон на полу, клиент приседает 2–5 минут. Вы получаете углы и асимметрии, карту вероятных перегрузок и слабых мышц, свою гипотезу и назначение в одном отчете, а через месяц сравнение «было → стало».</p>
-<div class="note"><b>Бета:</b> тариф Про бесплатно для всех специалистов до 31 декабря 2026. Клиентам тест бесплатен всегда.</div>
+:root{color-scheme:dark;--bg:#161617;--card:#212124;--card2:#141416;--ink:#F5F5F7;--sub:#A1A1A6;--mute:#86868B;--line:rgba(255,255,255,.08);--acc:#0EA5E9;--ok:#30D158;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}body{font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.011em;background:var(--bg);color:var(--ink);margin:0;-webkit-font-smoothing:antialiased}
+main{max-width:920px;margin:0 auto;padding:36px 20px 64px}a{color:var(--acc);text-decoration:none}
+.eye{font-size:15px;font-weight:500;color:#98989D;margin:0 0 12px}
+h1{font-size:clamp(34px,8vw,56px);line-height:1.05;letter-spacing:-.045em;font-weight:700;margin:0}
+h1 span,h2 span{background:linear-gradient(180deg,#F5F5F7 0%,#8E8E93 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(26px,5vw,36px);line-height:1.1;letter-spacing:-.035em;font-weight:700;margin:64px 0 18px}
+.lead{font-size:18px;line-height:1.5;color:var(--sub);margin:18px 0 0;max-width:34em}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:linear-gradient(180deg,#262629 0%,#1F1F22 100%);border:1px solid rgba(255,255,255,.06);border-radius:28px;padding:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 40px rgba(0,0,0,.25)}
+.card h3{margin:0;font-size:19px;font-weight:600;letter-spacing:-.02em}.card p{margin:8px 0 0;font-size:15px;color:var(--sub)}
+ul.l{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px;font-size:15px;color:#E5E5EA}ul.l li{position:relative;padding-left:17px}
+ul.l li:before{content:'';position:absolute;left:0;top:8px;width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.note{border-radius:22px;padding:16px 20px;background:var(--card);border:1px solid var(--line);font-size:15px;line-height:1.5;margin-top:22px;color:#E5E5EA}
+.note.ok{background:rgba(48,209,88,.08);border-color:rgba(48,209,88,.3)}
+.plan{display:flex;flex-direction:column}.price{display:flex;align-items:baseline;gap:8px;margin:14px 0 2px}.price .mono{font:600 40px var(--mono);letter-spacing:-.02em}.price small{color:var(--mute);font-size:15px}
+.plan.pro{border:1px solid rgba(14,165,233,.45);background:radial-gradient(120% 80% at 50% 0%,rgba(14,165,233,.16),transparent 60%),linear-gradient(180deg,#262629,#1C1C1E)}
+.tag{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:9999px;font-size:12.5px;font-weight:600;background:rgba(14,165,233,.15);color:var(--acc);margin-left:8px;vertical-align:middle}
+.btn{display:flex;align-items:center;justify-content:center;height:52px;margin-top:22px;border-radius:9999px;border:1px solid rgba(255,255,255,.18);color:#fff;font-weight:600;font-size:16px}
+.plan.pro .btn{border:0;color:#00131D;background:linear-gradient(180deg,#45C3F5 0%,#0EA5E9 52%,#0A92CF 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 14px 40px rgba(14,165,233,.3)}
+.plan .grow{flex:1}
+.top{position:sticky;top:0;z-index:5;background:rgba(22,22,23,.78);-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);border-bottom:1px solid rgba(255,255,255,.06);padding-top:env(safe-area-inset-top)}
+.top div{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:12px;height:60px;padding:0 16px}
+.top a.back{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#2C2C2E;color:var(--ink)}
+.top img{width:28px;height:28px;border-radius:7px}.top b{font-size:17px;font-weight:600;letter-spacing:-.02em;flex:1}
+.top .go{height:40px;padding:0 18px;border-radius:9999px;background:var(--acc);color:#00131D;font-weight:600;font-size:14px;display:inline-flex;align-items:center}
+.auth{display:flex;gap:16px;align-items:center}.auth img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;filter:grayscale(.2)}
+.foot{margin-top:48px;padding-top:22px;border-top:1px solid rgba(255,255,255,.06);display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--mute)}.foot a{color:inherit}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:0}
+</style></head><body>
+<header class="top"><div><a class="back" href="/" id="back" aria-label="Назад"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></a><img src="icons/bp7-64.png" alt=""><b>Тарифы</b><a class="go" href="/?pro=1">Попробовать</a></div></header>
+<main>
+<p class="eye">BodyPassport для специалистов</p>
+<h1>7 дней PRO бесплатно.<br><span>Дальше $9 в месяц.</span></h1>
+<p class="lead">Сфотографируйте клиента с четырёх сторон. Через пять минут у вас цифры по осанке, а у клиента отчёт с вашим именем. Через месяц снимите снова и покажите, что изменилось.</p>
+<div class="note" data-beta><b>Пока идёт бета, всё бесплатно.</b> Клиенты не платят никогда.</div>
 
-<h2>Кому и зачем</h2>
-<div class="grid">
-<div class="card"><h3>Кинезиотерапевт, реабилитолог, ЛФК</h3><p class="sub">Найти причину боли в соседнем звене и доказать прогресс.</p>
-<ul><li>Шаблоны «Колено», «Поясница», «Шея и плечи»</li><li>Три слоя: измерено, гипотеза, назначение</li><li>Тест из дома для онлайн-клиентов</li><li>Было → стало, напоминание о ретесте</li></ul></div>
-<div class="card"><h3>Персональный тренер</h3><p class="sub">Продать пакет на первой встрече и удержать клиента наглядным прогрессом.</p>
-<ul><li>«Первичный скрининг» за 3 минуты</li><li>Понятный отчет клиенту картинкой</li><li>Было → стало каждые 4–6 недель</li></ul></div>
-<div class="card"><h3>Массажист, остеопат, мануальный терапевт</h3><p class="sub">Понять, где работать сегодня, и показать клиенту, что изменилось.</p>
-<ul><li>«Осанка до и после сеанса» за минуту, без приседаний</li><li>Карта зон спереди, сзади и в 3D</li><li>Отчет и упражнения на дом</li></ul></div>
-<div class="card"><h3>Тренер по бегу и спорту</h3><p class="sub">Найти асимметрии и слабые звенья до травмы.</p>
-<ul><li>Шаблон «Бег»: на одной ноге, на носок, боком</li><li>Сравнение левой и правой стороны</li><li>Запись движения: схема и 3D-фигура</li></ul></div>
-<div class="card"><h3>Студия, клиника, зал</h3><p class="sub">Один стандарт оценки для всей команды.</p>
-<ul><li>Единые протоколы</li><li>Общая база клиентов</li><li>Отчет с логотипом студии</li></ul></div>
-</div>
-
+<section data-paid hidden>
 <h2>Тарифы</h2>
 <div class="grid">
-<div class="card plan"><h3>Старт</h3><div class="price">0 $</div><p class="sub">Попробовать на своих клиентах</p>
-<ul><li>До 5 клиентов</li><li>Все протоколы теста</li><li>Карта мышц, гипотеза, назначение</li><li>Отчет клиенту</li><li>Запись движения: схема и 3D</li><li>Напоминание о ретесте, резервная копия</li></ul>
-<p></p><a class="btn" href="/">Начать</a></div>
-<div class="card plan pro"><h3>Про <span class="tag">в бете бесплатно</span></h3><div class="price">15 $ / мес</div><p class="sub">или 144 $ в год (2 месяца в подарок)</p>
-<ul><li>Все из Старт</li><li>Без лимита клиентов</li><li>Тест клиента из дома по ссылке, результат приходит вам зашифрованным</li><li>Было → стало: сравнение с прошлой оценкой</li><li>Повторяемость последних тестов</li></ul>
-<p></p><a class="btn" href="https://t.me/BodyPassport_bot?start=pro">Подключить Про</a></div>
-<div class="card plan"><h3>Студия <span class="tag">скоро</span></h3><div class="price">39 $ / мес</div><p class="sub">до 5 специалистов, далее 7 $ за каждого</p>
-<ul><li>Все из Про для каждого специалиста</li><li>Общая база клиентов</li><li>Единые протоколы команды</li><li>Отчет с логотипом студии</li></ul>
-<p></p><a class="btn" href="https://t.me/BodyPassport_bot?start=studio">В лист ожидания</a></div>
+<div class="card plan"><h3>Пробный</h3><div class="price"><span class="mono">$0</span><small>7 дней</small></div><p>Всё, что есть в PRO, на ваших клиентах.</p>
+<ul class="l"><li>Клиенты и замеры без ограничений</li><li>Ретесты, домашка и онлайн-тест по ссылке</li><li>Карта не нужна, списаний нет</li></ul>
+<span class="grow"></span><a class="btn" href="/?pro=1">Начать бесплатно</a></div>
+<div class="card plan pro"><h3>PRO</h3><div class="price"><span class="mono">$9</span><small>в месяц</small></div><p>Чтобы работать дальше после 7 дней.</p>
+<ul class="l"><li>Новые клиенты, замеры, ретесты и домашка</li><li>Ваш логотип, PDF и отчёт по ссылке</li><li>«До и после» для каждого</li><li><span class="mono">$90</span> за год, если платить сразу: два месяца в подарок</li></ul>
+<span class="grow"></span><a class="btn" href="https://app.lava.top/products/4ffb6883-76b0-46f9-b109-b2fe71c0f3a2/af840345-4288-4395-b221-2044c7fdc255" target="_blank" rel="noopener">Перейти на PRO</a></div>
+</div>
+<div class="note">Через 7 дней без PRO открываются только сохранённые клиенты и отчёты: новых клиентов, замеров, ретестов и домашки нет. Данные не удаляются. Кто начал пробный до 10 ноября 2026 года, у того он идёт до своей даты.</div>
+<div class="note ok"><b>Пять коллег, и ваш PRO бесплатный.</b> Пригласите до 5 коллег. За каждого месяц PRO, когда он начнёт работать: сделает 3 теста в разные дни со своего телефона или оплатит PRO. С каждой оплаты коллеги 20% два года идут на ваш счёт: 5 коллег на PRO покрывают ваш PRO целиком. Свой второй аккаунт не засчитывается.</div>
+</section>
+
+<h2>Кому подойдёт</h2>
+<div class="grid">
+<div class="card"><h3>Кинезиотерапевт, реабилитолог</h3><p>Цифры в начале курса и в конце. Клиент видит, что плечи выровнялись, и не верит на слово.</p></div>
+<div class="card"><h3>Персональный тренер</h3><p>На первой встрече показали, с чем будете работать. Через месяц показали результат. С этим проще продлить занятия.</p></div>
+<div class="card"><h3>Массажист, остеопат</h3><p>После курса у клиента на руках фото до и после. Их легко переслать подруге вместе с вашим телефоном.</p></div>
 </div>
 
-<h2>Коротко о главном</h2>
+<h2>Частые вопросы</h2>
 <div class="grid">
-<div class="card"><h3>Где хранятся данные клиентов</h3><p>В браузере на вашем телефоне. Видео не записывается: сохраняется только скелет. Результаты из дома идут к вам зашифрованными, сервер их не читает.</p></div>
-<div class="card"><h3>Это диагностика?</h3><p>Нет. Камера измеряет кинематику: углы и асимметрии. Мышцы на карте выводятся по правилам и цепям как гипотеза, которую вы подтверждаете или правите.</p></div>
-<div class="card"><h3>Как оплатить</h3><p>Во время беты оплата не нужна. После беты подключение через <a href="https://t.me/BodyPassport_bot?start=pro">@BodyPassport_bot</a>. Отменить можно в любой момент.</p></div>
+<div class="card"><h3>Где хранятся фото?</h3><p>Фото, точки и выводы хранятся на вашем телефоне. Отчет и домашка клиенту по ссылке уходят зашифрованными: прочитать их можно только по ссылке. Копию базы можно сохранить файлом с паролем.</p></div>
+<div class="card"><h3>Это диагноз?</h3><p>Нет. Приложение меряет углы на фото и пишет, с какой погрешностью. Выводы делаете вы, в отчёте они подписаны «гипотеза специалиста». Это не медицинское заключение.</p></div>
+<div class="card" data-paid hidden><h3>Что будет, если перестать платить?</h3><p>Ничего не пропадёт. Все замеры останутся у вас, повторные снова будут доступны для пяти клиентов.</p></div>
+<div class="card" data-paid hidden><h3>Как оплатить?</h3><p>Картой через <a href="https://app.lava.top/products/4ffb6883-76b0-46f9-b109-b2fe71c0f3a2/af840345-4288-4395-b221-2044c7fdc255" target="_blank" rel="noopener">lava.top</a>, в долларах или рублях. В кабинете нажмите «Перейти на PRO» и укажите почту: PRO включится сразу после оплаты. Отменить можно когда угодно.</p></div>
 </div>
-<p class="sub" style="margin-top:30px;font-size:14px">Методика: Рифат Аюпов, биомеханик, кинезиотерапевт. <a href="/privacy">Конфиденциальность</a></p>
-</main></body></html>
+
+<h2>Кто делает</h2>
+<div class="card auth"><img src="img/rifat.jpg" alt="Рифат Аюпов" width="64" height="64"><div><h3>Рифат Аюпов</h3><p style="margin:2px 0 6px">Биомеханик, кинезиотерапевт, автор методики и разработчик BodyPassport</p><a href="https://t.me/RifatAiupov">Написать в Telegram: @RifatAiupov</a></div></div>
+<div class="foot"><a href="/privacy">Конфиденциальность</a><a href="/terms">Соглашение</a><a href="/licenses">Лицензии</a><span style="margin-left:auto">© BodyPassport</span></div>
+</main><script src="js/pricing-mode.js"></script></body></html>
