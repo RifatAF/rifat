@@ -267,7 +267,7 @@ function slotWidget(s, left = Infinity) {
     ${bar(s.used, s.max, full)}${full ? '<div style="font-size:13px;margin-top:8px">Лимит ведения. Первые тесты новых клиентов без лимита.</div>' : ''}
     ${buy(`PRO без лимита · ${PRO_PRICE}`)}</div></div>`;
 }
-export async function proHome(query = '', pulled = null) { setSession(MODES.SPEC); syncAutoCalib().catch(() => {}); if (device.webgl2) preload3D(); // схемы в карточках и отчетах рисуются по 3D-модели
+export async function proHome(query = '', pulled = null) { setSession(MODES.SPEC); syncAutoCalib().catch(() => {}); managerPush().catch(() => {}); if (device.webgl2) preload3D(); // схемы в карточках и отчетах рисуются по 3D-модели
   track('pro_open');
   localStorage.setItem('bp_mode', 'pro');
   const lc = await legacyCount().catch(() => 0);
@@ -1807,4 +1807,24 @@ async function repeatability(list, clientId) {
    <div class="pad"><div class="card" style="background:${okN === rows.length ? 'var(--ok-s)' : 'var(--short-s)'}"><b>Стабильно: ${okN} из ${rows.length} показателей</b><div style="font-size:13px;color:var(--sub);margin-top:4px">Стабильно — разброс между тестами не больше погрешности съемки. Для проверки сделай 3 теста подряд с той же постановкой телефона.</div></div>
    <div class="card" style="margin-top:10px">${rows.map(r => `<div class="row" style="margin-top:8px;font-size:14px"><span style="flex:1">${r.n}</span><span style="font-variant-numeric:tabular-nums;font-size:13px">${r.v.map(x => fmt(x) + r.u).join(' / ')}</span><span class="badge" style="margin-left:8px;background:${r.ok ? 'var(--ok-s)' : 'var(--over-s)'};color:${r.ok ? 'var(--ok-t)' : 'var(--over)'}">±${fmt(r.range / 2)}${r.u}</span></div>`).join('') || '<p class="sub">Нет общих показателей.</p>'}</div></div></div>`);
   $('#back').onclick = () => clientCard(clientId);
+}
+
+// ---------- менеджер владельца (только администратор, по галочке в «Администрировании») ----------
+// Сводка кабинета для своего менеджера: клиенты и оценки без фото, поз и картинок. Отправляется не чаще раза в 10 минут.
+const slim = (v, d = 0) => {
+  if (v == null || typeof v === 'number' || typeof v === 'boolean') return v;
+  if (typeof v === 'string') return v.startsWith('data:') || v.length > 4000 ? undefined : v;
+  if (v instanceof Blob || v instanceof ArrayBuffer || ArrayBuffer.isView(v) || d > 4) return undefined;
+  if (Array.isArray(v)) return v.length > 200 ? undefined : v.map(x => slim(x, d + 1)).filter(x => x !== undefined);
+  if (typeof v === 'object') { const o = {}; for (const [k, x] of Object.entries(v)) { if (/photo|image|img|pose|frame|thumb|video|blob|canvas|keypoint|landmark/i.test(k)) continue; const y = slim(x, d + 1); if (y !== undefined) o[k] = y; } return o; }
+  return undefined;
+};
+export async function managerPush(force) {
+  const u = meSync(); if (!u || !u.admin || localStorage.getItem('bp_mgr') !== '1') return null;
+  const last = +(localStorage.getItem('bp_mgr_at') || 0); if (!force && Date.now() - last < 6e5) return null;
+  const [clients, asses] = await Promise.all([all('clients'), all('assessments')]);
+  const data = { at: Date.now(), clients: clients.filter(c => !c.demo).map(c => slim(c)), assessments: asses.filter(a => a.clientId !== 'demo').map(a => slim(a)) };
+  const r = await fetch('/api/manager?a=cabinet', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status);
+  localStorage.setItem('bp_mgr_at', String(Date.now())); return data.clients.length;
 }

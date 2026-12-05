@@ -150,4 +150,5 @@ export const publicUser = u => { if (!u) return u; const p = effectivePlan(u);
     trial: !!p.trial, trialClients: newTerms(u) && !terms3(u) ? TRIAL_CLIENTS : null, locked: !p.beta && p.plan === 'start', trialUntil: u.trialUntil || null, trialEndedBy: u.trialEndedBy || null, trialEndSeen: !!u.trialEndSeen, paidEver: !!u.paidEver,
     balance: u.balance || 0, balanceLog: (u.balanceLog || []).slice(-20), refBonus: (u.refBonus || []).length }; };
 
-export async function currentUser(req) { const uid = sessionUid(req); return uid ? loadUser(uid) : null; }
+// __asUser ставит только api/manager.js при внутреннем вызове (снаружи такое поле в запрос не попадает)
+export async function currentUser(req) { if (req.__asUser) return req.__asUser; const uid = sessionUid(req); return uid ? loadUser(uid) : null; }
