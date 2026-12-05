@@ -267,7 +267,7 @@ function slotWidget(s, left = Infinity) {
     ${bar(s.used, s.max, full)}${full ? '<div style="font-size:13px;margin-top:8px">Лимит ведения. Первые тесты новых клиентов без лимита.</div>' : ''}
     ${buy(`PRO без лимита · ${PRO_PRICE}`)}</div></div>`;
 }
-export async function proHome(query = '', pulled = null) { setSession(MODES.SPEC); syncAutoCalib().catch(() => {}); managerPush().catch(() => {}); if (device.webgl2) preload3D(); // схемы в карточках и отчетах рисуются по 3D-модели
+export async function proHome(query = '', pulled = null) { setSession(MODES.SPEC); syncAutoCalib().catch(() => {}); managerPush().catch(() => {}); managerInbox().catch(() => {}); if (device.webgl2) preload3D(); // схемы в карточках и отчетах рисуются по 3D-модели
   track('pro_open');
   localStorage.setItem('bp_mode', 'pro');
   const lc = await legacyCount().catch(() => 0);
@@ -1828,3 +1828,44 @@ export async function managerPush(force) {
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status);
   localStorage.setItem('bp_mgr_at', String(Date.now())); return data.clients.length;
 }
+
+// Команды менеджера кабинету (POST /api/manager?a=command): выполняются, пока кабинет администратора открыт.
+const CL_FIELDS = ['first', 'last', 'dob', 'sex', 'height', 'weight', 'hand', 'activity', 'complaints', 'notes', 'phone'];
+const toTime = s => { const t = typeof s === 'number' ? s : Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(String(s)) ? s + 'T10:00:00' : s); if (!Number.isFinite(t)) throw new Error('дата: ' + s); return t; };
+async function findClient(x) {
+  const cs = (await all('clients')).filter(c => !c.demo);
+  if (x.id) { const c = cs.find(c => c.id === x.id); if (c) return c; }
+  const n = String(x.name || x.client || '').trim().toLowerCase(); if (!n) throw new Error('нужен id или name клиента');
+  const hit = cs.filter(c => c.name.toLowerCase() === n); const part = hit.length ? hit : cs.filter(c => c.name.toLowerCase().includes(n));
+  if (part.length !== 1) throw new Error(part.length ? 'несколько клиентов: ' + part.map(c => c.name).join(', ') : 'нет клиента «' + n + '»');
+  return part[0];
+}
+async function runManagerCommand(c) {
+  const x = c.args || {};
+  if (c.op === 'client_add') { if (!x.first && !x.name) throw new Error('нужно имя');
+    const [f, ...l] = String(x.name || '').trim().split(/\s+/), cl = { id: uid(), created: Date.now(), first: x.first || f, last: x.last ?? l.join(' ') };
+    for (const k of CL_FIELDS) if (x[k] != null && k !== 'first' && k !== 'last') cl[k] = String(x[k]);
+    cl.leg = cl.hand || 'R'; cl.name = [cl.first, cl.last].filter(Boolean).join(' '); await put('clients', cl); return 'Клиент добавлен: ' + cl.name + ' (' + cl.id + ')'; }
+  const cl = await findClient(x);
+  if (c.op === 'client_update') { const f = x.fields || {}; for (const k of CL_FIELDS) if (f[k] != null) cl[k] = String(f[k]);
+    if (f.hand) cl.leg = cl.hand; cl.name = [cl.first, cl.last].filter(Boolean).join(' ') || cl.name; await put('clients', cl); return 'Обновлен: ' + cl.name; }
+  if (c.op === 'note') { cl.notes = [cl.notes, String(x.text || '').trim()].filter(Boolean).join('\n'); await put('clients', cl); return 'Заметка добавлена: ' + cl.name; }
+  if (c.op === 'retest') { const t = toTime(x.date), last = (await all('assessments')).filter(a => a.clientId === cl.id).sort((p, q) => q.date - p.date)[0];
+    if (last) { last.nextDate = t; last.retestSet = true; last.draft = false; await put('assessments', last); } else { cl.plannedRetest = t; await put('clients', cl); }
+    syncReminders().catch(() => {}); return 'Ретест ' + cl.name + ': ' + fmtDate(t); }
+  if (c.op === 'visit_add') { const t = toTime(x.at || x.date); cl.visits = (cl.visits || []).concat({ id: uid(), t, done: !!x.done }); await put('clients', cl); syncReminders().catch(() => {}); return 'Визит ' + cl.name + ': ' + new Date(t).toLocaleString('ru'); }
+  if (c.op === 'visit_done') { const t = x.at ? toTime(x.at) : null, v = (cl.visits || []).filter(v => !v.done).sort((p, q) => Math.abs((t || Date.now()) - p.t) - Math.abs((t || Date.now()) - q.t))[0];
+    if (!v) throw new Error('нет открытых визитов'); v.done = true; await put('clients', cl); return 'Визит отмечен: ' + cl.name; }
+  throw new Error('неизвестная команда ' + c.op);
+}
+let mgrBusy = false;
+export async function managerInbox() {
+  const u = meSync(); if (mgrBusy || !u || !u.admin || localStorage.getItem('bp_mgr') !== '1') return 0; mgrBusy = true; let n = 0;
+  try { const r = await fetch('/api/manager?a=inbox'); if (!r.ok) return 0;
+    for (const c of await r.json()) { let ok = true, result; try { result = await runManagerCommand(c); } catch (e) { ok = false; result = e.message; }
+      await fetch('/api/manager?a=done', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: c.id, ok, result }) }); n++; }
+    if (n) { localStorage.removeItem('bp_mgr_at'); await managerPush(true).catch(() => {}); toast('Менеджер: выполнено команд ' + n); }
+  } finally { mgrBusy = false; }
+  return n;
+}
+setInterval(() => { if (document.visibilityState === 'visible' && localStorage.getItem('bp_mode') === 'pro') managerInbox().catch(() => {}); }, 60000);
