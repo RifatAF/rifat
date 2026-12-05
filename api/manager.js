@@ -55,18 +55,19 @@ export default async function handler(req, res) {
     if (req.method !== 'GET') return res.status(405).json({ error: 'method' });
     const u = await byKey(req);
     if (!u) return res.status(401).json({ error: 'нужен ключ менеджера: Authorization: Bearer <ключ из Администрирования>' });
-    const days = Math.max(1, Math.min(90, +req.query.days || 30));
+    const days = Math.max(1, Math.min(90, +req.query.days || 14));
     if (a === 'users') return res.status(200).json({ users: await users() });
     if (a === 'stats') return res.status(200).json(await inner(ev, { a: 'stats', days: String(days) }, u));
-    if (a === 'feedback') return res.status(200).json(await inner(feedback, { days: String(Math.max(days, 90)) }, u));
+    if (a === 'feedback') return res.status(200).json(await inner(feedback, { days: String(+req.query.days || 30) }, u));
     if (a === 'cabinet') { const c = await load(CAB); return c ? res.status(200).json(c) : res.status(404).json({ error: 'кабинет ещё не отправлял сводку' }); }
     if (a === 'summary' || a === '') {
-      const [us, st, fb, cab] = await Promise.all([users(), inner(ev, { a: 'stats', days: String(days) }, u), inner(feedback, { days: '90' }, u), load(CAB)]);
+      // сводка легкая (участники и кабинет): события и отзывы читают сотни файлов и не укладываются в лимит Worker, их берут отдельно
+      const [us, cab] = await Promise.all([users(), load(CAB)]);
       const real = us.filter(x => !x.own), now = Date.now();
       const counts = { users: real.length, specialists: real.filter(x => x.role === 'specialist').length, pro: real.filter(x => x.plan === 'pro').length,
         paidEver: real.filter(x => x.paidEver).length, trial: real.filter(x => x.trialUntil > now).length, new7d: real.filter(x => x.created > now - 7 * 864e5).length,
         active7d: real.filter(x => x.lastLogin > now - 7 * 864e5).length };
-      return res.status(200).json({ at: now, site: 'bodypassport.app', counts, users: us, stats: st, feedback: fb, cabinet: cab });
+      return res.status(200).json({ at: now, site: 'bodypassport.app', counts, users: us, cabinet: cab, more: ['?a=stats&days=14', '?a=feedback&days=30'] });
     }
     return res.status(400).json({ error: 'неизвестный запрос', a: ['summary', 'users', 'stats', 'feedback', 'cabinet'] });
   } catch (e) { console.error('manager', e); return res.status(500).json({ error: 'server' }); }
