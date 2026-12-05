@@ -12,9 +12,10 @@ import relay from '../api/relay.js';
 import remind from '../api/remind.js';
 import share from '../api/share.js';
 import store from '../api/store.js';
+import trainer from '../api/trainer.js';
 import vercel from '../vercel.json';
 
-const API = { auth, calib, cron, ev, feedback, lava, norms, relay, remind, share, store };
+const API = { auth, calib, cron, ev, feedback, lava, norms, relay, remind, share, store, trainer };
 
 // заголовки из vercel.json: источник вида «/(voice|img)/(.*)» превращается в регулярное выражение
 const RULES = (vercel.headers || []).map(h => ({ re: new RegExp('^' + h.source.replace(/\/:(\w+)\*/g, '/(.*)') + '$'), headers: h.headers.filter(x => !/^x-vercel/i.test(x.key)) }));
