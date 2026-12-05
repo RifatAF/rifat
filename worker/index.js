@@ -7,6 +7,7 @@ import cron from '../api/cron.js';
 import ev from '../api/ev.js';
 import feedback from '../api/feedback.js';
 import lava from '../api/lava.js';
+import manager from '../api/manager.js';
 import norms from '../api/norms.js';
 import relay from '../api/relay.js';
 import remind from '../api/remind.js';
@@ -15,7 +16,7 @@ import store from '../api/store.js';
 import trainer from '../api/trainer.js';
 import vercel from '../vercel.json';
 
-const API = { auth, calib, cron, ev, feedback, lava, norms, relay, remind, share, store, trainer };
+const API = { auth, calib, cron, ev, feedback, lava, manager, norms, relay, remind, share, store, trainer };
 
 // заголовки из vercel.json: источник вида «/(voice|img)/(.*)» превращается в регулярное выражение
 const RULES = (vercel.headers || []).map(h => ({ re: new RegExp('^' + h.source.replace(/\/:(\w+)\*/g, '/(.*)') + '$'), headers: h.headers.filter(x => !/^x-vercel/i.test(x.key)) }));

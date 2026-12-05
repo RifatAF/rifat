@@ -2137,6 +2137,10 @@ export async function adminScreen(back) {
       <label class="row" style="margin-top:6px;gap:10px"><input type="checkbox" class="check" id="sesc" ${localStorage.getItem('bp_session_ctl') === '1' ? 'checked' : ''}><span style="flex:1;font-size:15px">Контрольный повтор сразу после первого теста</span></label></div>
      <label class="card row" style="align-items:flex-start"><input type="checkbox" class="check" id="calm" ${calibOn() ? 'checked' : ''}><div style="flex:1"><b style="font-size:15px">Калибровка</b><div class="sub" style="font-size:13px">Выключена: клиентам и специалистам не показываются анкеты и вопросы калибровки, сервер не принимает пары тестов и случаи.</div></div></label>
      <label class="card row" style="align-items:flex-start"><input type="checkbox" class="check" id="noev" ${noev ? 'checked' : ''}><div style="flex:1"><b style="font-size:15px">Не учитывать мои действия</b><div class="sub" style="font-size:13px">На этом устройстве ваши тесты и клики не попадают в статистику</div></div></label>
+     <div class="card"><b>Менеджер на компьютере</b><p class="sub" style="font-size:13px;margin-top:4px">Ваш менеджер (VS Code) читает участников, тарифы, статистику, отзывы и сводку этого кабинета по ключу. Ключ дает только чтение; новый ключ отключает старый.</p>
+      <label class="row" style="margin-top:10px;gap:10px"><input type="checkbox" class="check" id="mgrc" ${localStorage.getItem('bp_mgr') === '1' ? 'checked' : ''}><span style="flex:1;font-size:15px">Отправлять сводку кабинета: клиенты и оценки без фото</span></label>
+      <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn line" id="mgrk" style="height:44px;flex:1">Новый ключ</button><button class="btn line" id="mgrs" style="height:44px;flex:1">Отправить сейчас</button><button class="btn line" id="mgro" style="height:44px;flex:1">Отключить</button></div>
+      <p class="sub" id="mgrt" style="font-size:13px;margin-top:8px">${localStorage.getItem('bp_mgr_at') ? 'Сводка отправлена ' + new Date(+localStorage.getItem('bp_mgr_at')).toLocaleString('ru') : 'Сводка еще не отправлялась'}</p></div>
      <div class="group">
       <button class="row-link" id="ausers">${ic('user-plus', 's')}<span>Участники</span>${ic('chevron-right', 's chev')}</button>
       <button class="row-link" id="afun">${ic('info', 's')}<span>Статистика и отзывы</span>${ic('chevron-right', 's chev')}</button>
@@ -2156,6 +2160,16 @@ export async function adminScreen(back) {
   $('#dsm').onchange = e => import('./ds.js').then(m => m.setDS(e.target.checked ? 'matte' : 'v3'));
   $('#fullm').onchange = e => { localStorage.setItem('bp_full', e.target.checked ? '1' : '0'); toast(e.target.checked ? 'Полная версия включена' : 'Основа: быстрый тест'); };
   $('#sesm').onchange = e => localStorage.setItem('bp_session_mode', e.target.checked ? '1' : '0'); $('#sesc').onchange = e => localStorage.setItem('bp_session_ctl', e.target.checked ? '1' : '0');
+  const mgrSend = async () => { try { const n = await (await import('./pro.js')).managerPush(true); $('#mgrt').textContent = n == null ? 'Включите галочку выше' : 'Отправлено клиентов: ' + n + ', ' + new Date().toLocaleString('ru'); } catch (e) { $('#mgrt').textContent = 'Не получилось: ' + e.message; } };
+  $('#mgrc').onchange = e => { localStorage.setItem('bp_mgr', e.target.checked ? '1' : '0'); if (e.target.checked) mgrSend(); };
+  $('#mgrs').onclick = mgrSend;
+  $('#mgrk').onclick = async () => { if (!confirm('Создать новый ключ? Старый перестанет работать у менеджера.')) return;
+    try { const r = await fetch('/api/manager?a=newkey', { method: 'POST' }); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status);
+      const env = 'BP_URL=https://' + location.host + '/api/manager\nBP_KEY=' + j.key;
+      try { await navigator.clipboard.writeText(env); toast('Ключ скопирован для .env'); } catch (e) {}
+      prompt('Вставьте в .env менеджера (показывается один раз):', env.replace('\n', ' ')); } catch (e) { toast('Не получилось: ' + e.message); } };
+  $('#mgro').onclick = async () => { if (!confirm('Отключить менеджера? Ключ и сводка кабинета на сервере удалятся.')) return;
+    const r = await fetch('/api/manager?a=off', { method: 'POST' }); localStorage.setItem('bp_mgr', '0'); toast(r.ok ? 'Менеджер отключен' : 'Ошибка ' + r.status); adminScreen(back); };
   $('#afun').onclick = () => funnelScreen();
   $('#acal').onclick = () => calibInbox(() => adminScreen(back));
   $('#anorm').onclick = () => normsScreen(() => adminScreen(back));
