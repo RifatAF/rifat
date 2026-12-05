@@ -1,13 +1,16 @@
 // Менеджер владельца (VS Code и т.п.) читает всё о BodyPassport по одному ключу: участники и тарифы, статистика, отзывы
 // и сводка кабинета специалиста (клиенты без фото), которую кабинет владельца отправляет сам, если это включено.
-// Ключ создаёт администратор в «Администрировании»; сервер хранит только его хеш. Ключ даёт только чтение.
+// Ключ создаёт администратор в «Администрировании»; сервер хранит только его хеш. Ключ даёт чтение и запись:
+// тарифы участников, режимы приложения и команды кабинету (клиенты, ретесты, визиты, заметки).
 import crypto from 'node:crypto';
 import { put, get, del } from './_store.js';
-import { currentUser, isAdmin, allUsers, noStats, effectivePlan, loadUser } from './_session.js';
+import { currentUser, isAdmin, allUsers, noStats, effectivePlan, loadUser, saveUser, saveApp, loadApp, APP } from './_session.js';
 import ev from './ev.js';
 import feedback from './feedback.js';
 
-const KEY = 'manager/key.json', CAB = 'manager/cabinet.json', MAX_CAB = 3_000_000;
+const KEY = 'manager/key.json', CAB = 'manager/cabinet.json', CMD = 'manager/commands.json', MAX_CAB = 3_000_000;
+// команды кабинету (выполняет кабинет администратора, когда открыт): см. runCommand в js/pro.js
+const CAB_OPS = ['client_add', 'client_update', 'retest', 'visit_add', 'visit_done', 'note'];
 const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 async function readAll(st) { const ch = []; for await (const c of st) ch.push(Buffer.from(c)); return Buffer.concat(ch).toString('utf8'); }
@@ -47,14 +50,45 @@ export default async function handler(req, res) {
     if (req.method === 'POST' && (a === 'newkey' || a === 'cabinet' || a === 'off')) {
       const u = await currentUser(req); if (!isAdmin(u)) return res.status(403).json({ error: 'только администратор' });
       if (a === 'newkey') { const key = crypto.randomBytes(30).toString('base64url'); await save(KEY, { h: sha(key), uid: u.id, at: Date.now() }); return res.status(200).json({ key }); }
-      if (a === 'off') { await Promise.all([KEY, CAB].map(n => del(n).catch(() => null))); return res.status(200).json({ ok: true }); }
+      if (a === 'off') { await Promise.all([KEY, CAB, CMD].map(n => del(n).catch(() => null))); return res.status(200).json({ ok: true }); }
       const raw = typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {});
       if (raw.length > MAX_CAB) return res.status(413).json({ error: 'сводка больше 3 МБ' });
       await save(CAB, { at: Date.now(), uid: u.id, data: body(req) }); return res.status(200).json({ ok: true });
     }
-    if (req.method !== 'GET') return res.status(405).json({ error: 'method' });
+    // кабинет забирает команды менеджера и отчитывается (вход по cookie)
+    if (a === 'inbox' || a === 'done') {
+      const u = await currentUser(req); if (!isAdmin(u)) return res.status(403).json({ error: 'только администратор' });
+      const q = (await load(CMD)) || [];
+      if (a === 'inbox') return res.status(200).json(q.filter(c => c.status === 'new'));
+      if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
+      const b = body(req), c = q.find(x => x.id === String(b.id || '')); if (!c) return res.status(404).json({ error: 'нет такой команды' });
+      Object.assign(c, { status: b.ok === false ? 'failed' : 'done', result: String(b.result || '').slice(0, 2000), doneAt: Date.now() });
+      await save(CMD, q); return res.status(200).json(c);
+    }
     const u = await byKey(req);
     if (!u) return res.status(401).json({ error: 'нужен ключ менеджера: Authorization: Bearer <ключ из Администрирования>' });
+    if (req.method === 'POST') {
+      const b = body(req);
+      if (a === 'setplan') { // тариф участника: start | pro | studio на days дней (по умолчанию 30)
+        if (!['start', 'pro', 'studio'].includes(b.plan)) return res.status(400).json({ error: 'plan: start | pro | studio' });
+        const all = b.id ? null : await allUsers(), t = b.id ? await loadUser(String(b.id)) : all.find(x => x.email && x.email.toLowerCase() === String(b.email || '').toLowerCase());
+        if (!t) return res.status(404).json({ error: 'нет такого участника (id или email)' });
+        const days = Number.isFinite(+b.days) && b.days != null ? Math.max(0, Math.min(400, +b.days)) : 30;
+        t.plan = b.plan; t.planUntil = b.plan === 'start' ? 0 : Math.max(Date.now(), t.planUntil || 0) + days * 864e5;
+        await saveUser(t); return res.status(200).json({ ok: true, id: t.id, plan: effectivePlan(t) });
+      }
+      if (a === 'appmode') { await loadApp(true); await saveApp(b.beta !== false); return res.status(200).json({ beta: APP.beta }); }
+      if (a === 'calibmode') { await loadApp(true); await saveApp(APP.beta, b.calib === true); return res.status(200).json({ calib: APP.calib }); }
+      if (a === 'command') { // команда кабинету: {op, ...}; результат: GET ?a=commands&id=
+        if (!CAB_OPS.includes(b.op)) return res.status(400).json({ error: 'op', ops: CAB_OPS });
+        const q = (await load(CMD)) || [], item = { id: crypto.randomUUID(), at: Date.now(), status: 'new', op: b.op, args: b };
+        q.push(item); await save(CMD, q.slice(-200)); return res.status(200).json(item);
+      }
+      return res.status(400).json({ error: 'неизвестное действие', a: ['setplan', 'appmode', 'calibmode', 'command'] });
+    }
+    if (req.method !== 'GET') return res.status(405).json({ error: 'method' });
+    if (a === 'commands') { const q = (await load(CMD)) || []; const id = req.query.id ? String(req.query.id) : null, st = req.query.status ? String(req.query.status) : null;
+      return res.status(200).json(q.filter(c => (!id || c.id === id) && (!st || c.status === st))); }
     const days = Math.max(1, Math.min(90, +req.query.days || 14));
     if (a === 'users') return res.status(200).json({ users: await users() });
     if (a === 'stats') return res.status(200).json(await inner(ev, { a: 'stats', days: String(days) }, u));
@@ -69,6 +103,6 @@ export default async function handler(req, res) {
         active7d: real.filter(x => x.lastLogin > now - 7 * 864e5).length };
       return res.status(200).json({ at: now, site: 'bodypassport.app', counts, users: us, cabinet: cab, more: ['?a=stats&days=14', '?a=feedback&days=30'] });
     }
-    return res.status(400).json({ error: 'неизвестный запрос', a: ['summary', 'users', 'stats', 'feedback', 'cabinet'] });
+    return res.status(400).json({ error: 'неизвестный запрос', a: ['summary', 'users', 'stats', 'feedback', 'cabinet', 'commands'] });
   } catch (e) { console.error('manager', e); return res.status(500).json({ error: 'server' }); }
 }
