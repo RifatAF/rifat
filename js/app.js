@@ -61,6 +61,10 @@ window.addEventListener('bp-login', () => claimLegacy());
 const tests = () => JSON.parse(localStorage.getItem(K('bp_tests')) || '[]');
 const saveTest = t => { const a = tests(); a.push(t); localStorage.setItem(K('bp_tests'), JSON.stringify(a.slice(-20))); backupSoon(); };
 const bot = () => C.booking + '?start=app_' + encodeURIComponent(REF);
+// платный первый шаг: разбор результата с автором, 30 минут, $9 (Lava). Ссылка с сайта rifataiupov.com: ?for=me
+const CONSULT_URL = 'https://app.lava.top/products/ed5a6dc1-b672-4568-945f-043a38a3d152';
+const consultCard = where => `<a class="card row" href="${CONSULT_URL}" target="_blank" rel="noopener" data-consult="${where}" style="text-decoration:none;color:inherit;align-items:center;gap:12px;margin-top:var(--s3)"><div style="flex:1"><b>Разобрать результат с автором методики</b><p class="sub" style="font-size:14px;margin-top:4px;line-height:1.4">30 минут, онлайн или очно, $9. Не станет понятнее, что делать, верну деньги.</p></div>${ic('chevron-right', 's')}</a>`;
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-consult]'); if (a) { try { track('consult_click', { c: a.dataset.consult }, false); } catch (x) {} } });
 // v2.0: Гипертонус (SHORT), Перерастяжение (HYPER), Слабая (WEAK); NT — мышца этим тестом не измерялась, «нормой» ее не называем
 const TONE_SPEC = { HYPER: ['Перерастяжение', 'var(--hyper)', 'var(--hyperS)', 'перегружена', 'Перерастяжение', 'var(--hyperT)'], SHORT: ['Гипертонус', 'var(--short)', 'var(--short-s)', 'зажата', 'Гипертонус', 'var(--short-t)'],
   WEAK: ['Слабая', 'var(--weak)', 'var(--weakS)', 'недорабатывает', 'Слабость', 'var(--weak-t)'], OK: ['Норма', 'var(--ok)', 'var(--ok-s)', 'норма', 'Норма', 'var(--ok-t)'], NT: ['Не измерено', 'var(--faint)', 'var(--line-2)', 'не измерено', 'Не измерено', 'var(--sub)'],
@@ -321,10 +325,12 @@ export function onboarding() {
   // лендинг для специалистов (ТЗ v4, п. 8): новым посетителям без приглашения и без своих тестов; тест для себя по ссылке внизу
   // «тест для себя» помнится только до закрытия вкладки: раньше флаг жил навсегда, и лендинг больше не открывался
   try { localStorage.removeItem('bp_self'); } catch (e) {}
+  // ссылка с сайта автора (?for=me): человек пришёл пройти тест сам, лендинг для специалистов ему не показываем
+  if (q.get('for') === 'me') { try { sessionStorage.setItem('bp_self', '1'); } catch (e) {} }
   const self = (() => { try { return sessionStorage.getItem('bp_self'); } catch (e) { return null; } })();
   // новый дизайн (Apple Matte): старый экран «тест для себя» открывается только по приглашению клиента или в старом дизайне
   // (галочка «Новый дизайн» в «Администрировании»)
-  if (!INV() && (isMatte() || (!tests().length && !localStorage.getItem('bp_acc') && !self)))
+  if (!INV() && q.get('for') !== 'me' && (isMatte() || (!tests().length && !localStorage.getItem('bp_acc') && !self)))
     return import('./landing.js').then(m => m.landing({ onTry: () => openPro(), onLogin: () => openPro(), onSelf: () => { try { sessionStorage.setItem('bp_self', '1'); } catch (e) {} onboarding(); } }));
   go(`<div class="scr welcome fade">
     <img class="welcome-bg" src="img/bp-hero-client.webp" alt="">
@@ -1396,6 +1402,7 @@ function moreSheet({ t, a }, top, hasPlan, only) {
   const row = (id, icon, text) => `<button class="row-link" id="${id}">${ic(icon, 's')}<span>${text}</span>${ic('chevron-right', 's chev')}</button>`;
   d.innerHTML = `<div><h2>Обзор</h2>${zones}${ba}${lim}<div style="margin:0 calc(-1 * var(--gutter))">${postureCard(a)}${iapCard(a)}</div>
     ${acc('Действия', `<div class="group">${row('shareRes', 'share', 'Поделиться результатом')}${top.length && !SHARED ? row('cal', 'bell', 'Напоминать в 20:00') : ''}${hasPlan ? row('again', 'rotate-ccw', SHARED ? 'Пройти свой тест' : 'Пройти тест заново') : ''}${INV() ? '' : `<a class="row-link" href="${bot()}" target="_blank">${ic('message-square', 's')}<span>Разобрать с автором методики</span>${ic('chevron-right', 's chev')}</a>`}</div>`)}
+    ${SHARED || INV() ? '' : consultCard('result')}
     ${SHARED ? '' : `<div style="margin-top:var(--s3)">${rateCard(String(t.date))}</div>`}
     <button class="btn" id="mx" style="margin-top:var(--s4)">Закрыть</button></div>`;
   document.body.appendChild(d); d.onclick = e => { if (e.target === d) close(); };
@@ -1552,7 +1559,7 @@ export function muscle(key) {
       ${st[1] ? `<p class="sub" style="font-size:14px">${st[1]}</p>` : ''}
       ${st[2] ? `<div class="card"><b>Самомассаж</b>${m.tool ? ` <span class="pill" style="min-height:28px;font-size:12px">${m.tool}</span>` : ''}<p style="font-size:15px;line-height:1.45;margin-top:6px">${st[2]}</p></div>` : ''}
       ${st[3].map(id => { const e = ex(id); n++; return `<div class="list-item exr" data-id="${id}">${hasFigure(id) ? `<span style="width:76px;flex:none;background:var(--surface-2);border-radius:12px;padding:2px">${exFigure(id)}</span>` : `<span class="round" style="background:var(--surface-2);flex:none">${ic('play', 's')}</span>`}<div style="flex:1"><b style="font-size:16px">${exLabel(e)}</b><div class="sub" style="font-size:13px">${[e.dose, e.durationSec + ' с'].filter(Boolean).join(' · ')}</div></div><span class="step-n">${n}</span></div>`; }).join('')}`).join('')}
-    ${INV() ? '' : `<a class="row-link" href="${bot()}" target="_blank" style="color:var(--focus);font-weight:600"><span>Разобрать вместе с автором методики</span>${ic('chevron-right', 's')}</a>`}
+    ${INV() ? '' : `<a class="row-link" href="${CONSULT_URL}" target="_blank" rel="noopener" data-consult="plan" style="color:var(--focus);font-weight:600"><span>Разобрать вместе с автором методики · $9</span>${ic('chevron-right', 's')}</a>`}
    </div>${all.length ? `<div class="dock"><button class="btn" id="go">${ic('play', 's')}Начать комплекс · ${totalMin(all.map(ex))} мин</button></div>` : ''}</div>`);
   const rs = Object.fromEntries(all.map(id => [id, reason]));
   $('#back').onclick = map; app.querySelectorAll('.exr').forEach(el => el.onclick = () => workout([el.dataset.id], rs)); if ($('#go')) $('#go').onclick = () => workout(all, rs);
