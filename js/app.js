@@ -62,7 +62,7 @@ const tests = () => JSON.parse(localStorage.getItem(K('bp_tests')) || '[]');
 const saveTest = t => { const a = tests(); a.push(t); localStorage.setItem(K('bp_tests'), JSON.stringify(a.slice(-20))); backupSoon(); };
 const bot = () => C.booking + '?start=app_' + encodeURIComponent(REF);
 // платный первый шаг: разбор результата с автором, 30 минут, $9 (Lava). Ссылка с сайта rifataiupov.com: ?for=me
-const CONSULT_URL = 'https://app.lava.top/products/ed5a6dc1-b672-4568-945f-043a38a3d152/494a58ac-f6f4-4809-ae29-e215d697327e?currency=USD';
+const CONSULT_URL = 'https://rifataiupov.com/?book=1&utm_source=bodypassport&utm_campaign=app_result';
 const consultCard = where => `<a class="card row" href="${CONSULT_URL}" target="_blank" rel="noopener" data-consult="${where}" style="text-decoration:none;color:inherit;align-items:center;gap:12px;margin-top:var(--s3)"><div style="flex:1"><b>Разобрать результат с автором методики</b><p class="sub" style="font-size:14px;margin-top:4px;line-height:1.4">30 минут, онлайн или очно, $9. Не станет понятнее, что делать, верну деньги.</p></div>${ic('chevron-right', 's')}</a>`;
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-consult]'); if (a) { try { track('consult_click', { c: a.dataset.consult }, false); } catch (x) {} } });
 // v2.0: Гипертонус (SHORT), Перерастяжение (HYPER), Слабая (WEAK); NT — мышца этим тестом не измерялась, «нормой» ее не называем
@@ -322,6 +322,8 @@ async function resultLink() { return location.origin + location.pathname + '#r='
 // ---------- 1. знакомство ----------
 export function onboarding() {
   setSession(MODES.SELF);
+  // ссылка с сайта автора (?for=me): сразу быстрый тест (4 фото + полуприсед) и краткий отчет с записью на разбор; один раз за открытие страницы
+  if (q.get('for') === 'me' && !INV() && !window.__pubOnce) { window.__pubOnce = 1; return import('./quick.js').then(m => m.publicTest()).catch(e => toast('Не открылось: ' + e.message)); }
   // лендинг для специалистов (ТЗ v4, п. 8): новым посетителям без приглашения и без своих тестов; тест для себя по ссылке внизу
   // «тест для себя» помнится только до закрытия вкладки: раньше флаг жил навсегда, и лендинг больше не открывался
   try { localStorage.removeItem('bp_self'); } catch (e) {}
