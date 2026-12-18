@@ -62,7 +62,7 @@ const tests = () => JSON.parse(localStorage.getItem(K('bp_tests')) || '[]');
 const saveTest = t => { const a = tests(); a.push(t); localStorage.setItem(K('bp_tests'), JSON.stringify(a.slice(-20))); backupSoon(); };
 const bot = () => C.booking + '?start=app_' + encodeURIComponent(REF);
 // платный первый шаг: разбор результата с автором, 30 минут, $9 (Lava). Ссылка с сайта rifataiupov.com: ?for=me
-const CONSULT_URL = 'https://app.lava.top/products/ed5a6dc1-b672-4568-945f-043a38a3d152';
+const CONSULT_URL = 'https://app.lava.top/products/ed5a6dc1-b672-4568-945f-043a38a3d152/494a58ac-f6f4-4809-ae29-e215d697327e?currency=USD';
 const consultCard = where => `<a class="card row" href="${CONSULT_URL}" target="_blank" rel="noopener" data-consult="${where}" style="text-decoration:none;color:inherit;align-items:center;gap:12px;margin-top:var(--s3)"><div style="flex:1"><b>Разобрать результат с автором методики</b><p class="sub" style="font-size:14px;margin-top:4px;line-height:1.4">30 минут, онлайн или очно, $9. Не станет понятнее, что делать, верну деньги.</p></div>${ic('chevron-right', 's')}</a>`;
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-consult]'); if (a) { try { track('consult_click', { c: a.dataset.consult }, false); } catch (x) {} } });
 // v2.0: Гипертонус (SHORT), Перерастяжение (HYPER), Слабая (WEAK); NT — мышца этим тестом не измерялась, «нормой» ее не называем
@@ -1350,6 +1350,7 @@ function mainSheet(top, a, start) {
     <div class="ms-block"><div class="ms-h">${ic('info', 's')}Почему так</div><p>${esc(pl ? pl.why : f.meaning || '')}</p></div>
     <div class="ms-block"><div class="ms-h">${ic('activity', 's')}Что даст комплекс</div><p>${esc(pl ? pl.gain : '')}</p><p class="sub" style="font-size:14px">Упражнения подобраны под ваш тест: 3–5 минут в день. Первые изменения обычно заметны через 2–3 недели, повторный тест покажет их в цифрах.</p></div>
     <p class="sub" style="font-size:13px;margin-top:12px">Это наблюдение движения, не диагноз. Если что-то болит, покажитесь врачу или специалисту.</p>
+    ${INV() || SHARED ? '' : consultCard('main')}
     ${start ? `<button class="btn" id="msgo" style="margin-top:16px">${ic('play', 's')}Начать комплекс</button>` : ''}</div>`;
   document.body.appendChild(d); const close = () => d.remove(); d.onclick = e => { if (e.target === d) close(); }; d.querySelector('.sheet-x').onclick = close;
   // «узнаете себя» без имени уходит в аналитику: так копится, какие находки люди подтверждают сами
