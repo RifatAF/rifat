@@ -20,7 +20,7 @@ export async function pairsCatalog(sel = 'all') {
       <tr style="text-align:left"><th style="padding:6px 6px 6px 0">Слабая зона</th><th style="padding:6px">Антагонист</th><th style="padding:6px">Расслабить</th><th style="padding:6px 0 6px 6px">Укрепить</th></tr>
       ${zs.map(z => `<tr style="border-top:1px solid var(--line,#E5E7EB);vertical-align:top"><td style="padding:6px 6px 6px 0"><b>${esc(z.title)}</b></td><td style="padding:6px">${esc(z.antagonist)}</td><td style="padding:6px">${z.relax.map(nm).join(', ')}</td><td style="padding:6px 0 6px 6px">${nm(z.strengthen)}</td></tr>`).join('')}</table></div>
     <div class="card" style="margin-top:12px"><b style="font-size:16px">Видео к съемке: ${ids.length}</b>
-      <div class="sub" style="font-size:13px;line-height:1.4;margin-top:4px">Вертикально 9:16, 6–10 секунд, без звука. Файл видео и картинка-постер с тем же именем в папке video. Инструкция: docs/exercise_videos.md.</div>
+      <div class="sub" style="font-size:13px;line-height:1.4;margin-top:4px">Стоя и сидя вертикально 3:4, лежа горизонтально 4:3; 6–10 секунд, без звука. Файл видео и картинка-постер с тем же именем в папке video. Пока файла нет, в окне анимация. Инструкция: docs/exercise_videos.md.</div>
       <ol style="margin:8px 0 0;padding-left:20px;font-size:13px;line-height:1.5">${ids.map(id => `<li>${nm(id)}: <span style="font-family:ui-monospace,monospace">${esc(videoSrc(id, t.cards[id]))}</span></li>`).join('')}</ol></div>
     ${list.map((p, i) => pairHtml(p, i + 1, t, { files: true })).join('')}</div></div>`);
   wireVideos(document.querySelector('#pcat'));

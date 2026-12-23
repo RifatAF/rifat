@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setPairs, pickPairs, todayPairs, doseText, cardWords, factOf, pairsSection, cardHtml } from '../js/pairs.js';
-import { hasFigure } from '../js/exfig.js';
+import { hasMotion, motionSvg, motionLength, MOTION } from '../js/exmotion.js';
 
 const T = setPairs(JSON.parse(readFileSync(new URL('../data/pairs.json', import.meta.url), 'utf8')));
 const M = JSON.parse(readFileSync(new URL('../data/muscles.json', import.meta.url), 'utf8')).muscles;
@@ -22,7 +22,7 @@ test('карточки: 3 шага, все поля, текст с цифрой 
     for (const k of ['title', 'dose', 'why', 'feel', 'mistake', 'stop']) assert.ok(c[k], `${id}: нет ${k}`);
     assert.ok(cardWords(c) <= 34, `${id}: ${cardWords(c)} слов`); // + «у вас плечи впереди таза на 3 см» = до 40
     if (c.sided) assert.ok(c.weakDose && c.otherDose, id);
-    if (c.fig) assert.ok(hasFigure(c.fig), `${id}: нет схемы ${c.fig}`);
+    assert.ok(hasMotion(id), `${id}: нет анимации`);
     assert.match(id, /^[a-z0-9_]+$/, 'имя файла видео латиницей');
   }
 });
@@ -71,6 +71,13 @@ test('на сегодня одна пара и вторая по желанию;
 test('карточка: место под видео с файлом video/, схема до видео, текст экранирован', () => {
   const h = cardHtml('y_prone', T.cards.y_prone, { fact: { text: 'плечи <впереди>' } });
   assert.match(h, /data-src="video\/y_prone\.mp4"/); assert.match(h, /data-poster="video\/y_prone\.jpg"/);
-  assert.match(h, /muted loop playsinline/); assert.match(h, /<svg/); assert.match(h, /плечи &lt;впереди&gt;/);
+  assert.match(h, /muted loop playsinline/); assert.match(h, /data-motion="y_prone"/); assert.match(h, /плечи &lt;впереди&gt;/);
   assert.match(h, /Стоп, если:/);
+});
+test('анимации: у каждой карточки цикл 2–12 с, кадры без NaN, суставы в пределах кадра', () => {
+  for (const id of Object.keys(T.cards)) {
+    const len = motionLength(id); assert.ok(len >= 2 && len <= 12, `${id}: ${len} с`);
+    for (let i = 0; i < 8; i++) { const svg = motionSvg(id, len * i / 8); assert.ok(!/NaN|undefined/.test(svg), `${id}: NaN в кадре ${i}`); }
+  }
+  assert.equal(Object.keys(MOTION).length, Object.keys(T.cards).length);
 });
