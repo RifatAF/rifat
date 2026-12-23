@@ -79,3 +79,14 @@ test('ролики: у каждой карточки есть video/<id>.mp4 и 
   }
   assert.ok(!existsSync(new URL('../js/exmotion.js', import.meta.url)));
 });
+
+test('сессия: таймер берет секунды удержания, кнопки «Сделано» и вопросы в конце', async () => {
+  const { holdSec, feedbackTip } = await import('../js/pairs.js');
+  assert.equal(holdSec(T.cards.pec_wall_stretch, 'RIGHT'), 30); assert.equal(holdSec(T.cards.ball_pec), 60);
+  assert.equal(holdSec(T.cards.chin_nod_wall), 10); assert.equal(holdSec(T.cards.glute_bridge), 0);
+  const h = cardHtml('pec_wall_stretch', T.cards.pec_wall_stretch, { side: 'RIGHT' });
+  assert.match(h, /data-timer="30"/); assert.match(h, /data-done="pec_wall_stretch"/); assert.match(h, /Стоп, если/);
+  assert.doesNotMatch(cardHtml('glute_bridge', T.cards.glute_bridge), /data-timer/);
+  assert.match(feedbackTip('Легко', 'Сильный'), /специалисту/); assert.match(feedbackTip('Тяжело', 'Нет'), /меньше/);
+  assert.match(feedbackTip('Легко', 'Нет'), /вторую пару/); assert.equal(feedbackTip(), '');
+});

@@ -71,43 +71,75 @@ export const cardWords = c => [c.why, ...(c.steps || []), c.feel, c.mistake, c.s
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // по умолчанию video/<id>.mp4 и video/<id>.jpg (та же папка, куда кладет ролики скилл exercise-video); новая версия: имя с _v2 и поле video/poster в карточке
 export const videoSrc = (id, c = {}) => c.video || `video/${id}.mp4`, posterSrc = (id, c = {}) => c.poster || `video/${id}.jpg`;
-const KIND = { massage: ['Расслабить мячом', '#FF7A45'], stretch: ['Растянуть', '#DC2626'], strength: ['Укрепить', '#2563EB'] };
-const CSS = `.bp-pr-card{background:var(--surface,#fff);border-radius:20px;padding:16px;margin-top:12px}
-.bp-pr-kind{display:inline-block;font:700 12px/1 var(--font,system-ui);letter-spacing:.03em;padding:6px 9px;border-radius:999px;color:#fff}
-.bp-v{position:relative;width:min(100%,300px);aspect-ratio:3/4;margin:12px auto 0;border-radius:18px;overflow:hidden;background:var(--surface-2,#F1F2F6);cursor:pointer}
-.bp-v.land{width:100%;aspect-ratio:16/9}
+const KIND = { massage: ['Расслабить мячом', '#C2410C', '#FFF1E8'], stretch: ['Растянуть', '#B91C1C', '#FEECEC'], strength: ['Укрепить', '#1D4ED8', '#EAF0FE'] };
+// Вид по образцу приложений домашней реабилитации (Physitrack, Hinge Health, Kaia): видео сверху, дозировка крупно,
+// таймер для удержаний, «Сделано» с прогрессом сессии, в конце два вопроса о самочувствии.
+const CSS = `.bp-pr-card{background:var(--surface,#fff);border-radius:20px;padding:0 0 16px;margin-top:12px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.06),0 0 0 1px rgba(16,24,40,.06);transition:opacity .2s}
+.bp-pr-card>.bp-pr-in{padding:0 16px}
+.bp-pr-card.done .bp-v{opacity:.55}
+.bp-pr-kind{display:inline-block;font:700 12px/1 var(--font,system-ui);letter-spacing:.02em;padding:6px 9px;border-radius:999px}
+.bp-pr-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bp-pr-chip{display:inline-flex;align-items:center;min-height:32px;padding:4px 12px;border-radius:999px;background:var(--surface-2,#F1F2F6);font-size:15px;font-weight:600;line-height:1.2}
+.bp-v{position:relative;width:100%;aspect-ratio:4/5;max-height:440px;margin:0;background:#111;cursor:pointer}
+.bp-v.land{aspect-ratio:16/9}
 .bp-v video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s;background:#000}
 .bp-v.has video{opacity:1}.bp-v.has .bp-ph{display:none}
-.bp-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center}
-.bp-ph small{font-size:12px;line-height:1.35;color:var(--sub,#6B7280)}.bp-ph img+small{display:none}
-.bp-file{font:500 11px/1.3 ui-monospace,monospace;color:var(--sub,#6B7280);text-align:center;margin-top:6px;word-break:break-all}
-.bp-pr-steps{margin:10px 0 0;padding-left:22px;font-size:15px;line-height:1.45}.bp-pr-steps li{margin-top:4px}
-.bp-pr-row{font-size:14px;line-height:1.4;margin-top:6px}.bp-pr-row b{font-weight:600}
-.bp-pr-h{font:700 13px/1.3 var(--font,system-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--sub,#6B7280);margin-top:18px}
-details.bp-pr-more>summary{cursor:pointer;list-style:none;font-weight:600;font-size:16px;padding:14px 16px;border-radius:16px;background:var(--surface,#fff);margin-top:14px}
-details.bp-pr-more>summary::-webkit-details-marker{display:none}`;
+.bp-v .bp-play{position:absolute;right:10px;bottom:10px;min-width:44px;height:44px;border-radius:22px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-weight:600;display:none;align-items:center;justify-content:center;padding:0 12px}
+.bp-v.paused .bp-play{display:flex}
+.bp-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center;background:var(--surface-2,#F1F2F6)}
+.bp-ph small{font-size:13px;line-height:1.35;color:var(--sub,#6B7280)}.bp-ph img+small{display:none}
+.bp-vnote{font-size:13px;line-height:1.4;color:var(--sub,#6B7280);padding:8px 16px 0}
+.bp-pr-steps{margin:12px 0 0;padding-left:22px;font-size:16px;line-height:1.45}.bp-pr-steps li{margin-top:6px}
+.bp-pr-row{font-size:15px;line-height:1.45;margin-top:10px}.bp-pr-row b{font-weight:600}
+.bp-pr-stop{font-size:15px;line-height:1.45;margin-top:10px;padding:10px 12px;border-radius:12px;background:#FEF2F2;color:#991B1B}
+.bp-pr-det{margin-top:10px}.bp-pr-det>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:600;color:var(--accent,#2563EB);list-style:none}
+.bp-pr-det>summary::-webkit-details-marker{display:none}.bp-pr-det>summary::after{content:'›';margin-left:6px;transition:transform .2s}.bp-pr-det[open]>summary::after{transform:rotate(90deg)}
+.bp-pr-act{display:flex;gap:10px;margin-top:14px}
+.bp-pr-btn{flex:1;min-height:48px;border-radius:14px;border:0;font:600 16px/1.2 var(--font,system-ui);cursor:pointer;background:var(--surface-2,#F1F2F6);color:inherit}
+.bp-pr-btn.main{background:var(--accent,#2563EB);color:#fff}
+.bp-pr-btn[aria-pressed="true"].main{background:#16A34A}
+.bp-pr-btn.run{background:#111827;color:#fff;font-variant-numeric:tabular-nums}
+.bp-pr-btn:focus-visible,.bp-pr-det>summary:focus-visible,.bp-v:focus-visible{outline:3px solid var(--accent,#2563EB);outline-offset:2px}
+.bp-pr-h{font:700 13px/1.3 var(--font,system-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--sub,#6B7280);margin-top:20px}
+.bp-pr-prog{position:sticky;top:0;z-index:2;background:var(--bg,#F7F7F9);padding:10px 0 8px;margin-top:10px}
+.bp-pr-bar{height:8px;border-radius:4px;background:var(--surface-2,#E5E7EB);overflow:hidden;margin-top:6px}.bp-pr-bar>i{display:block;height:100%;width:0;background:#16A34A;transition:width .3s}
+.bp-pr-fb{background:var(--surface,#fff);border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 0 0 1px rgba(16,24,40,.06)}
+.bp-pr-opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.bp-pr-opts .bp-pr-btn{flex:1 1 30%}
+.bp-pr-opts .bp-pr-btn[aria-pressed="true"]{background:var(--accent,#2563EB);color:#fff}
+details.bp-pr-more>summary{cursor:pointer;list-style:none;font-weight:600;font-size:16px;padding:14px 16px;border-radius:16px;background:var(--surface,#fff);margin-top:14px;min-height:48px}
+details.bp-pr-more>summary::-webkit-details-marker{display:none}
+@media (prefers-reduced-motion:reduce){.bp-pr-card,.bp-v video,.bp-pr-bar>i,.bp-pr-det>summary::after{transition:none}}`;
 const style = () => { if (typeof document === 'undefined' || document.getElementById('bp-pr-css')) return '';
   const el = document.createElement('style'); el.id = 'bp-pr-css'; el.textContent = CSS; document.head.appendChild(el); return ''; };
 
+/** Секунды удержания из дозировки («2 × 30 с», «60 секунд…», «10 раз по 10 секунд») для таймера; нет — 0. */
+export function holdSec(card, side) {
+  const t = (side && card.sided && card.weakDose) || card.dose || '';
+  const m = t.match(/(\d+)\s*с(?:ек|(?![а-яё]))/i); return m ? +m[1] : 0;
+}
 function slot(id, card, files) {
   const land = !!card.land;
-  return `<div class="bp-v${land ? ' land' : ''}" data-vid="${esc(id)}"><div class="bp-ph"><img src="${esc(posterSrc(id, card))}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"><small>Видео загружается</small></div>
-    <video data-src="${esc(videoSrc(id, card))}" data-poster="${esc(posterSrc(id, card))}" muted loop playsinline preload="none" aria-label="Видео: ${esc(card.title)}"></video></div>
-    ${card.videoNote ? `<div class="sub" style="font-size:13px;line-height:1.4;margin-top:6px;text-align:center">${esc(card.videoNote)}</div>` : ''}
-    ${files ? `<div class="bp-file" data-vfile="${esc(id)}">${esc(videoSrc(id, card))} · ${land ? 'горизонтально 16:9' : 'вертикально 3:4'} · <span>проверяю…</span></div>` : ''}`;
+  return `<div class="bp-v${land ? ' land' : ''}" data-vid="${esc(id)}" role="button" tabindex="0" aria-label="Пауза или продолжить видео: ${esc(card.title)}"><div class="bp-ph"><img src="${esc(posterSrc(id, card))}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"><small>Видео загружается</small></div>
+    <video data-src="${esc(videoSrc(id, card))}" data-poster="${esc(posterSrc(id, card))}" muted loop playsinline preload="none" aria-hidden="true"></video><span class="bp-play" aria-hidden="true">▶ Продолжить</span></div>
+    ${card.videoNote ? `<div class="bp-vnote">${esc(card.videoNote)}</div>` : ''}
+    ${files ? `<div class="bp-file" style="padding:6px 16px 0" data-vfile="${esc(id)}">${esc(videoSrc(id, card))} · ${land ? 'горизонтально 16:9' : 'вертикально 3:4'} · <span>проверяю…</span></div>` : ''}`;
 }
-/** Карточка упражнения: что делаем, видео, зачем вам (с цифрой), 3 шага, дозировка со стороной, ощущение, ошибка, стоп-сигнал. */
+/** Карточка упражнения: видео сверху, тип и название, дозировка чипами, зачем вам (с цифрой), 3 шага, стоп-сигнал,
+ *  «Как понять, что правильно» под раскрытием, кнопки «Таймер» и «Сделано». */
 export function cardHtml(id, card, { side = null, fact = null, files = false } = {}) {
-  const [kind, col] = KIND[card.type] || KIND.strength;
-  return `<div class="bp-pr-card"><div class="row" style="display:flex;justify-content:space-between;gap:10px;align-items:center"><span class="bp-pr-kind" style="background:${col}">${kind}</span></div>
-    <div style="font-size:19px;font-weight:700;line-height:1.25;margin-top:10px">${esc(card.title)}</div>
-    <div style="font-size:15px;font-weight:600;margin-top:4px">${esc(doseText(card, side))}</div>
-    ${slot(id, card, files)}
-    <div class="bp-pr-row" style="margin-top:12px"><b>Зачем вам:</b> ${fact && fact.text ? `у вас ${esc(fact.text)}. ` : ''}${esc(card.why)}</div>
+  const [kind, col, bg] = KIND[card.type] || KIND.strength, sec = holdSec(card, side);
+  return `<div class="bp-pr-card" data-card="${esc(id)}">${slot(id, card, files)}<div class="bp-pr-in">
+    <div style="margin-top:14px"><span class="bp-pr-kind" style="color:${col};background:${bg}">${kind}</span></div>
+    <div style="font-size:20px;font-weight:700;line-height:1.25;margin-top:8px">${esc(card.title)}</div>
+    <div class="bp-pr-chips"><span class="bp-pr-chip">${esc(doseText(card, side))}</span></div>
+    <div class="bp-pr-row"><b>Зачем вам:</b> ${fact && fact.text ? `у вас ${esc(fact.text)}. ` : ''}${esc(card.why)}</div>
     <ol class="bp-pr-steps">${(card.steps || []).slice(0, 3).map(s => `<li>${esc(s)}</li>`).join('')}</ol>
-    <div class="bp-pr-row"><b>Почувствуете:</b> ${esc(card.feel)}</div>
-    <div class="bp-pr-row"><b>Частая ошибка:</b> ${esc(card.mistake)}</div>
-    <div class="bp-pr-row" style="color:#DC2626"><b>Стоп, если:</b> ${esc(card.stop.replace(/\.$/, '').toLowerCase())}.</div></div>`;
+    <details class="bp-pr-det"><summary>Как понять, что делаете правильно</summary>
+      <div class="bp-pr-row" style="margin-top:0"><b>Почувствуете:</b> ${esc(card.feel)}</div>
+      <div class="bp-pr-row"><b>Частая ошибка:</b> ${esc(card.mistake)}</div></details>
+    <div class="bp-pr-stop"><b>Стоп, если:</b> ${esc(card.stop.replace(/\.$/, '').toLowerCase())}.</div>
+    <div class="bp-pr-act">${sec ? `<button type="button" class="bp-pr-btn" data-timer="${sec}">Таймер ${sec} с</button>` : ''}
+      <button type="button" class="bp-pr-btn main" data-done="${esc(id)}" aria-pressed="false">Сделано</button></div></div></div>`;
 }
 const SIDE_NOTE = { RIGHT: 'справа', LEFT: 'слева' };
 export function pairHtml(p, n, t = T, { files = false } = {}) { style();
@@ -117,19 +149,66 @@ export function pairHtml(p, n, t = T, { files = false } = {}) { style();
     <div class="bp-pr-h">Шаг 1. ${esc(relaxT)}</div>${p.relax.map(id => cardHtml(id, t.cards[id], { side: p.side, fact, files })).join('')}
     ${p.strengthen ? `<div class="bp-pr-h">Шаг 2. Укрепить: ${esc(z.title.toLowerCase())}</div>${cardHtml(p.strengthen, t.cards[p.strengthen], { side: p.side, fact, files })}` : ''}</div>`;
 }
-/** Блок «Ваша тренировка на сегодня»: главная пара открыта, вторая под «Есть ещё 5 минут?». */
+const pairIds = p => [...p.relax, p.strengthen].filter(Boolean);
+/** Блок «Ваша тренировка на сегодня»: прогресс сверху, главная пара открыта, вторая под «Есть ещё 5 минут?», в конце вопросы о самочувствии. */
 export function pairsSection(list, { day = 0, t = T } = {}) {
   const today = todayPairs(list, day); if (!today.length || !t) return '';
-  const r = t.rules || {};
-  return `${style()}<div class="eyebrow" style="margin-top:22px">Ваша тренировка на сегодня · около ${r.minutes || 10} минут</div>
+  const r = t.rules || {}, n = pairIds(today[0]).length;
+  return `${style()}<div class="bp-pr-sess" data-total="${n}"><div class="eyebrow" style="margin-top:22px">Ваша тренировка на сегодня · около ${r.minutes || 10} минут</div>
     <h2 style="font-size:24px;line-height:1.2;margin-top:6px">Сначала расслабляем, потом укрепляем</h2>
-    <p class="sub" style="font-size:15px;line-height:1.45;margin-top:6px">Понадобится: ${esc(r.equipment || 'пол, стена, теннисный мяч, полотенце')}. Одна пара в день, если есть время, две.</p>
+    <p class="sub" style="font-size:15px;line-height:1.45;margin-top:6px">Понадобится: ${esc(r.equipment || 'пол, стена, теннисный мяч, полотенце')}.</p>
+    <div class="bp-pr-prog" aria-live="polite"><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600"><span data-prog>Сделано 0 из ${n}</span><span class="sub" data-prog-hint>Нажимайте «Сделано» после упражнения</span></div><div class="bp-pr-bar"><i></i></div></div>
     ${pairHtml(today[0], 0, t)}
-    ${today[1] ? `<details class="bp-pr-more"><summary>Есть ещё 5 минут? Вторая пара: ${esc(today[1].zone.title.toLowerCase())}</summary>${pairHtml(today[1], 0, t)}</details>` : ''}`;
+    <div class="bp-pr-fb" data-fb hidden><div style="font-size:19px;font-weight:700">Готово, тренировка на сегодня сделана</div>
+      <div class="bp-pr-row">Как было по нагрузке?</div><div class="bp-pr-opts" data-q="load">${['Легко', 'В самый раз', 'Тяжело'].map(x => `<button type="button" class="bp-pr-btn" aria-pressed="false" data-a="${x}">${x}</button>`).join('')}</div>
+      <div class="bp-pr-row">Был дискомфорт или боль?</div><div class="bp-pr-opts" data-q="pain">${['Нет', 'Немного', 'Сильный'].map(x => `<button type="button" class="bp-pr-btn" aria-pressed="false" data-a="${x}">${x}</button>`).join('')}</div>
+      <div class="bp-pr-row" data-fb-tip></div></div>
+    ${today[1] ? `<details class="bp-pr-more"><summary>Есть ещё 5 минут? Вторая пара: ${esc(today[1].zone.title.toLowerCase())}</summary>${pairHtml(today[1], 0, t)}</details>` : ''}</div>`;
+}
+/** Совет после ответов: сильная боль важнее нагрузки. */
+export function feedbackTip(load, pain) {
+  if (pain === 'Сильный') return 'Завтра пропустите упражнение, которое дало боль, и покажите результаты теста специалисту.';
+  if (load === 'Тяжело' || pain === 'Немного') return 'Завтра сделайте на один подход меньше и двигайтесь медленнее.';
+  if (load === 'Легко') return 'Отлично. Завтра можно добавить вторую пару.';
+  if (load) return 'Хорошая нагрузка. Завтра повторите эту же пару.';
+  return '';
+}
+const dayKey = () => { const d = new Date(); return `bp_pairs_${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const load = () => { try { return JSON.parse(localStorage.getItem(dayKey()) || '{}'); } catch (e) { return {}; } };
+const save = v => { try { localStorage.setItem(dayKey(), JSON.stringify(v)); } catch (e) {} };
+const beep = () => { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .25); } catch (e) {} try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) {} };
+/** Кнопки сессии: «Сделано» (с прогрессом, хранится до конца дня), таймер удержания, вопросы в конце.
+ *  Ответы уходят событием bp-pairs-feedback, страница сама решает, что с ним делать. */
+export function wireSession(host) {
+  if (!host || typeof document === 'undefined') return;
+  const sess = host.querySelector('.bp-pr-sess'); if (!sess) return;
+  const st = load(); st.done = st.done || [];
+  const total = +sess.dataset.total, firstIds = [...sess.querySelectorAll(':scope > div > .bp-pr-card')].map(c => c.dataset.card);
+  const paint = () => { sess.querySelectorAll('[data-done]').forEach(b => { const on = st.done.includes(b.dataset.done); b.setAttribute('aria-pressed', on); b.textContent = on ? '✓ Сделано' : 'Сделано'; b.closest('.bp-pr-card').classList.toggle('done', on); });
+    const n = Math.min(total, firstIds.filter(i => st.done.includes(i)).length);
+    sess.querySelector('[data-prog]').textContent = `Сделано ${n} из ${total}`; sess.querySelector('.bp-pr-bar>i').style.width = `${Math.round(n / total * 100)}%`;
+    sess.querySelector('[data-prog-hint]').textContent = n >= total ? 'Тренировка сделана' : 'Нажимайте «Сделано» после упражнения';
+    const fb = sess.querySelector('[data-fb]'); fb.hidden = n < total;
+    sess.querySelectorAll('[data-q]').forEach(q => q.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', st[q.dataset.q] === b.dataset.a)));
+    sess.querySelector('[data-fb-tip]').textContent = feedbackTip(st.load, st.pain); };
+  sess.addEventListener('click', e => {
+    const d = e.target.closest('[data-done]');
+    if (d) { const id = d.dataset.done, i = st.done.indexOf(id); if (i < 0) st.done.push(id); else st.done.splice(i, 1); save(st); const was = !sess.querySelector('[data-fb]').hidden; paint();
+      if (!was && !sess.querySelector('[data-fb]').hidden) sess.querySelector('[data-fb]').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); return; }
+    const tb = e.target.closest('[data-timer]');
+    if (tb) { if (tb._t) { clearInterval(tb._t); tb._t = null; tb.classList.remove('run'); tb.textContent = `Таймер ${tb.dataset.timer} с`; return; }
+      let left = +tb.dataset.timer; tb.classList.add('run'); tb.textContent = `${left} с · стоп`;
+      tb._t = setInterval(() => { left--; if (left > 0) { tb.textContent = `${left} с · стоп`; return; } clearInterval(tb._t); tb._t = null; tb.classList.remove('run'); tb.textContent = 'Время! Ещё раз'; beep(); }, 1000); return; }
+    const a = e.target.closest('[data-q] [data-a]');
+    if (a) { const q = a.closest('[data-q]').dataset.q; st[q] = a.dataset.a; save(st); paint();
+      if (st.load && st.pain) sess.dispatchEvent(new CustomEvent('bp-pairs-feedback', { bubbles: true, detail: { load: st.load, pain: st.pain, done: st.done.length } })); }
+  });
+  paint();
 }
 /** Видео грузится, только когда карточка рядом с экраном; до этого виден постер. Тап ставит на паузу. */
 export function wireVideos(host) {
   if (!host || typeof document === 'undefined') return;
+  wireSession(host);
   const vids = [...host.querySelectorAll('.bp-v video[data-src]')];
   const mark = (id, txt) => host.querySelectorAll(`[data-vfile="${id}"] span`).forEach(s => { s.textContent = txt; });
   const start = v => { if (v.dataset.on) return v.paused && !v.dataset.user && v.play().catch(() => {}); v.dataset.on = '1';
@@ -137,7 +216,8 @@ export function wireVideos(host) {
     v.addEventListener('loadeddata', () => { box.classList.add('has'); mark(id, 'видео есть'); v.play().catch(() => {}); }, { once: true });
     v.addEventListener('error', () => { box.classList.add('nov'); mark(id, 'файла нет'); }, { once: true });
     v.poster = v.dataset.poster; v.src = v.dataset.src; v.load(); };
-  for (const v of vids) v.closest('.bp-v').addEventListener('click', () => { if (!v.dataset.on) return; if (v.paused) { delete v.dataset.user; v.play().catch(() => {}); } else { v.dataset.user = '1'; v.pause(); } });
+  const toggle = (box, v) => { if (!v.dataset.on) return; if (v.paused) { delete v.dataset.user; v.play().catch(() => {}); box.classList.remove('paused'); } else { v.dataset.user = '1'; v.pause(); box.classList.add('paused'); } };
+  for (const v of vids) { const box = v.closest('.bp-v'); box.addEventListener('click', () => toggle(box, v)); box.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(box, v); } }); }
   if (!('IntersectionObserver' in window)) { vids.forEach(start); return; }
   const io = new IntersectionObserver(es => { for (const e of es) { const v = e.target.querySelector('video'); if (e.isIntersecting) start(v); else if (v.dataset.on) v.pause(); } }, { rootMargin: '200px 0px' });
   vids.forEach(v => io.observe(v.closest('.bp-v')));

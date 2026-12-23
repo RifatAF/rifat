@@ -250,7 +250,7 @@ function pubResult() {
   $('#p3d').onclick = () => showClient(st, '');
   // пары «расслабить антагонист → укрепить слабое» по найденным зонам (js/pairs.js, data/pairs.json)
   loadPairs().then(t => { const host = $('#ppairs'); if (!host) return; const list = pickPairs(zones, q.by, t);
-    host.innerHTML = pairsSection(list, { t }); wireVideos(host); track('pub_pairs', { n: list.length, z: list.slice(0, 2).map(p => p.zone.id).join(',') }, false); }).catch(() => {});
+    host.innerHTML = pairsSection(list, { t }); wireVideos(host); host.addEventListener('bp-pairs-feedback', e => track('pub_pairs_feedback', e.detail, false)); track('pub_pairs', { n: list.length, z: list.slice(0, 2).map(p => p.zone.id).join(',') }, false); }).catch(() => {});
   $('#pagain').onclick = () => { Q = { self: { pub: 1, s: '' }, pub: 1, client: { id: 'self', name: '', height: Q.client.height || '' }, views: {}, date: Date.now() }; pubIntro(); };
 }
 /** Результат теста по ссылке пришел в кабинет: только ожидаемые поля и типы, иначе отказ (данные с чужого телефона). */
