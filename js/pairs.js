@@ -3,8 +3,7 @@
 // (60 с теннисным мячом и растяжка: грудные), затем укрепляем саму слабую зону («Буква Y» лёжа).
 // Одна пара в день, максимум две, около 10 минут. Только дом: пол, стена, теннисный мяч, полотенце.
 // Таблица зон и тексты карточек: data/pairs.json (правится без кода). Видео: video/<id>.mp4, постер video/<id>.jpg,
-// пока файла нет, в окне анимация упражнения (js/exmotion.js). Как снять и добавить: docs/exercise_videos.md.
-import { hasMotion, mountMotion, motionSize } from './exmotion.js';
+// пока ролик грузится, в окне его постер; если файла нет, короткая подпись. Как снять и добавить: docs/exercise_videos.md.
 
 let T = null;
 export async function loadPairs() { if (T) return T; T = await fetch('data/pairs.json').then(r => r.json()); return T; }
@@ -76,11 +75,11 @@ const KIND = { massage: ['Расслабить мячом', '#FF7A45'], stretch:
 const CSS = `.bp-pr-card{background:var(--surface,#fff);border-radius:20px;padding:16px;margin-top:12px}
 .bp-pr-kind{display:inline-block;font:700 12px/1 var(--font,system-ui);letter-spacing:.03em;padding:6px 9px;border-radius:999px;color:#fff}
 .bp-v{position:relative;width:min(100%,300px);aspect-ratio:3/4;margin:12px auto 0;border-radius:18px;overflow:hidden;background:var(--surface-2,#F1F2F6);cursor:pointer}
-.bp-v.land{width:100%;aspect-ratio:16/9}.bp-ph.anim{padding:0;display:block}.bp-ph.anim>div{width:100%;height:100%}
+.bp-v.land{width:100%;aspect-ratio:16/9}
 .bp-v video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s;background:#000}
 .bp-v.has video{opacity:1}.bp-v.has .bp-ph{display:none}
 .bp-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center}
-.bp-ph small{font-size:12px;line-height:1.35;color:var(--sub,#6B7280)}
+.bp-ph small{font-size:12px;line-height:1.35;color:var(--sub,#6B7280)}.bp-ph img+small{display:none}
 .bp-file{font:500 11px/1.3 ui-monospace,monospace;color:var(--sub,#6B7280);text-align:center;margin-top:6px;word-break:break-all}
 .bp-pr-steps{margin:10px 0 0;padding-left:22px;font-size:15px;line-height:1.45}.bp-pr-steps li{margin-top:4px}
 .bp-pr-row{font-size:14px;line-height:1.4;margin-top:6px}.bp-pr-row b{font-weight:600}
@@ -91,11 +90,10 @@ const style = () => { if (typeof document === 'undefined' || document.getElement
   const el = document.createElement('style'); el.id = 'bp-pr-css'; el.textContent = CSS; document.head.appendChild(el); return ''; };
 
 function slot(id, card, files) {
-  const anim = hasMotion(id), land = anim && motionSize(id)[0] > motionSize(id)[1];
-  const ph = anim ? `<div data-motion="${esc(id)}"></div>`
-    : `<div style="font-size:44px;line-height:1">${card.type === 'massage' ? '🎾' : card.type === 'stretch' ? '🧘' : '💪'}</div><small>Видео скоро.<br>Пока по шагам ниже.</small>`;
-  return `<div class="bp-v${land ? ' land' : ''}" data-vid="${esc(id)}"><div class="bp-ph${anim ? ' anim' : ''}">${ph}</div>
+  const land = !!card.land;
+  return `<div class="bp-v${land ? ' land' : ''}" data-vid="${esc(id)}"><div class="bp-ph"><img src="${esc(posterSrc(id, card))}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"><small>Видео загружается</small></div>
     <video data-src="${esc(videoSrc(id, card))}" data-poster="${esc(posterSrc(id, card))}" muted loop playsinline preload="none" aria-label="Видео: ${esc(card.title)}"></video></div>
+    ${card.videoNote ? `<div class="sub" style="font-size:13px;line-height:1.4;margin-top:6px;text-align:center">${esc(card.videoNote)}</div>` : ''}
     ${files ? `<div class="bp-file" data-vfile="${esc(id)}">${esc(videoSrc(id, card))} · ${land ? 'горизонтально 16:9' : 'вертикально 3:4'} · <span>проверяю…</span></div>` : ''}`;
 }
 /** Карточка упражнения: что делаем, видео, зачем вам (с цифрой), 3 шага, дозировка со стороной, ощущение, ошибка, стоп-сигнал. */
@@ -129,17 +127,15 @@ export function pairsSection(list, { day = 0, t = T } = {}) {
     ${pairHtml(today[0], 0, t)}
     ${today[1] ? `<details class="bp-pr-more"><summary>Есть ещё 5 минут? Вторая пара: ${esc(today[1].zone.title.toLowerCase())}</summary>${pairHtml(today[1], 0, t)}</details>` : ''}`;
 }
-/** Видео грузится, только когда карточка рядом с экраном; нет файла — остается анимация. Тап ставит на паузу. */
+/** Видео грузится, только когда карточка рядом с экраном; до этого виден постер. Тап ставит на паузу. */
 export function wireVideos(host) {
   if (!host || typeof document === 'undefined') return;
-  // анимации стоят, пока видео нет; каждая рисует кадры, только когда на экране
-  host.querySelectorAll('[data-motion]').forEach(m => { if (!m._stop) m._stop = mountMotion(m, m.dataset.motion); });
   const vids = [...host.querySelectorAll('.bp-v video[data-src]')];
   const mark = (id, txt) => host.querySelectorAll(`[data-vfile="${id}"] span`).forEach(s => { s.textContent = txt; });
   const start = v => { if (v.dataset.on) return v.paused && !v.dataset.user && v.play().catch(() => {}); v.dataset.on = '1';
     const box = v.closest('.bp-v'), id = box.dataset.vid;
-    v.addEventListener('loadeddata', () => { box.classList.add('has'); mark(id, 'видео есть'); const m = box.querySelector('[data-motion]'); if (m && m._stop) m._stop(); v.play().catch(() => {}); }, { once: true });
-    v.addEventListener('error', () => { box.classList.add('nov'); mark(id, 'файла нет, показана анимация'); }, { once: true });
+    v.addEventListener('loadeddata', () => { box.classList.add('has'); mark(id, 'видео есть'); v.play().catch(() => {}); }, { once: true });
+    v.addEventListener('error', () => { box.classList.add('nov'); mark(id, 'файла нет'); }, { once: true });
     v.poster = v.dataset.poster; v.src = v.dataset.src; v.load(); };
   for (const v of vids) v.closest('.bp-v').addEventListener('click', () => { if (!v.dataset.on) return; if (v.paused) { delete v.dataset.user; v.play().catch(() => {}); } else { v.dataset.user = '1'; v.pause(); } });
   if (!('IntersectionObserver' in window)) { vids.forEach(start); return; }

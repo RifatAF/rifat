@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setPairs, pickPairs, todayPairs, doseText, cardWords, factOf, pairsSection, cardHtml } from '../js/pairs.js';
-import { hasMotion, motionSvg, motionLength, MOTION } from '../js/exmotion.js';
+import { existsSync } from 'node:fs';
 
 const T = setPairs(JSON.parse(readFileSync(new URL('../data/pairs.json', import.meta.url), 'utf8')));
 const M = JSON.parse(readFileSync(new URL('../data/muscles.json', import.meta.url), 'utf8')).muscles;
@@ -22,7 +22,6 @@ test('карточки: 3 шага, все поля, текст с цифрой 
     for (const k of ['title', 'dose', 'why', 'feel', 'mistake', 'stop']) assert.ok(c[k], `${id}: нет ${k}`);
     assert.ok(cardWords(c) <= 34, `${id}: ${cardWords(c)} слов`); // + «у вас плечи впереди таза на 3 см» = до 40
     if (c.sided) assert.ok(c.weakDose && c.otherDose, id);
-    assert.ok(hasMotion(id), `${id}: нет анимации`);
     assert.match(id, /^[a-z0-9_]+$/, 'имя файла видео латиницей');
   }
 });
@@ -68,16 +67,15 @@ test('на сегодня одна пара и вторая по желанию;
   assert.deepEqual(todayPairs(l.slice(0, 1)).map(p => p.zone.id), ['a']);
   assert.deepEqual(pickPairs([], {}), []); assert.equal(pairsSection([]), '');
 });
-test('карточка: место под видео с файлом video/, схема до видео, текст экранирован', () => {
+test('карточка: место под видео с файлом video/, постер до видео, подпись о замене, текст экранирован', () => {
   const h = cardHtml('y_prone', T.cards.y_prone, { fact: { text: 'плечи <впереди>' } });
   assert.match(h, /data-src="video\/y_prone\.mp4"/); assert.match(h, /data-poster="video\/y_prone\.jpg"/);
-  assert.match(h, /muted loop playsinline/); assert.match(h, /data-motion="y_prone"/); assert.match(h, /плечи &lt;впереди&gt;/);
+  assert.match(h, /muted loop playsinline/); assert.doesNotMatch(h, /data-motion/); assert.match(h, /Супермен/); assert.match(h, /плечи &lt;впереди&gt;/);
   assert.match(h, /Стоп, если:/);
 });
-test('анимации: у каждой карточки цикл 2–12 с, кадры без NaN, суставы в пределах кадра', () => {
+test('ролики: у каждой карточки есть video/<id>.mp4 и постер, рисованной анимации нет', () => {
   for (const id of Object.keys(T.cards)) {
-    const len = motionLength(id); assert.ok(len >= 2 && len <= 12, `${id}: ${len} с`);
-    for (let i = 0; i < 8; i++) { const svg = motionSvg(id, len * i / 8); assert.ok(!/NaN|undefined/.test(svg), `${id}: NaN в кадре ${i}`); }
+    for (const ext of ['mp4', 'jpg']) assert.ok(existsSync(new URL(`../video/${id}.${ext}`, import.meta.url)), `${id}: нет video/${id}.${ext}`);
   }
-  assert.equal(Object.keys(MOTION).length, Object.keys(T.cards).length);
+  assert.ok(!existsSync(new URL('../js/exmotion.js', import.meta.url)));
 });

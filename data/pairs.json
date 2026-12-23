@@ -87,6 +87,7 @@
   ],
   "cards": {
     "ball_pec": {
+      "videoNote": "В ролике похожее: раскрытие груди, локти назад. Видео с мячом будет позже.",
       "title": "Мяч под ключицу",
       "type": "massage",
       "sided": true,
@@ -100,6 +101,7 @@
       "stop": "Покалывание или онемение руки."
     },
     "pec_wall_stretch": {
+      "videoNote": "В ролике похожее: растяжка груди руками в стороны. Видео у стены будет позже.",
       "title": "Растяжка груди у стены",
       "type": "stretch",
       "sided": true,
@@ -114,6 +116,8 @@
       "stop": "Боль в плече."
     },
     "y_prone": {
+      "land": true,
+      "videoNote": "В ролике похожее: «Супермен» лёжа. У вас ноги остаются на полу, руки буквой Y.",
       "title": "«Буква Y» лёжа",
       "type": "strength",
       "sided": false,
@@ -125,6 +129,8 @@
       "stop": "Боль в плече."
     },
     "ball_skull": {
+      "land": true,
+      "videoNote": "В ролике похожее: массаж затылка и шеи руками. Видео с мячом будет позже.",
       "title": "Мяч под затылок",
       "type": "massage",
       "sided": false,
@@ -150,6 +156,7 @@
       "stop": "Онемение руки."
     },
     "chin_nod_wall": {
+      "videoNote": "В ролике похожее: удержание головы руками. Видео кивка у стены будет позже.",
       "title": "Кивок к стене",
       "type": "strength",
       "sided": false,
@@ -161,6 +168,8 @@
       "stop": "Головокружение."
     },
     "ball_quad": {
+      "land": true,
+      "videoNote": "В ролике массажный валик, мячом так же.",
       "title": "Мяч на переднюю часть бедра",
       "type": "massage",
       "sided": true,
@@ -188,6 +197,7 @@
       "stop": "Боль в колене."
     },
     "glute_bridge": {
+      "land": true,
       "title": "Ягодичный мостик",
       "type": "strength",
       "sided": false,
@@ -199,6 +209,8 @@
       "stop": "Боль в спине."
     },
     "ball_adductor": {
+      "land": true,
+      "videoNote": "В ролике массажный валик, мячом так же.",
       "title": "Мяч на внутреннюю часть бедра",
       "type": "massage",
       "sided": true,
@@ -212,6 +224,8 @@
       "stop": "Острая боль."
     },
     "butterfly": {
+      "land": true,
+      "videoNote": "В ролике «Бабочка» с наклоном, у вас спина у стены.",
       "title": "«Бабочка» у стены",
       "type": "stretch",
       "sided": false,
@@ -224,6 +238,7 @@
       "stop": "Боль в паху."
     },
     "clamshell": {
+      "videoNote": "В ролике похожее: отведение ноги стоя. Видео «Ракушки» лёжа будет позже.",
       "title": "«Ракушка»",
       "type": "strength",
       "sided": true,
@@ -237,6 +252,8 @@
       "stop": "Боль в бедре."
     },
     "ball_low_back": {
+      "land": true,
+      "videoNote": "В ролике массажный валик, мячом так же.",
       "title": "Мяч на поясницу",
       "type": "massage",
       "sided": false,
@@ -248,6 +265,7 @@
       "stop": "Боль отдаёт в ногу."
     },
     "knees_to_chest": {
+      "land": true,
       "title": "Колени к груди",
       "type": "stretch",
       "sided": false,
@@ -260,6 +278,7 @@
       "stop": "Боль отдаёт в ногу."
     },
     "dead_bug": {
+      "land": true,
       "title": "«Мёртвый жук»",
       "type": "strength",
       "sided": false,

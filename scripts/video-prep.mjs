@@ -3,7 +3,6 @@
 // быстрый старт в браузере) и постер video/<id>.jpg из середины ролика. Нужен ffmpeg.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync, mkdirSync } from 'node:fs';
-import { motionSize } from '../js/exmotion.js';
 
 const [src, id, ss = '0', len = '10'] = process.argv.slice(2);
 if (!src || !id) { console.log('Как запустить: node scripts/video-prep.mjs ролик.mp4 y_prone [начало, с] [длина, с]'); process.exit(1); }
@@ -13,7 +12,7 @@ if (!/^\d+(\.\d+)?$/.test(ss) || !/^\d+(\.\d+)?$/.test(len) || +len > 15) { cons
 mkdirSync(new URL('../video/', import.meta.url), { recursive: true });
 const out = new URL(`../video/${id}.mp4`, import.meta.url).pathname, jpg = out.replace(/\.mp4$/, '.jpg');
 // кадр по центру до формата окна карточки: лишнее обрезается по краям
-const [aw, ah] = motionSize(id), land = aw > ah, W = land ? 1280 : 720, H = land ? 720 : 960;
+const land = !!cards[id].land, W = land ? 1280 : 720, H = land ? 720 : 960;
 const vf = `crop='min(iw,ih*${W}/${H})':'min(ih,iw*${H}/${W})',scale=${W}:${H},fps=30,format=yuv420p`;
 execFileSync('ffmpeg', ['-y', '-v', 'error', '-ss', ss, '-t', len, '-i', src, '-an', '-vf', vf, '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-movflags', '+faststart', out], { stdio: 'inherit' });
 const dur = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out]).toString().trim();
