@@ -2369,6 +2369,8 @@ startPassive(); // фоновый сбор касаний и ритма набо
     try { role = await tgWebLogin(data); claimLegacy(); } catch (e) { toast('Не получилось войти через Telegram: ' + e.message); }
     return role === 'specialist' ? openPro() : INV() ? inviteWelcome() : prep(); }
   if (location.hash.startsWith('#rep=')) return reportView(location.hash.slice(5));
+  // каталог пар упражнений для проверки и съемки видео (?pairs=all): только по прямой ссылке
+  if (q.get('pairs')) return import('./pairs-page.js').then(m => m.pairsCatalog(q.get('pairs'))).catch(e => toast('Не открылось: ' + e.message));
   setTimeout(() => backfillCns().catch(() => {}), 5000);
   if (location.hash.startsWith('#r=')) { try { SHARED = cleanResult(await unpackResult(location.hash.slice(3))); } catch (e) { SHARED = null; } }
   if (location.hash.startsWith('#join=')) { try { const inv = { ...cleanInv(seal.unpack(location.hash.slice(6))), join: true }; localStorage.setItem('bp_inv', JSON.stringify(inv)); localStorage.setItem('bp_mode', 'client'); history.replaceState(null, '', location.pathname); return inviteWelcome(); } catch (e) {} }

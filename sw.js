@@ -1,5 +1,5 @@
 // Код и тексты всегда свежие (сначала сеть), тяжелые файлы из кэша (модель, голос, картинки, 3D).
-const V = 'bp-v9.34';
+const V = 'bp-v9.35';
 // файлы с закрепленной версией (модель позы, MediaPipe, three.js, 3D-модель) живут в отдельном кэше и не скачиваются заново при каждом релизе
 const HV = 'bp-heavy-1';
 const FIXED = /\/(models|vendor)\/|body3d\.bin|cdn\.jsdelivr\.net/;
@@ -10,6 +10,8 @@ self.addEventListener('message', e => { if (e.data === 'skip') self.skipWaiting(
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x !== HV).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || e.request.url.includes('/api/')) return;
+  // видео упражнений (video/) браузер грузит сам: Range-ответы 206 нельзя положить в Cache API
+  if (e.request.url.includes('/video/')) return;
   // чужие адреса (вход Google, Telegram) браузер грузит сам, мимо кэша
   if (!e.request.url.startsWith(self.location.origin) && !HEAVY.test(e.request.url)) return;
   const heavy = HEAVY.test(e.request.url) && !e.request.url.includes('index.json'); // список фраз всегда свежий

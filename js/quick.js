@@ -13,6 +13,7 @@ import qrcode from './qr.js';
 import { releaseFor } from './biomechanics-engine.js';
 import { PZ, PZN, MID, mergeComplaints, painSpots, painLabel, painCompat, painPlan } from './complaints.js';
 import { PHASES, RULES, PER_WEEK, planState } from './homeplan.js';
+import { loadPairs, pickPairs, pairsSection, wireVideos } from './pairs.js';
 
 const $ = s => document.querySelector(s);
 const CONSENT_VER = '2026-10-v4-draft';
@@ -229,7 +230,7 @@ function pubCheck() {
 /** Краткий отчет сразу после теста: что увидела камера простыми словами, фигура в 3D и одно действие дальше: запись к автору. */
 function pubResult() {
   const h = heightCm(), q = quickMetrics(Q.views, h), zones = zonesOf(q), obs = plainObs(q.by, 3), n = observations(q.by, 99).length;
-  const st = { by: q.by, zones, gain: REPORT_GAIN, h: h || 170 };
+  const st = { by: q.by, zones, gain: REPORT_GAIN, h: h || 170, noEx: true };
   track('pub_quick_result', { c: n }, false);
   const cta = (where) => `<a class="btn" data-consult="${where}" href="${BOOK_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center;color:#fff!important">Выбрать день и час · $9</a>`;
   go(`<div class="scr fade" style="padding-bottom:200px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 16px)"><div class="eyebrow">Быстрый тест · готово</div>
@@ -237,7 +238,8 @@ function pubResult() {
     ${obs.length ? `<p class="sub" style="margin-top:6px;font-size:15px">Отклонений за пределами погрешности: ${n}. Главные ниже.</p>
       <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">${obs.map((t, i) => `<div class="card row" style="align-items:flex-start;gap:12px"><span class="step-n" style="font-size:14px">${String(i + 1).padStart(2, '0')}</span><b style="font-size:17px;line-height:1.35;flex:1">${t}</b></div>`).join('')}</div>`
       : '<p class="sub" style="margin-top:8px;font-size:15px;line-height:1.45">Это хороший знак, но по фото видно не всё: как вы двигаетесь и где что-то зажато, видно только вживую.</p>'}
-    <button class="btn line" id="p3d" style="margin-top:16px">${ic('maximize', 's')}Показать мою фигуру в 3D и что делать</button>
+    <button class="btn line" id="p3d" style="margin-top:16px">${ic('maximize', 's')}Показать мою фигуру в 3D</button>
+    <div id="ppairs"></div>
     <div class="card" style="margin-top:16px"><b style="font-size:17px">Что камера не видит</b>
      <p class="sub" style="font-size:15px;line-height:1.45;margin-top:6px">Точки на фото поставила камера, она может ошибаться на 1–3 градуса. Я проверю их вручную, объясню, как эти места связаны между собой, и составлю план на 4 недели под вас.</p>
      <p class="sub" style="font-size:15px;line-height:1.45;margin-top:8px">30 минут, онлайн или очно в Буэнос-Айресе. Если не станет понятнее, что делать, верну $9.</p>
@@ -246,6 +248,9 @@ function pubResult() {
     <button class="btn ghost" id="pagain" style="margin-top:8px;border:0">Пройти тест заново</button></div>
     <div class="dock">${cta('result_dock')}</div></div>`);
   $('#p3d').onclick = () => showClient(st, '');
+  // пары «расслабить антагонист → укрепить слабое» по найденным зонам (js/pairs.js, data/pairs.json)
+  loadPairs().then(t => { const host = $('#ppairs'); if (!host) return; const list = pickPairs(zones, q.by, t);
+    host.innerHTML = pairsSection(list, { t }); wireVideos(host); track('pub_pairs', { n: list.length, z: list.slice(0, 2).map(p => p.zone.id).join(',') }, false); }).catch(() => {});
   $('#pagain').onclick = () => { Q = { self: { pub: 1, s: '' }, pub: 1, client: { id: 'self', name: '', height: Q.client.height || '' }, views: {}, date: Date.now() }; pubIntro(); };
 }
 /** Результат теста по ссылке пришел в кабинет: только ожидаемые поля и типы, иначе отказ (данные с чужого телефона). */
@@ -1008,7 +1013,7 @@ function addZone(onAdd) {
 }
 /** «Показать клиенту»: полный экран, крутящаяся фигура с зонами в цветах задач, 2–3 коротких фразы и задачи. Без кнопок специалиста. */
 function showClient(st, name) {
-  const d = document.createElement('div'), obs = plainObs(st.by), groups = clientGroups(st.zones), exs = exRows(chainEx(st.zones, 8, st.pains || null, { ban: bansOf(st.by) }).ids).slice(0, 6), kno = kneeOutNote(st.by);
+  const d = document.createElement('div'), obs = plainObs(st.by), groups = clientGroups(st.zones), exs = st.noEx ? [] : exRows(chainEx(st.zones, 8, st.pains || null, { ban: bansOf(st.by) }).ids).slice(0, 6), kno = kneeOutNote(st.by);
   d.style.cssText = 'position:fixed;inset:0;z-index:60;background:' + (matte() ? '#161617' : '#080C13') + ';color:#fff;overflow:auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 24px)';
   d.innerHTML = `<button id="scx" aria-label="Закрыть" style="position:absolute;z-index:2;right:16px;top:calc(env(safe-area-inset-top) + 12px);width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px">✕</button>
     <div style="font-size:15px;opacity:.7;min-height:18px">${esc(name || '')}</div><div style="font-size:28px;font-weight:800;line-height:1.1;margin-top:4px;padding-right:56px">Ваше положение тела</div>
@@ -1019,6 +1024,7 @@ function showClient(st, name) {
       ${groups.map(g => `<div style="margin-top:14px"><div style="font-size:14px;font-weight:800;letter-spacing:.04em;color:${TCOL[g.k]}">${g.t.toUpperCase()}</div><div style="font-size:20px;font-weight:600;line-height:1.35;margin-top:2px">${esc(g.list.join(', '))}</div></div>`).join('')}`
       : obs.length ? `<div style="font-size:14px;opacity:.7;margin-top:18px">Что видно на фото</div>${obs.map(t => `<div style="font-size:20px;font-weight:700;line-height:1.3;margin-top:6px">${t}</div>`).join('')}` : ''}
     ${exs.length ? `<div style="font-size:14px;font-weight:800;letter-spacing:.04em;opacity:.7;margin-top:20px">УПРАЖНЕНИЯ</div>${exs.map((x, n) => `<div style="font-size:18px;line-height:1.35;margin-top:8px"><b>${n + 1}. ${esc(x.title.split(' (')[0])}</b>${x.dose ? `<span style="opacity:.7"> · ${esc(x.dose)}</span>` : ''}</div>`).join('')}` : ''}
+    ${st.noEx ? '<div style="font-size:16px;line-height:1.4;margin-top:18px;opacity:.85">Упражнения на сегодня с видео ждут под отчетом: закройте это окно.</div>' : ''}
     ${kno ? `<div style="font-size:16px;line-height:1.4;margin-top:14px;opacity:.85">${esc(kno)}</div>` : ''}
     <div style="font-size:13px;opacity:.55;margin-top:22px">Типовая фигура в вашей позе по фото. Не диагноз.</div>`;
   document.body.appendChild(d); let v3 = null; d.querySelector('#scx').onclick = () => { if (v3) v3.dispose(); d.remove(); };
