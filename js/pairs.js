@@ -76,7 +76,7 @@ const KIND = { massage: ['Расслабить мячом', '#FF7A45'], stretch:
 const CSS = `.bp-pr-card{background:var(--surface,#fff);border-radius:20px;padding:16px;margin-top:12px}
 .bp-pr-kind{display:inline-block;font:700 12px/1 var(--font,system-ui);letter-spacing:.03em;padding:6px 9px;border-radius:999px;color:#fff}
 .bp-v{position:relative;width:min(100%,300px);aspect-ratio:3/4;margin:12px auto 0;border-radius:18px;overflow:hidden;background:var(--surface-2,#F1F2F6);cursor:pointer}
-.bp-v.land{width:100%;aspect-ratio:4/3}.bp-ph.anim{padding:0;display:block}.bp-ph.anim>div{width:100%;height:100%}
+.bp-v.land{width:100%;aspect-ratio:16/9}.bp-ph.anim{padding:0;display:block}.bp-ph.anim>div{width:100%;height:100%}
 .bp-v video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s;background:#000}
 .bp-v.has video{opacity:1}.bp-v.has .bp-ph{display:none}
 .bp-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center}
@@ -96,7 +96,7 @@ function slot(id, card, files) {
     : `<div style="font-size:44px;line-height:1">${card.type === 'massage' ? '🎾' : card.type === 'stretch' ? '🧘' : '💪'}</div><small>Видео скоро.<br>Пока по шагам ниже.</small>`;
   return `<div class="bp-v${land ? ' land' : ''}" data-vid="${esc(id)}"><div class="bp-ph${anim ? ' anim' : ''}">${ph}</div>
     <video data-src="${esc(videoSrc(id, card))}" data-poster="${esc(posterSrc(id, card))}" muted loop playsinline preload="none" aria-label="Видео: ${esc(card.title)}"></video></div>
-    ${files ? `<div class="bp-file" data-vfile="${esc(id)}">${esc(videoSrc(id, card))} · ${land ? 'горизонтально 4:3' : 'вертикально 3:4'} · <span>проверяю…</span></div>` : ''}`;
+    ${files ? `<div class="bp-file" data-vfile="${esc(id)}">${esc(videoSrc(id, card))} · ${land ? 'горизонтально 16:9' : 'вертикально 3:4'} · <span>проверяю…</span></div>` : ''}`;
 }
 /** Карточка упражнения: что делаем, видео, зачем вам (с цифрой), 3 шага, дозировка со стороной, ощущение, ошибка, стоп-сигнал. */
 export function cardHtml(id, card, { side = null, fact = null, files = false } = {}) {

@@ -1,5 +1,5 @@
 // Ролик упражнения с телефона → файл для приложения: node scripts/video-prep.mjs <исходник> <id карточки> [начало,с] [длина,с]
-// id карточки из data/pairs.json (например y_prone). Делает video/<id>.mp4 (как окно карточки: стоя 3:4 720×960, лежа 4:3 960×720; без звука, H.264, до 10 с,
+// id карточки из data/pairs.json (например y_prone). Делает video/<id>.mp4 (как окно карточки: стоя 3:4 720×960, лежа 16:9 1280×720; без звука, H.264, до 10 с,
 // быстрый старт в браузере) и постер video/<id>.jpg из середины ролика. Нужен ffmpeg.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync, mkdirSync } from 'node:fs';
@@ -13,7 +13,7 @@ if (!/^\d+(\.\d+)?$/.test(ss) || !/^\d+(\.\d+)?$/.test(len) || +len > 15) { cons
 mkdirSync(new URL('../video/', import.meta.url), { recursive: true });
 const out = new URL(`../video/${id}.mp4`, import.meta.url).pathname, jpg = out.replace(/\.mp4$/, '.jpg');
 // кадр по центру до формата окна карточки: лишнее обрезается по краям
-const [aw, ah] = motionSize(id), land = aw > ah, W = land ? 960 : 720, H = land ? 720 : 960;
+const [aw, ah] = motionSize(id), land = aw > ah, W = land ? 1280 : 720, H = land ? 720 : 960;
 const vf = `crop='min(iw,ih*${W}/${H})':'min(ih,iw*${H}/${W})',scale=${W}:${H},fps=30,format=yuv420p`;
 execFileSync('ffmpeg', ['-y', '-v', 'error', '-ss', ss, '-t', len, '-i', src, '-an', '-vf', vf, '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-movflags', '+faststart', out], { stdio: 'inherit' });
 const dur = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out]).toString().trim();
