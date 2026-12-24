@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рифат Аюпов, кинезиотерапевт. Боль в шее и спине от работы за компьютером</title>
+<meta name="description" content="Кинезиотерапевт Рифат Аюпов. Нахожу, из-за какого звена болят шея, поясница или колено. 12 лет практики, 500+ клиентов. Очно в Буэнос-Айресе и онлайн. Первый приём $9.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&amp;family=Unbounded:wght@500;700&amp;display=swap">
+<style id="legacy">:root { --navy: #1A365D; --navy-deep: #142B49; --teal: #319596; --teal-light: #9FDED8; --orange: #DD6B20; --bg: #F4F7F6; --white: #ffffff; --text: #2D3748; --text-mid: #4A5568; --text-soft: #718096; --text-mute: #A0AEC0; --border: rgba(45,55,72,0.08); --border-teal: rgba(49,149,150,0.25); --wrap: 1240px; --pad-x: clamp(20px, 5vw, 48px); --section-y: clamp(64px, 9vw, 104px); --r: 24px; --shadow-soft: 0 8px 40px rgba(26,54,93,0.08); --shadow-lift: 0 16px 56px rgba(26,54,93,0.14); }
+@keyframes fadeUp { 
+  0% { opacity: 0; transform: translateY(22px); }
+  100% { opacity: 1; transform: translateY(0px); }
+}
+@keyframes pulse { 
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.cases-carousel { position: relative; }
+.cases-track { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 12px; margin: 0px -4px; scrollbar-width: thin; }
+.cases-track::-webkit-scrollbar { height: 6px; }
+.cases-track::-webkit-scrollbar-thumb { background: rgba(45, 55, 72, 0.15); border-radius: 100px; }
+.case-card { flex: 0 0 320px; scroll-snap-align: start; background: var(--white); border-radius: 12px; overflow: hidden; border: 1px solid rgba(45, 55, 72, 0.07); box-shadow: rgba(26, 54, 93, 0.05) 0px 2px 10px; }
+.case-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.case-card__body { padding: 20px 20px 16px; }
+.case-card__body p { font-size: 14px; color: var(--text-mid); line-height: 1.55; margin-bottom: 6px; }
+.case-card__body p:last-of-type { margin-bottom: 14px; }
+.case-card__meta { display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--teal); background: rgba(49, 149, 150, 0.1); padding: 5px 12px; border-radius: 100px; }
+.cases-nav { display: flex; justify-content: center; gap: 10px; margin-top: 6px; }
+.cases-nav button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(45, 55, 72, 0.15); background: var(--white); color: var(--navy); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s, border-color 0.15s; }
+.cases-nav button:hover { background: var(--teal); border-color: var(--teal); color: var(--white); }
+@media (max-width: 640px){.case-card { flex-basis: 82vw; max-width: 340px; }
+}
+.video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px; margin-bottom: 48px; }
+.video-card { background: var(--bg); border-radius: 12px; overflow: hidden; border: 1px solid rgba(45, 55, 72, 0.07); }
+.video-card__frame { aspect-ratio: 16 / 9; background: rgb(226, 232, 240); overflow: hidden; }
+.video-card__frame iframe { width: 100%; height: 100%; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; display: block; }
+.video-card__meta { padding: 14px 18px; display: flex; gap: 10px; align-items: baseline; }
+.video-card__name { font-weight: 700; font-size: 15px; color: var(--navy); }
+.video-card__tag { font-size: 13px; color: var(--text-soft); }
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.reveal.is-visible { opacity: 1; transform: translateY(0px); }
+@media (prefers-reduced-motion: reduce){.reveal { opacity: 1; transform: none; transition: none; }
+}
+.sticky-cta { display: none; position: fixed; left: 0px; right: 0px; bottom: 0px; z-index: 190; padding: 10px var(--pad-x) calc(10px + env(safe-area-inset-bottom)); background: rgba(20, 43, 73, 0.97); backdrop-filter: blur(12px); border-top: 1px solid rgba(255, 255, 255, 0.1); transform: translateY(100%); transition: transform 0.25s; }
+.sticky-cta.is-visible { transform: translateY(0px); }
+.sticky-cta__link { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--orange); color: var(--white); font-weight: 700; font-size: 15px; padding: 13px 20px; border-radius: 12px; box-shadow: rgba(221, 107, 32, 0.35) 0px 8px 24px; }
+@media (max-width: 980px){.sticky-cta { display: block; }
+}
+.buy-overlay { position: fixed; inset: 0px; background: rgba(20, 43, 73, 0.55); backdrop-filter: blur(4px); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.buy-overlay.open { opacity: 1; pointer-events: auto; }
+.buy-modal { background: var(--white); border-radius: 20px; max-width: 440px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 28px 26px; box-shadow: rgba(20, 43, 73, 0.28) 0px 24px 64px; transform: translateY(12px) scale(0.98); transition: transform 0.2s; }
+.buy-overlay.open .buy-modal { transform: translateY(0px) scale(1); }
+.buy-modal__head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 4px; }
+.buy-modal__title { font-family: Unbounded, sans-serif; font-size: 19px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; line-height: 1.25; }
+.buy-modal__close { width: 30px; height: 30px; border-radius: 50%; background: var(--bg); border-width: medium; border-style: none; border-color: currentcolor; border-image: none; color: var(--text-soft); font-size: 18px; line-height: 1; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+.buy-modal__close:hover { background: var(--border); }
+.buy-steps { display: flex; gap: 6px; margin: 18px 0px 20px; }
+.buy-step-dot { flex: 1 1 0%; height: 3px; border-radius: 2px; background: var(--border); transition: background 0.2s; }
+.buy-step-dot.done { background: var(--teal); }
+.buy-label { font-family: Unbounded, sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-mute); margin: 18px 0px 10px; }
+.buy-label:first-of-type { margin-top: 0px; }
+.buy-currency-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.buy-choice-btn { background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; padding: 13px 8px; font-size: 14px; font-weight: 600; color: var(--text); text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.buy-choice-btn:hover { border-color: var(--border-teal); }
+.buy-choice-btn.active { border-color: var(--teal); background: rgba(49, 149, 150, 0.08); color: var(--teal); }
+.buy-month-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.buy-month-label { font-family: Unbounded, sans-serif; font-size: 14px; font-weight: 600; color: var(--text); text-transform: capitalize; }
+.buy-month-btn { width: 28px; height: 28px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; user-select: none; }
+.buy-month-btn.disabled { opacity: 0.25; cursor: not-allowed; }
+.buy-days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.buy-dow-header { text-align: center; font-size: 9px; color: var(--text-mute); text-transform: uppercase; font-weight: 600; padding-bottom: 4px; }
+.buy-day-cell { aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 12.5px; font-variant-numeric: tabular-nums; cursor: pointer; border: 1px solid transparent; color: var(--text); }
+.buy-day-cell.available { background: var(--bg); border-color: var(--border); }
+.buy-day-cell.disabled { color: var(--text-mute); opacity: 0.4; cursor: not-allowed; }
+.buy-day-cell.active { border-color: var(--teal); background: rgba(49, 149, 150, 0.12); color: var(--teal); font-weight: 700; }
+.buy-day-cell.empty { visibility: hidden; }
+.buy-slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.buy-slot-btn { background: var(--bg); border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 4px; text-align: center; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer; }
+.buy-slot-btn.active { border-color: var(--teal); background: rgba(49, 149, 150, 0.1); color: var(--teal); }
+.buy-empty-slots { color: var(--text-soft); font-size: 13px; padding: 10px 0px; text-align: center; }
+.buy-input { width: 100%; background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; padding: 13px 15px; font-size: 15px; color: var(--text); font-family: inherit; }
+.buy-input:focus { outline: none; border-color: var(--teal); }
+.buy-error { color: var(--orange); font-size: 12px; margin-top: 6px; min-height: 0px; }
+.buy-summary { background: var(--bg); border-radius: 12px; padding: 14px 16px; margin-top: 16px; font-size: 13px; color: var(--text-mid); line-height: 1.55; }
+.buy-summary b { color: var(--text); }
+.buy-price-row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.buy-price-label { font-size: 13px; color: var(--text-soft); }
+.buy-price-value { font-family: Unbounded, sans-serif; font-size: 22px; font-weight: 600; color: var(--teal); }
+.buy-primary-btn { margin-top: 18px; width: 100%; background: var(--orange); color: rgb(255, 255, 255); border-width: medium; border-style: none; border-color: currentcolor; border-image: none; border-radius: 14px; padding: 16px; font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity 0.15s, transform 0.1s; }
+.buy-primary-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.buy-primary-btn:active:not(:disabled) { transform: scale(0.98); }
+.buy-back-link { display: inline-block; margin-top: 14px; font-size: 13px; color: var(--text-soft); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.buy-success { text-align: center; padding: 12px 4px 4px; }
+.buy-success-icon { width: 52px; height: 52px; border-radius: 50%; background: rgba(49, 149, 150, 0.12); display: flex; align-items: center; justify-content: center; margin: 0px auto 16px; }
+.buy-success h3 { font-family: Unbounded, sans-serif; font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.buy-success p { font-size: 13.5px; color: var(--text-soft); line-height: 1.55; }
+.buy-hidden { display: none !important; }
+.buy-trigger { cursor: pointer; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; font: inherit; }
+.shots { margin-top: 40px; }
+.shots__head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+.shots__label { font-size: 12px; font-weight: 700; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.05em; }
+.shots__hint { font-size: 13px; color: var(--text-mute); }
+.shots__viewport { position: relative; }
+.shots__track { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding-bottom: 10px; scrollbar-width: thin; scrollbar-color: rgba(45, 55, 72, 0.2) transparent; }
+.shots__track::-webkit-scrollbar { height: 6px; }
+.shots__track::-webkit-scrollbar-thumb { background: rgba(45, 55, 72, 0.18); border-radius: 3px; }
+.shot { flex: 0 0 auto; width: 216px; scroll-snap-align: start; background: var(--white); border-radius: 14px; overflow: hidden; border: 1px solid rgba(45, 55, 72, 0.08); cursor: zoom-in; transition: transform 0.18s, box-shadow 0.18s; }
+.shot:hover { transform: translateY(-3px); box-shadow: rgba(20, 30, 50, 0.13) 0px 12px 28px; }
+.shot img { width: 100%; display: block; aspect-ratio: 9 / 14; object-fit: cover; object-position: center top; }
+.shot__meta { padding: 10px 12px 12px; }
+.shot__name { font-size: 13px; font-weight: 700; color: var(--navy); }
+.shot__src { font-size: 11.5px; color: var(--text-mute); margin-top: 2px; }
+.shots__arrow { position: absolute; top: 38%; z-index: 2; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(45, 55, 72, 0.12); background: var(--white); color: var(--navy); cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: rgba(20, 30, 50, 0.12) 0px 4px 14px; font-size: 17px; line-height: 1; }
+.shots__arrow--prev { left: -14px; }
+.shots__arrow--next { right: -14px; }
+.shots__arrow:disabled { opacity: 0; pointer-events: none; }
+@media (max-width: 820px){.shot { width: 168px; }
+.shots__arrow { display: none; }
+}
+.lightbox { position: fixed; inset: 0px; background: rgba(12, 18, 30, 0.92); z-index: 999; display: none; align-items: center; justify-content: center; padding: 24px; }
+.lightbox.is-open { display: flex; }
+.lightbox img { max-width: min(92vw, 460px); max-height: 88vh; border-radius: 12px; }
+.lightbox__close { position: absolute; top: 18px; right: 20px; background: none; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; color: rgb(255, 255, 255); font-size: 30px; cursor: pointer; line-height: 1; }
+</style><style id="k-style">
+:root{
+  --k-ink:#13202E; --k-paper:#FFFFFF; --k-mist:#EEF2F5; --k-line:#D6DEE5;
+  --k-muted:#566271; --k-tape:#007F9E; --k-tape-dark:#00657E; --k-pain:#C8470D;
+  --k-display:'Unbounded',system-ui,sans-serif; --k-body:'Golos Text',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--k-paper);color:var(--k-ink);font-family:var(--k-body);font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:var(--k-tape)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--k-tape);outline-offset:3px}
+.k-wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.k-sec{padding:96px 0}
+.k-sec--mist{background:var(--k-mist)}
+.k-h2{font-family:var(--k-display);font-weight:700;font-size:clamp(28px,4vw,42px);line-height:1.12;letter-spacing:-.01em;margin:0 0 20px;max-width:18ch}
+.k-lead{font-size:20px;color:var(--k-muted);max-width:60ch;margin:0 0 40px}
+.k-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 17px/1.2 var(--k-body);padding:16px 26px;border-radius:999px;border:2px solid var(--k-tape);background:var(--k-tape);color:#fff;text-decoration:none;cursor:pointer;transition:background .15s}
+.k-btn:hover{background:var(--k-tape-dark);border-color:var(--k-tape-dark)}
+.k-btn--line{background:transparent;color:var(--k-ink);border-color:var(--k-ink)}
+.k-btn--line:hover{background:var(--k-ink);color:#fff;border-color:var(--k-ink)}
+.k-btn--small{padding:10px 18px;font-size:15px}
+.k-nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--k-line)}
+.k-nav .k-wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.k-logo{font-family:var(--k-display);font-weight:700;font-size:17px;color:var(--k-ink);text-decoration:none}
+.k-nav__links{display:flex;align-items:center;gap:28px}
+.k-nav__links a.k-navlink{color:var(--k-ink);text-decoration:none;font-weight:500;font-size:16px}
+@media(max-width:720px){.k-navlink{display:none}}
+.hero{padding:72px 0 88px}
+.k-hero{display:grid;grid-template-columns:1.35fr .65fr;gap:56px;align-items:center}
+.k-hero__place{font-weight:500;color:var(--k-muted);margin:0 0 20px}
+.k-h1{font-family:var(--k-display);font-weight:700;font-size:clamp(34px,5.4vw,64px);line-height:1.04;letter-spacing:-.02em;margin:0 0 28px}
+.k-hero__sub{font-size:21px;max-width:34em;margin:0 0 36px;color:#2B3846}
+.k-hero__actions{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:18px}
+.k-hero__note{font-size:16px;color:var(--k-muted);margin:0 0 40px;max-width:36em}
+.k-facts{display:flex;flex-wrap:wrap;gap:12px 40px;margin:0;padding:24px 0 0;border-top:1px solid var(--k-line);list-style:none}
+.k-facts li{font-size:16px;color:var(--k-muted)}
+.k-facts b{display:block;font-family:var(--k-display);font-weight:700;font-size:26px;color:var(--k-ink)}
+.k-chain{width:100%;max-width:320px;justify-self:center}
+.k-chain text{font-family:var(--k-body);font-size:15px;fill:var(--k-muted)}
+.k-chain .k-chain__tag{font-weight:600;font-size:15px}
+.k-chain__line{stroke:var(--k-line);stroke-width:4;stroke-linecap:round}
+.k-chain__draw{stroke:var(--k-ink);stroke-width:4;stroke-linecap:round;stroke-dasharray:560;stroke-dashoffset:560;animation:k-draw 1.6s .3s ease-out forwards}
+@keyframes k-draw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.k-chain__draw{animation:none;stroke-dashoffset:0}html{scroll-behavior:auto}}
+@media(max-width:880px){.k-hero{grid-template-columns:1fr}.k-chain{max-width:260px;justify-self:start}}
+.k-list{list-style:none;margin:0 0 40px;padding:0;max-width:760px}
+.k-list li{position:relative;padding:16px 0 16px 40px;border-bottom:1px solid var(--k-line);font-size:19px}
+.k-list li::before{content:"";position:absolute;left:4px;top:24px;width:14px;height:14px;border-radius:50%;border:3px solid var(--k-pain)}
+.k-why{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:2px solid var(--k-ink)}
+.k-why > div{padding:28px 28px 8px 0}
+.k-why > div + div{padding-left:28px;border-left:1px solid var(--k-line)}
+.k-why h3{font-family:var(--k-display);font-weight:500;font-size:20px;margin:0 0 12px}
+.k-why p{margin:0;color:#2B3846}
+.k-why .k-why__mine h3{color:var(--k-tape-dark)}
+@media(max-width:880px){.k-why{grid-template-columns:1fr}.k-why > div + div{padding-left:0;border-left:0;border-top:1px solid var(--k-line)}}
+.k-about{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start}
+.k-about__photo{border-radius:20px;overflow:hidden;background:var(--k-mist)}
+.k-about__photo img{width:100%;height:auto}
+.k-about p{margin:0 0 18px;max-width:62ch}
+.k-edu{list-style:none;padding:0;margin:28px 0}
+.k-edu li{display:grid;grid-template-columns:72px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--k-line);font-size:17px}
+.k-edu li span{font-weight:600}
+.k-docs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
+.k-docs figure{margin:0}
+.k-docs img{border-radius:10px;border:1px solid var(--k-line);aspect-ratio:3/4;object-fit:cover;width:100%}
+.k-docs figcaption{font-size:14px;color:var(--k-muted);margin-top:8px}
+@media(max-width:880px){.k-about{grid-template-columns:1fr}.k-docs{grid-template-columns:repeat(2,1fr)}}
+.k-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:32px;counter-reset:k}
+.k-steps li{counter-increment:k;border-top:2px solid var(--k-ink);padding-top:20px}
+.k-steps li::before{content:counter(k);display:block;font-family:var(--k-display);font-weight:700;font-size:40px;color:var(--k-tape);line-height:1;margin-bottom:14px}
+.k-steps h3{font-family:var(--k-display);font-weight:500;font-size:20px;margin:0 0 10px}
+.k-steps p{margin:0 0 12px;color:#2B3846}
+@media(max-width:880px){.k-steps{grid-template-columns:1fr}}
+.k-prices{border-top:2px solid var(--k-ink);margin-bottom:28px}
+.k-price{display:grid;grid-template-columns:1fr auto auto;gap:24px;align-items:center;padding:22px 0;border-bottom:1px solid var(--k-line)}
+.k-price h3{font-family:var(--k-body);font-weight:600;font-size:20px;margin:0 0 4px}
+.k-price p{margin:0;color:var(--k-muted);font-size:16px;max-width:52ch}
+.k-price__sum{font-family:var(--k-display);font-weight:700;font-size:28px;white-space:nowrap}
+.k-price--main{background:#E3F2F6;margin:0 -24px;padding:26px 24px;border-bottom:0}
+.k-price--main .k-price__sum{color:var(--k-tape-dark)}
+.k-price .buy-trigger,.k-price .k-btn{white-space:nowrap}
+.k-subhead{font-family:var(--k-display);font-weight:500;font-size:18px;margin:48px 0 0;padding-bottom:12px}
+.k-paynote{font-size:16px;color:var(--k-muted);max-width:70ch}
+@media(max-width:720px){.k-price{grid-template-columns:1fr auto}.k-price > :last-child{grid-column:1/-1}.k-price--main{margin:0 -24px}}
+.k-faq{max-width:820px}
+.faq-item{border-bottom:1px solid var(--k-line)}
+.faq-q{display:flex;justify-content:space-between;gap:20px;padding:20px 0;cursor:pointer;font-weight:600;font-size:19px}
+.faq-q__icon{flex:none;width:22px;height:22px;position:relative}
+.faq-q__icon::before,.faq-q__icon::after{content:"";position:absolute;left:3px;right:3px;top:10px;height:2px;background:var(--k-ink);transition:transform .2s}
+.faq-q__icon::after{transform:rotate(90deg)}
+.faq-item.open .faq-q__icon::after{transform:rotate(0)}
+.faq-a{display:none}
+.faq-item.open .faq-a{display:block}
+.faq-a__inner{padding:0 0 22px;color:#2B3846;max-width:62ch}
+.final-cta{background:var(--k-ink);color:#fff;padding:104px 0}
+.final-cta .k-h2{color:#fff;max-width:16ch}
+.final-cta p{color:#C3CDD7;font-size:20px;max-width:46ch;margin:0 0 36px}
+.final-cta .k-btn--line{color:#fff;border-color:#fff}
+.final-cta .k-btn--line:hover{background:#fff;color:var(--k-ink)}
+.k-foot{padding:40px 0;font-size:15px;color:var(--k-muted)}
+.k-foot .k-wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:center}
+.k-foot nav{display:flex;gap:24px}
+.k-foot a{color:var(--k-ink);text-decoration:none;font-weight:500}
+.video-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.video-card__frame{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}
+.video-card__frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-card__meta{display:flex;gap:12px;align-items:baseline;margin-top:12px}
+.video-card__name{font-weight:600}
+.video-card__tag{color:var(--k-muted);font-size:15px}
+@media(max-width:720px){.video-grid{grid-template-columns:1fr}}
+.shots{margin-top:64px}
+.shots__label{font-family:var(--k-display);font-weight:500;font-size:20px;color:var(--k-ink)}
+.case-card,.shot{font-family:var(--k-body)}
+.case-card strong{color:var(--k-ink);font-weight:600}
+.buy-modal,.buy-modal *{font-family:var(--k-body)}
+.buy-primary-btn{background:var(--k-tape)!important;border-radius:999px!important}
+.sticky-cta__link{background:var(--k-tape)!important;font-family:var(--k-body)!important}
+.k-price .buy-trigger{width:auto;margin:0}
+.k-btn{text-align:center}
+.k-h1,.k-h2{overflow-wrap:break-word}
+@media(max-width:720px){.hero{padding:40px 0 56px}.k-sec{padding:64px 0}.final-cta{padding:72px 0}.k-lead{margin-bottom:28px}}
+@media(max-width:480px){.k-h1{font-size:30px;line-height:1.08}.k-hero__actions > *{flex:1 1 100%}}
+@media(max-width:400px){.k-logo{font-size:15px}.k-nav .k-btn--small{padding:9px 14px;font-size:14px;white-space:nowrap}}
+.k-about a:not(.k-btn),.k-paynote a,.k-hero__note a{color:var(--k-tape-dark)}
+.k-foot nav{flex-wrap:wrap}
+.k-foot nav a{display:inline-block;padding:10px 0}
+.faq-q:focus-visible{outline:3px solid var(--k-tape);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '27261530996862522');
+fbq('track', 'PageView');
+</script><noscript></noscript><style>/* ===== New blocks: rifataiupov.com main redesign (mobile-first) ===== */
+.k-btn--big{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;padding:16px 24px;font-size:18px;font-weight:700;line-height:1.25;text-align:center;border-radius:14px;box-shadow:0 8px 22px rgba(200,71,13,.28);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.k-btn--big:active{transform:translateY(1px);box-shadow:0 4px 12px rgba(200,71,13,.25)}
+.k-btn--big:focus-visible{outline:3px solid #007F9E;outline-offset:3px}
+.pairs{margin-top:28px;padding:18px 16px 16px;background:#fff;border:1px solid rgba(19,32,46,.10);border-radius:18px;box-shadow:0 10px 30px rgba(19,32,46,.08);color:#13202E}
+.pairs__title{margin:0 0 14px;font-size:17px;font-weight:700;line-height:1.3}
+.pairs__head,.pair{display:grid;grid-template-columns:minmax(88px,.8fr) 1.4fr;column-gap:28px;align-items:center}
+.pairs__head{padding:0 0 8px;border-bottom:2px solid rgba(19,32,46,.08);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.pairs__head span:first-child{color:#C8470D}
+.pairs__head span:last-child{color:#007F9E}
+.pair{min-height:56px;padding:10px 0;border-bottom:1px solid rgba(19,32,46,.08)}
+.pair:last-of-type{border-bottom:0}
+.pair__pain{font-size:18px;font-weight:700;color:#C8470D}
+.pair__cause{position:relative;font-size:16px;line-height:1.35;color:#13202E}
+.pair__cause::before{content:"";position:absolute;left:-20px;top:50%;width:9px;height:9px;border-top:2px solid rgba(0,127,158,.55);border-right:2px solid rgba(0,127,158,.55);transform:translateY(-50%) rotate(45deg)}
+.pairs__note{margin:12px 0 0;padding:10px 12px;background:rgba(0,127,158,.07);border-radius:10px;font-size:14px;line-height:1.4;color:rgba(19,32,46,.75)}
+.k-hero__photo{display:none}@media(min-width:881px){.k-hero__visual{position:relative}.k-hero__photo{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 15%;border-radius:24px;box-shadow:0 20px 50px rgba(19,32,46,.14)}.k-hero__visual .pairs{position:relative;margin:-150px 0 0 -48px}}.buy-modal__close{width:44px;height:44px}.k-slots{margin:0;font-size:15px;font-weight:600;color:var(--k-ink)}.k-slots::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#2F9E44;vertical-align:middle}.k-offer .k-slots{grid-column:1/-1;text-align:center}.k-slots--hero{margin:0 0 10px}.bm__grid{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;align-items:center}.bm__svg{width:100%;height:auto;display:block}.bm__body>*{fill:#C6DCE2}.bm__z{opacity:0;transition:opacity .35s}.bm__z.on{opacity:1}.bm__cause{fill:rgba(0,127,158,.28);stroke:#007F9E;stroke-width:2;stroke-dasharray:4 3}.bm__arr{fill:none;stroke:#007F9E;stroke-width:3.2}.bm__pain{fill:#C8470D;stroke:#fff;stroke-width:2.5}.bm__z.on .bm__pain{animation:bmPulse 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes bmPulse{0%{transform:scale(1)}50%{transform:scale(1.35)}100%{transform:scale(1)}}.bm__tabs{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}.bm__tab{font:600 16px/1.2 var(--k-body);text-align:left;padding:10px 14px;min-height:44px;border-radius:12px;border:1px solid var(--k-line);background:#fff;color:var(--k-ink);cursor:pointer}.bm__tab[aria-pressed=true]{background:#C8470D;border-color:#C8470D;color:#fff}.bm__tab:focus-visible{outline:3px solid #007F9E;outline-offset:2px}.bm__cap{margin:0;font-size:15px;line-height:1.45}.bm__l{display:inline-block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.bm__l--pain{color:#C8470D}.bm__l--cause{color:#007F9E}@media(prefers-reduced-motion:reduce){.bm__z{transition:none}.bm__z.on .bm__pain{animation:none}}.k-pains{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:8px 0 0}@media(max-width:880px){.k-pains{grid-template-columns:minmax(0,1fr)}}.k-pain{background:#fff;border:1px solid var(--k-line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:10px;scroll-margin-top:90px}.k-pain h3{font:700 22px/1.15 var(--k-display);margin:0}.k-pain p{margin:0;font-size:16px}.k-pain .bm__l{display:block;margin:6px 0 2px}.k-pain .k-btn{margin-top:auto;align-self:flex-start;background:var(--k-cta);border-color:var(--k-cta);color:#fff}.k-pains-note{margin:16px 0 0;font-size:14px;color:var(--k-muted)}.video-grid{grid-template-columns:repeat(2,minmax(0,300px));justify-content:start;gap:16px}.video-card__frame{aspect-ratio:9/16;border-radius:20px}.yt{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:#000;cursor:pointer}.yt img{width:100%;height:100%;object-fit:cover;display:block}.yt__play{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:#C8470D;box-shadow:0 10px 30px rgba(0,0,0,.35)}.yt__play::after{content:"";position:absolute;left:27px;top:21px;border-style:solid;border-width:13px 0 13px 21px;border-color:transparent transparent transparent #fff}.yt:focus-visible{outline:3px solid #007F9E;outline-offset:3px}.video-card__meta{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px}.video-card__tag{white-space:normal;overflow:visible;text-overflow:clip}.k-mark{white-space:nowrap}.k-offer__sum{white-space:nowrap}.k-offer .k-paynote,.k-offer .k-free{grid-column:1/-1}.k-offer .k-paynote{text-align:center;margin:0}.k-free{text-align:center}@media(min-width:900px){.k-free .k-btn--line{width:auto;min-width:280px}}@media(max-width:900px){.k-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}.k-facts li{font-size:14px;line-height:1.35}.k-facts b{font-size:22px}}
+.cases-stack{display:grid;grid-template-columns:1fr;gap:20px;margin-top:24px}
+.cases-stack .case-card{width:auto;min-width:0;max-width:none;flex:none;scroll-snap-align:none;margin:0;overflow:hidden;background:#fff;border-radius:18px;box-shadow:0 6px 22px rgba(19,32,46,.08)}
+.cases-stack .case-card img{display:block;width:100%;height:auto;object-fit:cover}
+.k-more{margin-top:20px;border:1px solid rgba(19,32,46,.12);border-radius:14px;background:#fff}
+.k-more>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:12px 16px;font-size:16px;font-weight:600;color:#13202E;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.k-more>summary::-webkit-details-marker{display:none}
+.k-more>summary::after{content:"+";flex:0 0 32px;height:32px;display:grid;place-items:center;border-radius:50%;background:rgba(0,127,158,.10);color:#007F9E;font-size:22px;font-weight:500;line-height:1}
+.k-more[open]>summary::after{content:"\2212"}
+.k-more>summary:focus-visible{outline:3px solid #007F9E;outline-offset:2px;border-radius:14px}
+.k-more[open]>summary{border-bottom:1px solid rgba(19,32,46,.08)}
+.k-more>:not(summary){margin-left:16px;margin-right:16px}
+.k-more>summary+*{margin-top:14px}
+.k-more>:last-child:not(summary){margin-bottom:16px}
+.k-offer{display:grid;gap:14px;margin-top:28px;padding:22px 18px;background:#fff;border:2px solid rgba(200,71,13,.25);border-radius:20px;box-shadow:0 10px 30px rgba(19,32,46,.08);text-align:center}
+.k-offer__sum{font-size:56px;font-weight:800;line-height:1;color:#C8470D;letter-spacing:-.02em}
+.k-offer__text{font-size:16px;line-height:1.45;color:#13202E}
+.k-final__alt{margin-top:18px;font-size:15px;line-height:1.5;opacity:.85}
+.k-final__alt a{display:inline-block;padding:10px 2px;min-height:44px;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.pick{position:fixed;inset:0;z-index:10050;display:flex;align-items:flex-end;justify-content:center;background:rgba(19,32,46,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.pick[hidden]{display:none}
+.pick__box{position:relative;width:100%;max-height:90vh;overflow:auto;padding:24px 18px calc(20px + env(safe-area-inset-bottom,0px));background:#fff;color:#13202E;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(19,32,46,.25);animation:pickUp .22s ease-out}
+.pick__box::before{content:"";display:block;width:40px;height:4px;margin:-10px auto 14px;border-radius:2px;background:rgba(19,32,46,.18)}
+.pick__box h3{margin:0 48px 16px 0;font-size:22px;font-weight:700;line-height:1.25}
+.pick__close{position:absolute;top:10px;right:10px;width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#13202E;font-size:20px;cursor:pointer}
+.pick__close:hover{background:rgba(19,32,46,.06)}
+.pick__opt{display:block;width:100%;min-height:68px;margin:0 0 12px;padding:14px 48px 14px 18px;position:relative;border:2px solid rgba(0,127,158,.25);border-radius:14px;background:#fff;color:#13202E;font:inherit;font-size:18px;font-weight:700;line-height:1.25;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pick__opt:last-child{margin-bottom:0}
+.pick__opt small{display:block;margin-top:4px;font-size:14px;font-weight:400;color:rgba(19,32,46,.65)}
+.pick__opt::after{content:"";position:absolute;right:20px;top:50%;width:10px;height:10px;border-top:2px solid #007F9E;border-right:2px solid #007F9E;transform:translateY(-50%) rotate(45deg)}
+.pick__opt:hover,.pick__opt:active{border-color:#007F9E;background:rgba(0,127,158,.06)}
+.pick__opt:focus-visible,.pick__close:focus-visible{outline:3px solid #007F9E;outline-offset:2px}
+@keyframes pickUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pickIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pick__box{animation:none}}
+@media (min-width:900px){
+  .k-btn--big{display:inline-flex;width:auto;min-width:340px;padding:18px 34px}
+  .pairs{margin-top:0;padding:26px 26px 22px;align-self:center}
+  .pairs__title{font-size:19px}
+  .pairs__head,.pair{column-gap:36px}
+  .pair__cause::before{left:-24px}
+  .cases-stack{grid-template-columns:repeat(2,1fr);gap:28px}
+  .k-more>summary{padding:14px 20px}
+  .k-more>:not(summary){margin-left:20px;margin-right:20px}
+  .k-offer{grid-template-columns:auto 1fr auto;align-items:center;gap:28px;padding:26px 32px;text-align:left}
+  .k-offer .k-btn--big{min-width:0}
+  .pick{align-items:center;padding:24px}
+  .pick__box{max-width:460px;padding:30px 28px 28px;border-radius:20px;box-shadow:0 20px 60px rgba(19,32,46,.3);animation:pickIn .18s ease-out}
+  .pick__box::before{display:none}
+}
+.k-cta-row{margin-top:28px}
+.k-nav__links .k-navlink{display:none}
+.sticky-cta__link{font-weight:700}
+.k-free{display:grid;gap:8px;justify-items:center;margin-top:8px;padding:18px 14px 6px;border-top:1px dashed rgba(19,32,46,.2)}.k-free__title{margin:0;font-weight:700;font-size:17px;color:var(--k-ink)}.k-free__text{margin:0;font-size:15px;color:var(--k-muted);max-width:46ch}.k-free .k-btn{padding:12px 22px;font-size:16px}.k-who{display:flex;align-items:center;gap:12px;margin:-24px 0 32px;font-size:15px;color:var(--k-muted)}.k-who img{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none}.k-who b{color:var(--k-ink)}.k-offer__rub{display:block;margin-top:6px;font-size:16px;font-weight:600;color:var(--k-muted);letter-spacing:0}.final-cta .k-free{border-top-color:rgba(255,255,255,.25);margin-top:22px}.final-cta .k-free__title{color:#fff}.final-cta .k-free__text{color:#C3CDD7;font-size:15px;margin:0}
+:root{--k-cta:#C8470D;--k-cta-dark:#A83B0A}.k-btn--big,.k-cta-row .k-btn,.k-nav .k-btn--small{background:var(--k-cta);border-color:var(--k-cta);color:#fff}.k-btn--big:hover,.k-cta-row .k-btn:hover,.k-nav .k-btn--small:hover{background:var(--k-cta-dark);border-color:var(--k-cta-dark)}.sticky-cta .sticky-cta__link{background:var(--k-cta)!important;min-height:52px;font-size:16px;box-shadow:0 6px 18px rgba(200,71,13,.4)}@media(max-width:480px){.k-cta-row .k-btn{width:100%;min-height:54px}}.k-offer{position:relative;padding-top:30px;border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#C8470D,#007F9E) border-box}.k-offer::before{content:"Первый приём · 30 минут";position:absolute;top:-13px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 14px;border-radius:999px;background:#13202E;color:#fff;font-size:13px;font-weight:700}.k-offer__guar{justify-self:center;margin:0;padding:8px 14px;border-radius:999px;background:rgba(0,127,158,.08);color:var(--k-tape-dark);font-size:14px;font-weight:600;text-align:center}@media(min-width:900px){.k-offer__guar{grid-column:1/-1}}.k-mark{background:linear-gradient(transparent 62%,rgba(255,138,76,.30) 62%);-webkit-box-decoration-break:clone;box-decoration-break:clone}.k-who img{width:56px;height:56px;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--k-tape)}@media(max-width:480px){.k-hero__sub{font-size:18px;margin-bottom:24px}.k-hero__place{font-size:14px;margin-bottom:14px}}.k-free{margin-top:14px;padding:16px;border:0;border-radius:16px;background:var(--k-mist)}.k-free .k-btn--line{border-color:var(--k-tape);color:var(--k-tape-dark);background:#fff}.k-free__alt{margin:0;font-size:14px;color:var(--k-muted)}.k-free__alt a{color:var(--k-tape-dark);font-weight:600}@media(max-width:600px){.k-free .k-btn--line{width:100%}}.final-cta .k-free{background:rgba(255,255,255,.06)}.final-cta .k-free .k-btn--line{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}.final-cta .k-free__alt{color:#C3CDD7}.final-cta .k-free__alt a{color:#fff}.case-card__body p{font-size:16px;line-height:1.5}.case-card__body p:nth-of-type(2){margin:10px 0 14px;padding:10px 12px;border-left:3px solid var(--k-tape);border-radius:0 10px 10px 0;background:rgba(0,127,158,.07)}.case-card__meta{font-size:13px}.k-cases-note{margin:16px 0 0;font-size:14px;color:var(--k-muted)}@media(max-width:880px){.k-why > div:first-child h3{color:var(--k-muted)}.k-why .k-why__mine{margin-top:16px;padding:22px 18px;border:2px solid var(--k-tape);border-radius:18px;background:#fff}}#buyGoPay{display:flex;align-items:center;justify-content:center;text-decoration:none;color:#fff;background:var(--k-cta)!important;border-radius:14px!important}.buy-note{margin-top:12px}.buy-note a{color:var(--k-tape-dark);font-weight:600}
+.k-offer__old{font-size:28px;font-weight:700;color:var(--k-muted);text-decoration:line-through;margin-right:12px;vertical-align:middle;letter-spacing:0}
+</style><script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Physiotherapy", "name": "Рифат Аюпов, кинезиотерапевт", "url": "https://rifataiupov.com/", "image": "https://rifataiupov.com/assets/hero.jpg", "description": "Кинезиотерапевт для тех, кто много сидит за компьютером: боль в шее, пояснице и колене. Онлайн из любой страны и очно в Буэнос-Айресе.", "address": {"@type": "PostalAddress", "addressLocality": "Buenos Aires", "addressCountry": "AR"}, "areaServed": ["Buenos Aires", "Онлайн"], "availableLanguage": "ru", "priceRange": "$9–$450", "founder": {"@type": "Person", "name": "Рифат Аюпов", "jobTitle": "Кинезиотерапевт", "image": "https://rifataiupov.com/assets/hero.jpg", "sameAs": ["https://www.youtube.com/@rifataiupov", "https://telegram.me/RifatAiupov"], "knowsAbout": ["боль в шее", "боль в пояснице", "боль в колене", "кинезиотерапия", "ЛФК"]}, "makesOffer": {"@type": "Offer", "name": "Первый приём, 30 минут", "price": "9", "priceCurrency": "USD", "url": "https://rifataiupov.com/#pricing"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Как проходит первый приём?", "acceptedAnswer": {"@type": "Answer", "text": "30 минут онлайн или очно. Смотрю, как ты двигаешься, от стоп до шеи, и показываю звено, которое скорее всего перегружает больное место. Продолжать или нет, решаешь сам."}}, {"@type": "Question", "name": "Как оплатить?", "acceptedAnswer": {"@type": "Answer", "text": "Картой через Lava.top: 750 ₽ или $9. Если такая оплата не подходит, напиши мне в Telegram."}}, {"@type": "Question", "name": "Онлайн правда работает?", "acceptedAnswer": {"@type": "Answer", "text": "Да. Камера показывает, как ты двигаешься, и в большинстве случаев этого хватает. Нужны телефон или ноутбук и около двух метров свободного места."}}, {"@type": "Question", "name": "Мне и так помогает массаж. Зачем это?", "acceptedAnswer": {"@type": "Answer", "text": "Если после массажа боль не возвращается, тебе это не нужно. Если ходишь каждые две недели, значит, причину никто не нашёл."}}, {"@type": "Question", "name": "У меня грыжа. Можно без операции?", "acceptedAnswer": {"@type": "Answer", "text": "Грыжа на МРТ не всегда причина боли: у многих людей она есть, а боли нет. Я работаю с тем, как ты двигаешься. Решение об операции принимает врач. Если немеет нога, пропадает сила или боль резко усиливается, сначала к врачу."}}, {"@type": "Question", "name": "Почему так дёшево? В чём подвох?", "acceptedAnswer": {"@type": "Answer", "text": "Подвоха нет. За 30 минут я ищу причину и показываю её тебе. Так ты без риска проверяешь, подхожу ли я тебе. Уговаривать на курс не буду: продолжать или нет, решаешь сам. Не станет понятнее, почему болит, верну $9."}}]}]</script>
+</head>
+<body>
+<img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=27261530996862522&amp;ev=PageView&amp;noscript=1"><script>
+(function () {
+  // Ценность лида на главной считается так же, как на /second, иначе
+  // две страницы дают Meta несопоставимые события и оптимизация по
+  // ценности работает только на половине трафика.
+  // Про 0.4 и 'USD': мастер событий Meta выдаёт value: 0,4 (запятая
+  // вместо точки — в JS это ломает объект) и currency: '$' (Meta ждёт
+  // код ISO 4217). Оба места здесь исправлены.
+  var LEAD_VALUE = 0.4;
+  var LEAD_CURRENCY = 'USD';
+  var _fbqRaw = null;
+
+  window.track = function (name, params) {
+    params = params || {};
+    if (name === 'Lead' && params.value === undefined) {
+      params.value = LEAD_VALUE;
+      params.currency = LEAD_CURRENCY;
+    }
+    try {
+      if (typeof window.fbq === 'function') window.fbq('track', name, params);
+    } catch (e) {}
+  };
+})();
+</script>
+<header class="k-nav">
+  <div class="k-wrap">
+    <a class="k-logo" href="#">Рифат Аюпов</a>
+    <nav class="k-nav__links" aria-label="Меню">
+      <a class="k-navlink" href="#reviews">Отзывы</a>
+      <a class="k-navlink" href="#about">Кто я</a>
+      <a class="k-navlink" href="#pricing">Цены</a>
+      <a class="k-btn k-btn--small" href="#pricing" onclick="return openStart('nav')">Записаться за $9</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="k-wrap k-hero">
+    <div>
+      <p class="k-hero__place">Кинезиотерапевт для тех, кто много сидит за компьютером. Онлайн и очно в Буэнос-Айресе</p>
+      <h1 class="k-h1">Болит шея или поясница? Хватит лечить <span class="k-mark">не то место</span>.</h1>
+      <p class="k-hero__sub">Массаж, мази и таблетки бьют туда, где болит. А причина сидит в соседнем звене, поэтому боль возвращается снова и снова. За 30 минут я покажу, откуда она идёт у тебя.</p>
+      <div class="k-hero__actions">
+        <a class="k-btn k-btn--big" href="#pricing" onclick="return openStart('hero')">Найти причину боли за $9</a>
+      </div>
+      <p class="k-slots k-slots--hero" id="kSlotsHero" hidden></p>
+      <p class="k-hero__note">Онлайн или очно, 30 минут. Не станет понятнее, почему болит, верну $9. Без вопросов.</p>
+      <div class="k-who"><img src="assets/hero.jpg" alt="Рифат Аюпов" width="48" height="48"><span><b>Рифат Аюпов</b>, кинезиотерапевт, ТГУ. Принимаю сам.</span></div>
+      <ul class="k-facts">
+        <li><b>12 лет</b>практики</li>
+        <li><a href="#reviews" style="color:inherit;text-decoration:none"><b>500+</b>клиентов за 12 лет</a></li>
+      </ul>
+    </div>
+    <div class="k-hero__visual">
+    <img class="k-hero__photo" src="assets/hero.jpg" alt="Рифат Аюпов" width="1086" height="1448">
+    <div class="pairs bm" id="bodyMap">
+      <p class="pairs__title">Где болит и где обычно причина</p>
+      <div class="bm__grid">
+      <svg class="bm__svg" viewBox="0 0 200 380" role="img" aria-labelledby="bmCap">
+        <defs><marker id="bmArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#007F9E"/></marker></defs>
+        <g class="bm__body"><circle cx="100" cy="34" r="20"/><rect x="92" y="50" width="16" height="18" rx="6"/><rect x="62" y="66" width="76" height="96" rx="26"/><rect x="40" y="72" width="18" height="92" rx="9"/><rect x="142" y="72" width="18" height="92" rx="9"/><rect x="68" y="154" width="64" height="36" rx="16"/><rect x="70" y="184" width="26" height="86" rx="13"/><rect x="104" y="184" width="26" height="86" rx="13"/><rect x="72" y="272" width="22" height="74" rx="11"/><rect x="106" y="272" width="22" height="74" rx="11"/><ellipse cx="80" cy="354" rx="16" ry="8"/><ellipse cx="120" cy="354" rx="16" ry="8"/></g>
+        <g class="bm__z" data-z="neck"><ellipse class="bm__cause" cx="100" cy="98" rx="42" ry="22"/><path class="bm__arr" d="M128 92 C140 74 124 62 110 60" marker-end="url(#bmArr)"/><circle class="bm__pain" cx="100" cy="59" r="8"/></g>
+        <g class="bm__z" data-z="back"><ellipse class="bm__cause" cx="100" cy="196" rx="42" ry="22"/><path class="bm__arr" d="M138 190 C152 170 132 150 112 147" marker-end="url(#bmArr)"/><circle class="bm__pain" cx="100" cy="146" r="8"/></g>
+        <g class="bm__z" data-z="knee"><ellipse class="bm__cause" cx="80" cy="354" rx="24" ry="13"/><ellipse class="bm__cause" cx="100" cy="172" rx="38" ry="17"/><path class="bm__arr" d="M58 346 C44 320 56 286 72 274" marker-end="url(#bmArr)"/><path class="bm__arr" d="M64 180 C44 210 50 250 72 264" marker-end="url(#bmArr)"/><circle class="bm__pain" cx="83" cy="270" r="8"/></g>
+      </svg>
+      <div class="bm__side">
+        <div class="bm__tabs" role="group" aria-label="Где болит">
+          <button type="button" class="bm__tab" data-z="neck" aria-pressed="true">Шея</button>
+          <button type="button" class="bm__tab" data-z="back" aria-pressed="false">Поясница</button>
+          <button type="button" class="bm__tab" data-z="knee" aria-pressed="false">Колено</button>
+        </div>
+        <p class="bm__cap" id="bmCap" aria-live="polite"><span class="bm__l bm__l--pain">Болит</span> <b id="bmPain">шея</b><br><span class="bm__l bm__l--cause">Причина часто</span> <b id="bmCause">грудной отдел и плечи</b></p>
+      </div>
+      </div>
+      <p class="pairs__note">Частые пары из моей практики. Твою найду на приёме.</p>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="k-sec k-sec--mist" id="reviews">
+  <div class="k-wrap">
+    <h2 class="k-h2">Не верь мне. Послушай клиентов</h2>
+    <p class="k-lead">Ильнур и Александр пришли с болью в спине. Рассказывают сами.</p>
+    <div class="video-grid">
+      <div class="video-card">
+        <div class="video-card__frame">
+          <button class="yt" type="button" data-yt="EqQ_KtWp6-I" aria-label="Смотреть видеоотзыв"><img src="https://i.ytimg.com/vi/EqQ_KtWp6-I/maxresdefault.jpg" alt="" loading="lazy"><span class="yt__play" aria-hidden="true"></span></button>
+        </div>
+        <div class="video-card__meta">
+          <span class="video-card__name">Ильнур</span>
+          <span class="video-card__tag">боль в спине · видеоотзыв</span>
+        </div>
+      </div>
+      <div class="video-card">
+        <div class="video-card__frame">
+          <button class="yt" type="button" data-yt="jNgtRQMjxYM" aria-label="Смотреть видеоотзыв"><img src="https://i.ytimg.com/vi/jNgtRQMjxYM/maxresdefault.jpg" alt="" loading="lazy"><span class="yt__play" aria-hidden="true"></span></button>
+        </div>
+        <div class="video-card__meta">
+          <span class="video-card__name">Александр</span>
+          <span class="video-card__tag">боль в пояснице · видеоотзыв</span>
+        </div>
+      </div>
+    </div>
+    <p class="k-cta-row"><a class="k-btn" href="#pricing" onclick="return openStart('videos')">Найти причину боли за $9</a></p>
+  </div>
+</section>
+
+<section class="k-sec" id="about">
+  <div class="k-wrap">
+    <div class="k-about">
+      <div class="k-about__photo"><img src="assets/hero.jpg" alt="Рифат Аюпов" loading="lazy"></div>
+      <div>
+        <h2 class="k-h2">Почему я ищу причину в соседнем звене</h2>
+        <p>Я Рифат Аюпов, кинезиотерапевт. Сначала разбирался со своими спортивными травмами: их лечили там, где болело, и боль возвращалась. Тогда я понял, что чаще всего лечат не то место. С тех пор 12 лет работаю так с шеей, спиной и коленями.</p>
+        <p>ТГУ, дипломы 2013 и 2014 годов: физическая реабилитация и спортивная медицина. ФМБЦ им. Бурназяна: ЛФК, 288 часов. NL-School: прикладная кинезиология, 140 часов.</p>
+      </div>
+    </div>
+    <details class="k-more">
+      <summary>Посмотреть дипломы: 4 документа</summary>
+      <div class="k-docs">
+      <figure><img src="assets/diploma-bachelor.jpg" alt="Диплом бакалавра ТГУ" loading="lazy"><figcaption>Диплом бакалавра, ТГУ, 2013</figcaption></figure>
+      <figure><img src="assets/diploma-specialist.jpg" alt="Диплом специалиста ТГУ" loading="lazy"><figcaption>Диплом специалиста, ТГУ, 2014</figcaption></figure>
+      <figure><img src="assets/diploma-lfk.jpg" alt="Удостоверение ЛФК" loading="lazy"><figcaption>ЛФК, ФМБЦ им. Бурназяна, 288 ч</figcaption></figure>
+      <figure><img src="assets/diploma-kinesiology.jpg" alt="Сертификат по кинезиологии" loading="lazy"><figcaption>Кинезиология, NL-School, 140 ч</figcaption></figure>
+    </div>
+    </details>
+  </div>
+</section>
+
+<section class="k-sec" id="why">
+  <div class="k-wrap">
+    <h2 class="k-h2">Почему боль возвращается</h2>
+    <p class="k-lead">Ты пробовал массаж, мази, упражнения с YouTube. Ничего не держится, потому что работали с тем местом, где болит, а не с тем, откуда приходит нагрузка.</p>
+    <ul class="k-list">
+      <li>Через час за столом начинает ныть поясница.</li>
+      <li>К вечеру шея каменная, голова тяжёлая.</li>
+      <li>После массажа легче, но к понедельнику всё возвращается.</li>
+      <li>Ты уже привык жить с этим и считаешь, что так у всех. Не у всех.</li>
+    </ul>
+    <div class="k-why">
+      <div>
+        <h3>Массаж, мази, физиопроцедуры, фитнес</h3>
+        <p>Массаж, мази и физиопроцедуры работают там, где болит. Фитнес нагружает всё подряд. Ты платишь за облегчение снова и снова, а соседнее звено продолжает перегружать больное место.</p>
+      </div>
+      <div class="k-why__mine">
+        <h3>Как работаю я</h3>
+        <p>Одно звено недорабатывает, а соседнее тянет за двоих и поэтому болит. Я смотрю, как ты двигаешься, от стоп до шеи, нахожу того, кто недорабатывает, и возвращаю ему его работу. Задача в том, чтобы больному месту больше не приходилось тащить чужую нагрузку.</p>
+      </div>
+    </div>
+    <p class="k-cta-row"><a class="k-btn" href="#pricing" onclick="return openStart('why')">Найти причину боли за $9</a></p>
+  </div>
+</section>
+
+<section class="k-sec" id="pain">
+  <div class="k-wrap">
+    <h2 class="k-h2">Шея, поясница или колено: где искать причину</h2>
+    <div class="k-pains">
+      <article class="k-pain" id="neck"><h3>Шея</h3><p>К вечеру шея каменная, голова тяжёлая.</p><span class="bm__l bm__l--cause">Где часто причина</span><p>Грудной отдел и плечи. Часто мышцы груди зажаты, а мышцы спины между лопатками недорабатывают, и шея держит голову за них.</p><span class="bm__l bm__l--pain">Что смотрю на приёме</span><p>Как двигаются грудной отдел, лопатки и плечи, и где появляется перекос.</p><a class="k-btn" href="#pricing" onclick="return openStart('pain_neck')">Найти причину за $9</a></article>
+      <article class="k-pain" id="back"><h3>Поясница</h3><p>Через час за столом начинает ныть поясница.</p><span class="bm__l bm__l--cause">Где часто причина</span><p>Бёдра и таз. Часто передняя поверхность бедра зажата, а задняя слабая, и поясница работает за них.</p><span class="bm__l bm__l--pain">Что смотрю на приёме</span><p>Как двигаются таз и бёдра в наклоне, приседе и шаге.</p><a class="k-btn" href="#pricing" onclick="return openStart('pain_back')">Найти причину за $9</a></article>
+      <article class="k-pain" id="knee"><h3>Колено</h3><p>Колено ноет при ходьбе или в приседе.</p><span class="bm__l bm__l--cause">Где часто причина</span><p>Стопа и таз. Колено стоит между ними и принимает на себя то, что недоделали стопа и таз.</p><span class="bm__l bm__l--pain">Что смотрю на приёме</span><p>Как ты ставишь стопу и как работает таз в шаге и приседе.</p><a class="k-btn" href="#pricing" onclick="return openStart('pain_knee')">Найти причину за $9</a></article>
+    </div>
+    <p class="k-pains-note">Это частые пары из моей практики, а не диагноз. Твою найду на приёме.</p>
+  </div>
+</section>
+
+<section class="k-sec k-sec--mist" id="results">
+  <div class="k-wrap">
+    <h2 class="k-h2">Что меняется у клиентов</h2>
+    <p class="k-lead">Фото до и после. Под ними: что нашли и что изменилось.</p>
+    <div class="cases-stack">
+      <div class="case-card">
+          <img src="assets/before-after-1.jpg" alt="Результат клиента: коррекция осанки">
+          <div class="case-card__body">
+            <p><strong>Что нашли:</strong> Заблокированный грудной отдел. Поясница и шея разгибались избыточно, компенсируя блок.</p>
+            <p><strong>Вернулось:</strong> <strong>Ясная голова к концу рабочего дня.</strong> По словам клиента, голова болит реже, осанка на фото ровнее.</p>
+            <div class="case-card__meta">8 недель онлайн</div>
+          </div>
+        </div><div class="case-card">
+          <img src="assets/before-after-2.jpg" alt="Результат клиента: боль в пояснице">
+          <div class="case-card__body">
+            <p><strong>Что нашли:</strong> Перекос таза из-за старой травмы голеностопа. Тело бессознательно переносило весь вес на одну сторону.</p>
+            <p><strong>Вернулось:</strong> <strong>Рабочий день без счётчика в голове.</strong> По словам клиента, рабочий день в 6-8 часов теперь высиживать проще.</p>
+            <div class="case-card__meta">6 недель онлайн</div>
+          </div>
+        </div><div class="case-card">
+          <img src="assets/before-after-4.jpg" alt="Результат клиента: коррекция осанки, вид сбоку">
+          <div class="case-card__body">
+            <p><strong>Что нашли:</strong> Сутулость и лёгкий гиперлордоз в пояснице. Шея тянула на себя нагрузку от заваленных вперёд плеч.</p>
+            <p><strong>Вернулось:</strong> <strong>Осанка ровнее.</strong> По словам клиента, к вечеру голова болит реже и снова захотелось бегать по утрам.</p>
+            <div class="case-card__meta">Очный курс · Буэнос-Айрес</div>
+          </div>
+        </div>
+    </div>
+    <p class="k-cases-note">Это результаты конкретных людей, у тебя может быть иначе. Поэтому начинаем с разбора за $9.</p>
+    <details class="k-more">
+      <summary>Ещё 9 отзывов: скриншоты без правок</summary>
+      <div class="shots">
+      <div class="shots__head">
+        <span class="shots__label">Скриншоты без правок</span>
+        <span class="shots__hint">Листай вбок · нажми, чтобы увеличить</span>
+      </div>
+      <div class="shots__viewport">
+        <button class="shots__arrow shots__arrow--prev" type="button" aria-label="Назад">‹</button>
+        <div class="shots__track" id="shotsTrack">
+        <figure class="shot" data-full="assets/reviews/review-01.jpg">
+          <img src="assets/reviews/review-01.jpg" alt="Отзыв: Runner_ri" loading="lazy">
+          <figcaption class="shot__meta">
+            <div class="shot__name">Runner_ri</div>
+            <div class="shot__src">чат Буэнос-Айреса, 2023</div>
+          </figcaption>
+        </figure>
+        <figure class="shot" data-full="assets/reviews/review-02.jpg">
+          <img src="assets/reviews/review-02.jpg" alt="Отзыв: Арина" loading="lazy">
+          <figcaption class="shot__meta">
+            <div class="shot__name">Арина</div>
+            <div class="shot__src">Instagram · боль от сидячей работы</div>
+          </figcaption>
+        </figure>
+        <figure class="shot" data-full="assets/reviews/review-03.jpg">
+          <img src="assets/reviews/review-03.jpg" alt="Отзыв: Анна" loading="lazy">
+          <figcaption class="shot__meta">
+            <div class="shot__name">Анна</div>
+            <div class="shot__src">чат · спина и осанка, 3 месяца</div>
+          </figcaption>
+        </figure>
+        <figure class="shot" data-full="assets/reviews/review-04.jpg">
+          <img src="assets/reviews/review-04.jpg" alt="Отзыв: Анна" loading="lazy">
+          <figcaption class="shot__meta">
+            <div class="shot__name">Анна</div>
+            <div class="shot__src">чат · тестирование и программа</div>
+          </figcaption>
+        </figure>
+        <figure class="shot" data-full="assets/reviews/review-05.jpg">
+          <img src="assets/reviews/review-05.jpg" alt="Отзыв: @sharapova77" loading="lazy">
+          <figcaption class="shot__meta">
+            <div class="shot__name">@sharapova77</div>
+            <div class="shot__src">рекомендация в чате</div>
+          </figcaption>
+        </figure>
+        <figure class="shot" data-full="assets/reviews/review-06.jpg">
+          <img src="assets/reviews/review-06.jpg" alt="Отзыв: Татьяна" loading="lazy">
+          <figcaption class="shot__meta">
+            <div class="shot__name">Татьяна</div>
+            <div class="shot__src">переписка · поясница</div>
+          </figcaption>
+        </figure>
+        <figure class="shot" data-full="assets/reviews/review-07.jpg">
+          <img src="assets/reviews/review-07.jpg" alt="Отзыв: Татьяна" loading="lazy">
+          <figcaption class="shot__meta">
+            <div class="shot__name">Татьяна</div>
+            <div class="shot__src">Instagram · осанка, стопа, невралгия</div>
+          </figcaption>
+        </figure>
+        <figure class="shot" data-full="assets/reviews/review-08.jpg">
+          <img src="assets/reviews/review-08.jpg" alt="Отзыв: Клиент из БА" loading="lazy">
+          <figcaption class="shot__meta">
+            <div class="shot__name">Клиент из БА</div>
+            <div class="shot__src">переписка · через 2 месяца</div>
+          </figcaption>
+        </figure>
+        <figure class="shot" data-full="assets/reviews/review-09.jpg">
+          <img src="assets/reviews/review-09.jpg" alt="Отзыв: Сергей" loading="lazy">
+          <figcaption class="shot__meta">
+            <div class="shot__name">Сергей</div>
+            <div class="shot__src">Instagram · восстановление после травмы</div>
+          </figcaption>
+        </figure>
+        </div>
+        <button class="shots__arrow shots__arrow--next" type="button" aria-label="Вперёд">›</button>
+      </div>
+    </div>
+    </details>
+    <p class="k-cta-row"><a class="k-btn" href="#pricing" onclick="return openStart('results')">Найти причину боли за $9</a></p>
+  </div>
+</section>
+
+<section class="k-sec k-sec--mist" id="pricing">
+  <div class="k-wrap">
+    <h2 class="k-h2">Первый приём: 30 минут за $9 вместо $50</h2>
+    <ol class="k-steps">
+      <li>
+        <h3>Выбираешь день и час</h3>
+        <p>Онлайн по видео из любой страны или очно в Буэнос-Айресе. Время я подтверждаю лично после оплаты.</p>
+      </li>
+      <li>
+        <h3>Оплачиваешь $9</h3>
+        <p>Картой в рублях или долларах на странице Lava.top. Там попросят email ещё раз: введи тот же, так я найду твою оплату.</p>
+      </li>
+      <li>
+        <h3>30 минут: причина боли</h3>
+        <p>Смотрю, как ты двигаешься, и ищу звено, которое, скорее всего, перегружает больное место. Продолжать не обязательно.</p>
+      </li>
+    </ol>
+    <div class="k-offer">
+      <div class="k-offer__sum"><span class="k-offer__old">$50</span>$9<span class="k-offer__rub">или 750 ₽</span></div>
+      <div class="k-offer__text">Обычное занятие у меня стоит $50. Первый приём ты получаешь за $9, в 5 с лишним раз дешевле. Я делаю так специально: ты видишь причину своей боли и сам решаешь, нужен ли я тебе. Оплата картой в рублях или долларах через Lava.top.</div>
+      <a class="k-btn k-btn--big" href="#pricing" onclick="return openStart('pricing')">Выбрать день и час</a>
+      <p class="k-slots" id="kSlots" hidden></p>
+      <p class="k-offer__guar">✓ Гарантия: не станет понятнее, почему болит, верну $9. Без вопросов.</p>
+      <p class="k-paynote" style="margin-top:14px">Не подходит время или нужна другая оплата? <a href="https://telegram.me/RifatAiupov">Напиши мне в Telegram</a>.</p>
+      <div class="k-free"><p class="k-free__title">Не готов платить? Начни бесплатно</p><p class="k-free__text">Тест осанки по камере телефона, 4 минуты. Отчёт сразу, фото остаются у тебя.</p><a class="k-btn k-btn--line" href="https://bodypassport.app/?for=me&ref=rifataiupov&utm_campaign=pricing" onclick="track('Lead', {content_name: 'pricing_test'});">Пройти бесплатный тест</a></div>
+    </div>
+    <details class="k-more">
+      <summary>Что дальше и сколько стоит</summary>
+      <p class="k-paynote">Если захочешь продолжить: курс 10 занятий ($400 онлайн, $450 очно), разовое занятие $50, большой разбор $90 или видеокурс от $59, если занимаешься сам.</p>
+      <h3 class="k-subhead">Очно, в Буэнос-Айресе</h3><div class="k-prices">
+      
+      <div class="k-price"><div><h3>Разовое занятие</h3><p>Если курс пока не нужен.</p></div><div class="k-price__sum">$50</div><a class="k-btn k-btn--line" href="https://telegram.me/RifatAiupov">Записаться в Telegram</a></div>
+      <div class="k-price"><div><h3>Большой разбор, 1,5 часа</h3><p>Для тех, у кого болит в нескольких местах сразу. Разбираю историю травм и движение, нахожу причину и даю готовый план.</p></div><div class="k-price__sum">$90</div><button class="k-btn k-btn--line buy-trigger" onclick="openBuyModal('site_deep_review', 'Большой разбор', 'https://telegram.me/RifatAiupov')">Выбрать время</button></div>
+      <div class="k-price"><div><h3>Курс, 10 занятий</h3><p>Раз в неделю, 10 недель. $45 за занятие вместо $50 разово. План меняю по ходу, между занятиями я на связи.</p></div><div class="k-price__sum">$450</div><a class="k-btn k-btn--line" href="https://telegram.me/RifatAiupov">Записаться в Telegram</a></div>
+    </div><h3 class="k-subhead">Онлайн, из любой страны</h3><div class="k-prices">
+      <div class="k-price"><div><h3>Курс онлайн, 10 занятий</h3><p>По видеосвязи, $40 за занятие. Нужны камера и два метра свободного места.</p></div><div class="k-price__sum">$400</div><a class="k-btn k-btn--line" href="https://telegram.me/RifatAiupov">Записаться в Telegram</a></div>
+    </div><h3 class="k-subhead">Видеокурсы, если занимаешься сам</h3><div class="k-prices">
+      <div class="k-price"><div><h3>Шея и плечи</h3><p>Готовая программа: упражнения, порядок и объём уже заданы. Доступ навсегда.</p></div><div class="k-price__sum">$59</div><a class="k-btn k-btn--line" href="https://app.lava.top/products/d4d90db7-01bc-498f-a71a-a3655ba0dc17" target="_blank" rel="noopener" onclick="track('InitiateCheckout', {content_name: 'course_neck'});">Купить</a></div>
+      <div class="k-price"><div><h3>Поясница</h3><p>Готовая программа: упражнения, порядок и объём уже заданы. Доступ навсегда.</p></div><div class="k-price__sum">$59</div><a class="k-btn k-btn--line" href="https://app.lava.top/products/e36faa79-eec8-4665-bc3d-104986925508" target="_blank" rel="noopener" onclick="track('InitiateCheckout', {content_name: 'course_back'});">Купить</a></div>
+      <div class="k-price"><div><h3>Общий курс: шея, плечи и поясница</h3><p>Обе программы сразу: $89 вместо $118 по отдельности. Доступ навсегда.</p></div><div class="k-price__sum">$89</div><a class="k-btn k-btn--line" href="https://app.lava.top/products/57503b63-33be-42b7-812b-965e117599c1" target="_blank" rel="noopener" onclick="track('InitiateCheckout', {content_name: 'course_both'});">Купить</a></div>
+    </div>
+      <p class="k-paynote">USDT, наличные и другие способы оплаты: <a href="https://telegram.me/RifatAiupov">напиши мне в Telegram</a>.</p>
+    </details>
+  </div>
+</section>
+
+<section class="k-sec">
+  <div class="k-wrap k-faq">
+    <h2 class="k-h2">Частые вопросы</h2>
+    <div id="faq" class="faq-list">
+      <div class="faq-item"><div class="faq-q" role="button" tabindex="0"><span class="faq-q__text">Как проходит первый приём?</span><span class="faq-q__icon"></span></div><div class="faq-a"><div class="faq-a__inner">30 минут онлайн или очно. Смотрю, как ты двигаешься, от стоп до шеи, и показываю звено, которое скорее всего перегружает больное место. Продолжать или нет, решаешь сам.</div></div></div>
+      <div class="faq-item"><div class="faq-q" role="button" tabindex="0"><span class="faq-q__text">Как оплатить?</span><span class="faq-q__icon"></span></div><div class="faq-a"><div class="faq-a__inner">Картой через Lava.top: 750 ₽ или $9. Если такая оплата не подходит, напиши мне в Telegram.</div></div></div>
+      <div class="faq-item"><div class="faq-q" role="button" tabindex="0"><span class="faq-q__text">Онлайн правда работает?</span><span class="faq-q__icon"></span></div><div class="faq-a"><div class="faq-a__inner">Да. Камера показывает, как ты двигаешься, и в большинстве случаев этого хватает. Нужны телефон или ноутбук и около двух метров свободного места.</div></div></div>
+      <div class="faq-item"><div class="faq-q" role="button" tabindex="0"><span class="faq-q__text">Мне и так помогает массаж. Зачем это?</span><span class="faq-q__icon"></span></div><div class="faq-a"><div class="faq-a__inner">Если после массажа боль не возвращается, тебе это не нужно. Если ходишь каждые две недели, значит, причину никто не нашёл.</div></div></div>
+      <div class="faq-item"><div class="faq-q" role="button" tabindex="0"><span class="faq-q__text">У меня грыжа. Можно без операции?</span><span class="faq-q__icon"></span></div><div class="faq-a"><div class="faq-a__inner">Грыжа на МРТ не всегда причина боли: у многих людей она есть, а боли нет. Я работаю с тем, как ты двигаешься. Решение об операции принимает врач. Если немеет нога, пропадает сила или боль резко усиливается, сначала к врачу.</div></div></div>
+      <div class="faq-item"><div class="faq-q" role="button" tabindex="0"><span class="faq-q__text">Почему так дёшево? В чём подвох?</span><span class="faq-q__icon"></span></div><div class="faq-a"><div class="faq-a__inner">Подвоха нет. За 30 минут я ищу причину и показываю её тебе. Так ты без риска проверяешь, подхожу ли я тебе. Уговаривать на курс не буду: продолжать или нет, решаешь сам. Не станет понятнее, почему болит, верну $9.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="final-cta">
+  <div class="k-wrap">
+    <h2 class="k-h2">Ещё месяц терпеть или 30 минут разобраться?</h2>
+    <p>Каждая неделя с болью стоит тебе сна, работы и настроения. За 30 минут ты узнаешь, откуда она идёт. Онлайн или очно, $9. Не станет понятнее, верну деньги.</p>
+    <div class="k-hero__actions">
+      <a class="k-btn k-btn--big" href="#pricing" onclick="return openStart('final')">Найти причину боли за $9</a>
+    </div>
+    <div class="k-free"><p class="k-free__title">Пока не готов платить?</p><p class="k-free__text">Проверь осанку бесплатно по камере телефона: 4 минуты, отчёт сразу.</p><a class="k-btn k-btn--line" href="https://bodypassport.app/?for=me&ref=rifataiupov&utm_campaign=final" onclick="track('Lead', {content_name: 'final_test'});">Пройти бесплатный тест</a></div>
+  </div>
+</section>
+</main>
+<footer class="k-foot">
+  <div class="k-wrap">
+    <span>© 2026 Рифат Аюпов, кинезиотерапевт</span>
+    <nav aria-label="Контакты">
+      <a href="https://telegram.me/RifatAiupov">Telegram</a>
+      <a href="https://www.youtube.com/@rifataiupov">YouTube</a>
+      <a href="mailto:aypovrifat@gmail.com">Email</a>
+    </nav>
+  </div>
+</footer>
+<div class="sticky-cta" id="stickyCta">
+  <a href="#pricing" class="sticky-cta__link" onclick="return openStart('sticky')">Найти причину боли за $9 <svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path d="M3.75 9h10.5M10.5 5.25L14.25 9l-3.75 3.75" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+</div>
+<div class="lightbox" id="shotsLightbox">
+      <button class="lightbox__close" type="button" aria-label="Закрыть">×</button>
+      <img src="" alt="Отзыв крупным планом">
+    </div>
+<div class="buy-overlay" id="buyOverlay">
+  <div class="buy-modal">
+    <div class="buy-modal__head">
+      <div class="buy-modal__title" id="buyTitle">Оплата</div>
+      <button class="buy-modal__close" id="buyCloseBtn" aria-label="Закрыть">✕</button>
+    </div>
+
+    <div class="buy-steps" id="buySteps">
+      <div class="buy-step-dot" id="buyDot1"></div>
+      <div class="buy-step-dot" id="buyDot2"></div>
+      <div class="buy-step-dot" id="buyDot3"></div>
+    </div>
+
+    <!-- Шаг: обычная покупка (курс / разовый продукт) -->
+    <div id="buyStepSimple">
+      <div class="buy-label">Валюта</div>
+      <div class="buy-currency-row" id="buyCurrencyRowSimple">
+        <div class="buy-choice-btn" data-currency="RUB">₽ рубли</div>
+        <div class="buy-choice-btn" data-currency="USD">$ доллары</div>
+      </div>
+      <div class="buy-label">Email</div>
+      <input type="email" class="buy-input" id="buyEmailSimple" placeholder="Для чека и связи">
+      <div class="buy-error" id="buyErrorSimple"></div>
+
+      <div class="buy-price-row">
+        <span class="buy-price-label">К оплате</span>
+        <span class="buy-price-value" id="buyPriceSimple">—</span>
+      </div>
+      <button class="buy-primary-btn" id="buyPaySimpleBtn" disabled="">Оплатить</button>
+    </div>
+
+    <!-- Шаг: консультация с выбором дня/времени -->
+    <div id="buyStepBooking" class="buy-hidden">
+
+      <div id="buyBookingDay">
+        <div class="buy-label">День</div>
+        <div class="buy-month-nav">
+          <div class="buy-month-btn" id="buyPrevMonth">‹</div>
+          <div class="buy-month-label" id="buyMonthLabel"></div>
+          <div class="buy-month-btn" id="buyNextMonth">›</div>
+        </div>
+        <div class="buy-days-grid" id="buyDaysGrid"></div>
+
+        <div class="buy-label" id="buySlotsLabel">Время</div>
+        <div id="buySlotsWrap"><div class="buy-empty-slots">Сначала выбери день.</div></div>
+      </div>
+
+      <div id="buyBookingDetails" class="buy-hidden">
+        <div class="buy-label">Валюта</div>
+        <div class="buy-currency-row" id="buyCurrencyRowBooking">
+          <div class="buy-choice-btn" data-currency="RUB">₽ рубли</div>
+          <div class="buy-choice-btn" data-currency="USD">$ доллары</div>
+        </div>
+        <div class="buy-label">Email</div>
+        <input type="email" class="buy-input" id="buyEmailBooking" placeholder="Тот же email введёшь при оплате">
+        <div class="buy-error" id="buyErrorBooking"></div>
+
+        <div class="buy-summary" id="buyBookingSummary"></div>
+
+        <div class="buy-price-row">
+          <span class="buy-price-label">К оплате</span>
+          <span class="buy-price-value" id="buyPriceBooking">—</span>
+        </div>
+        <button class="buy-primary-btn" id="buyPayBookingBtn" disabled="">Выбрать время и перейти к оплате</button>
+        <span class="buy-back-link" id="buyBackToDayLink">← изменить время</span>
+      </div>
+    </div>
+
+    <!-- Шаг: успех -->
+    <div id="buyStepSuccess" class="buy-success buy-hidden">
+      <div class="buy-success-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 7.5" stroke="#319596" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </div>
+      <h3>Переходим к оплате</h3>
+      <p id="buySuccessText">Сейчас откроется страница оплаты Lava.top.</p>
+    </div>
+  </div>
+</div>
+<script>document.addEventListener("keydown",function(e){var q=e.target.closest&&e.target.closest(".faq-q");if(q&&(e.key==="Enter"||e.key===" ")){e.preventDefault();q.click();}});</script>
+
+<script>
+  document.querySelectorAll('.faq-item').forEach(function(item) {
+    item.querySelector('.faq-q').addEventListener('click', function() {
+      var wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(function(i) { i.classList.remove('open'); });
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+</script><script>
+/* Счёт шагов записи: название шага, метка ссылки и случайный номер вкладки. Без имени, почты и времени приёма.
+   Сводка вместе с тестом BodyPassport: bodypassport.app → Администрирование → Статистика. Свой телефон исключить: rifataiupov.com/?noev=1 */
+(function(){
+  var q=new URLSearchParams(location.search),clean=function(v){return String(v||'').replace(/[^\w.-]/g,'').slice(0,40)};
+  var ls=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+  var ss=function(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}};
+  if(q.get('noev')==='1')ls('ra_noev','1');
+  var pair=function(a,b){a=clean(a);b=clean(b);return a?a+(b?'/'+b:''):''};
+  var given=q.get('src')?pair(q.get('src').split('/')[0],q.get('src').split('/')[1]):'';
+  var here=given||pair(q.get('utm_source')||q.get('ref'),q.get('utm_campaign'));
+  if(!here&&document.referrer){try{var h=new URL(document.referrer).hostname.replace(/^www\./,'');
+    if(!/(^|\.)rifataiupov\.com$/.test(h))here=/youtu/.test(h)?'youtube':/instagram/.test(h)?'instagram':/(^|\.)(t|telegram)\.me$|telegram/.test(h)?'telegram':/google/.test(h)?'google':/yandex|ya\.ru/.test(h)?'yandex':/facebook/.test(h)?'facebook':clean(h)}catch(e){}}
+  var src=given||ls('ra_src')||here||'direct';if(src!=='direct')ls('ra_src',src);
+  var sid=ss('ra_sid');if(!sid){sid=(Math.random().toString(36)+'000000').slice(2,12);ss('ra_sid',sid)}
+  var seen={};
+  window.siteSource=src;
+  window.siteStep=function(e){if(seen[e]||ls('ra_noev')==='1')return;seen[e]=1;
+    var b=JSON.stringify({s:sid,src:src,e:e}),u='https://bodypassport.app/api/ev?a=site';
+    try{if(navigator.sendBeacon&&navigator.sendBeacon(u,b))return}catch(x){}
+    try{fetch(u,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:b}).catch(function(){})}catch(x){}};
+  siteStep('site_open');
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.href;
+    if(h.indexOf('https://telegram.me/')===0)siteStep('site_tg');
+    else if(h.indexOf('https://bodypassport.app/')===0){siteStep('site_test');
+      /* человек пришёл с метки (например, youtube/profile): тест должен видеть её, а не «сайт» */
+      if(src!=='direct'&&src.indexOf('bodypassport')!==0&&src.indexOf('referral')!==0){try{var u=new URL(h),p=src.split('/');u.searchParams.set('ref',p[0]);u.searchParams.set('utm_campaign',p[1]||'site');a.href=u.href}catch(x){}}}
+    else if(h.indexOf('https://app.lava.top/')===0&&a.id!=='buyGoPay')siteStep('site_course')},true);
+})();
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   МОДАЛКА ПОКУПКИ / БРОНИРОВАНИЯ
+   Общий бэкенд с ботом: тот же web_server.py, те же таблицы orders,
+   та же защита от двойной записи, тот же вебхук Lava.top.
+   ══════════════════════════════════════════════════════════════════ */
+
+(function () {
+  // Меняй на реальный адрес, когда туннель настроен и стабилен.
+  var API_BASE = 'https://api.rifataiupov.com';
+  // Страницы товара Lava.top для первого приёма $9 / 750 ₽. Сервер записи пока
+  // отдаёт вместо оплаты ссылку на Telegram, поэтому ведём сюда сами.
+  var LAVA_PAGES = {
+    site_mini_review: { USD: 'https://app.lava.top/products/ed5a6dc1-b672-4568-945f-043a38a3d152/494a58ac-f6f4-4809-ae29-e215d697327e?currency=USD', RUB: 'https://app.lava.top/products/ed5a6dc1-b672-4568-945f-043a38a3d152/494a58ac-f6f4-4809-ae29-e215d697327e?currency=RUB' },
+    site_in_person: { USD: 'https://app.lava.top/products/ed5a6dc1-b672-4568-945f-043a38a3d152/494a58ac-f6f4-4809-ae29-e215d697327e?currency=USD', RUB: 'https://app.lava.top/products/ed5a6dc1-b672-4568-945f-043a38a3d152/494a58ac-f6f4-4809-ae29-e215d697327e?currency=RUB' },
+  };
+
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var BA_OFFSET_HOURS = -3;
+  var MSK_OFFSET_HOURS = 3;
+  var DOW = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+  var MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+                'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  // Расписание консультаций — то же самое, что в боте (booking_flow.py).
+  // Если поменяешь расписание в боте, поправь и здесь для консистентности.
+  var WEEKLY_SCHEDULE_BA = {
+    0: ['11:30', '12:00', '13:00'],
+    1: ['11:30', '12:00', '13:00'],
+    2: ['09:00', '12:00', '13:00'],
+    3: ['11:30', '12:00', '13:00'],
+    4: ['09:00', '12:00', '13:00'],
+    6: ['11:30', '12:00', '13:00'],
+  };
+  // Очный приём: только среда, два получасовых слота подряд.
+  // Зеркалит IN_PERSON_SCHEDULE_BA в booking_flow.py. Занятость при
+  // этом общая: /api/slots отдаёт занятые слоты из одной таблицы
+  // заказов, без деления на онлайн и очно, потому что Рифат в это
+  // время физически один.
+  var IN_PERSON_SCHEDULE_BA = {
+    2: ['12:00', '12:30'],
+  };
+
+  function scheduleForMode(mode) {
+    return mode === 'in_person' ? IN_PERSON_SCHEDULE_BA : WEEKLY_SCHEDULE_BA;
+  }
+  // Онлайн-клиент чаще всего в России, ему показываем МСК. Очный
+  // придёт по адресу в Буэнос-Айресе, ему московское время не просто
+  // бесполезно, оно опасно: разница шесть часов.
+  function clientTimeLabel(dateIso, timeBA, mode) {
+    return mode === 'in_person' ? timeBA : msk_time_for_ba_slot(dateIso, timeBA);
+  }
+  function tzSuffix(mode) {
+    return mode === 'in_person' ? '' : ' мск';
+  }
+
+  var productsCache = null;
+  var state = {
+    productKey: null,
+    productTitle: '',
+    isBooking: false,
+    currency: 'RUB',
+    email: '',
+    bookingDate: null,
+    bookingDateLabel: null,
+    bookingTimeBA: null,
+    bookingMode: 'online',
+    viewMonth: null,
+  };
+
+  var overlay = document.getElementById('buyOverlay');
+
+  function msk_time_for_ba_slot(dateIso, timeBA) {
+    var parts = dateIso.split('-').map(Number);
+    var hm = timeBA.split(':').map(Number);
+    var mskDate = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], hm[0] - BA_OFFSET_HOURS + MSK_OFFSET_HOURS, hm[1]));
+    var hh = String(mskDate.getUTCHours()).padStart(2, '0');
+    var mm = String(mskDate.getUTCMinutes()).padStart(2, '0');
+    return hh + ':' + mm;
+  }
+
+  async function fetchProducts() {
+    if (productsCache) return productsCache;
+    try {
+      var res = await fetch(API_BASE + '/api/products');
+      if (!res.ok) throw new Error('bad status ' + res.status);
+      productsCache = await res.json();
+      return productsCache;
+    } catch (e) {
+      console.error('Не удалось загрузить продукты с', API_BASE + '/api/products', ':', e);
+      return null;
+    }
+  }
+
+  async function findProductInfo(key) {
+    var data = await fetchProducts();
+    if (!data) return undefined; // undefined = сервер недоступен, отличаем от "продукт не найден"
+    if (key === 'consultation') {
+      return {
+        has_api: data.consultation.has_api,
+        price_rub: data.consultation.price_rub,
+        price_usd: data.consultation.price_usd,
+        requires_booking: data.consultation.requires_booking,
+      };
+    }
+    var course = (data.courses || []).find(function (c) { return c.key === key; });
+    if (course) return course;
+    var sp = (data.site_products || []).find(function (p) { return p.key === key; });
+    if (sp) return sp;
+    return null; // null = сервер ответил, но такого продукта нет
+  }
+
+  // ── Открытие модалки ─────────────────────────────────────────────────
+  window.openBuyModal = async function (productKey, productTitle, telegramFallbackUrl) {
+    // Уведомление владельцу сразу при клике — не ждём результат,
+    // не блокируем открытие модалки, если запрос не пройдёт (сеть,
+    // сервер недоступен) — это не критичное действие, просто аналитика.
+    fetch(API_BASE + '/api/track-click', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product: productKey, product_title: productTitle, source: 'site_pricing' }),
+    }).catch(function (e) { console.warn('Не удалось отправить трекинг клика:', e); });
+
+    var info = await findProductInfo(productKey);
+
+    if (info === undefined && /lava\.top/.test(telegramFallbackUrl || '')) { window.open(telegramFallbackUrl, '_blank'); return; }
+    if (info === undefined) {
+      // Сервер не ответил вообще — это не "продукт не готов", это сбой.
+      // Раньше оба случая молча вели в Telegram без объяснений — теперь
+      // честно говорим, что не получилось, вместо тихого поведения,
+      // которое выглядит как будто оплата на сайте вообще не должна
+      // была работать.
+      alert(
+        'Не получилось связаться с сервером оплаты. ' +
+        'Попробуй обновить страницу через минуту, или напиши напрямую: ' +
+        (telegramFallbackUrl || 'https://telegram.me/RifatAiupov')
+      );
+      return;
+    }
+
+    if (!info || !info.has_api) {
+      // Продукт целенаправленно ещё не подключён к оплате на сайте
+      // (offerId не заполнен в products.env) — ведём в Telegram, как
+      // было раньше. Это ожидаемое переходное состояние, не ошибка.
+      window.open(telegramFallbackUrl || 'https://telegram.me/RifatAiupov', '_blank');
+      return;
+    }
+
+    state.productKey = productKey;
+    state.productTitle = productTitle;
+    state.bookingMode = info.booking_mode || 'online';
+    state.isBooking = !!info.requires_booking;
+    state.currency = 'RUB';
+    state.email = '';
+    state.bookingDate = null;
+    state.bookingTimeBA = null;
+
+    document.getElementById('buyTitle').textContent = productTitle;
+
+    document.getElementById('buyStepSuccess').classList.add('buy-hidden');
+    document.getElementById('buySteps').classList.remove('buy-hidden');
+
+    if (state.isBooking) {
+      document.getElementById('buyStepSimple').classList.add('buy-hidden');
+      document.getElementById('buyStepBooking').classList.remove('buy-hidden');
+      document.getElementById('buyBookingDay').classList.remove('buy-hidden');
+      document.getElementById('buyBookingDetails').classList.add('buy-hidden');
+      state.viewMonth = startOfMonth(new Date());
+      renderBookingMonth();
+    } else {
+      document.getElementById('buyStepBooking').classList.add('buy-hidden');
+      document.getElementById('buyStepSimple').classList.remove('buy-hidden');
+      resetCurrencyButtons('buyCurrencyRowSimple');
+      document.getElementById('buyEmailSimple').value = '';
+      document.getElementById('buyErrorSimple').textContent = '';
+      updateSimplePrice(info);
+      updateSimpleButtonState();
+    }
+
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+
+  function closeBuyModal() {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('buyCloseBtn').addEventListener('click', closeBuyModal);
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) closeBuyModal();
+  });
+
+  // ── Простая покупка (курс / разовый продукт) ───────────────────────────
+  function resetCurrencyButtons(rowId) {
+    var row = document.getElementById(rowId);
+    Array.prototype.forEach.call(row.children, function (btn) {
+      btn.classList.toggle('active', btn.dataset.currency === state.currency);
+    });
+  }
+
+  function updateSimplePrice(info) {
+    var price = state.currency === 'RUB' ? info.price_rub : info.price_usd;
+    var symbol = state.currency === 'RUB' ? '₽' : '$';
+    // Для RUB цена пересчитывается Lava.top по текущему курсу — если
+    // не удалось получить актуальную (price_is_estimate=true), честно
+    // помечаем "≈", чтобы не удивлять человека небольшим расхождением
+    // на странице оплаты.
+    var approx = (state.currency === 'RUB' && info.price_is_estimate) ? '≈' : '';
+    document.getElementById('buyPriceSimple').textContent = approx + price + symbol;
+  }
+
+  document.getElementById('buyCurrencyRowSimple').addEventListener('click', async function (e) {
+    var btn = e.target.closest('.buy-choice-btn');
+    if (!btn) return;
+    state.currency = btn.dataset.currency;
+    resetCurrencyButtons('buyCurrencyRowSimple');
+    var info = await findProductInfo(state.productKey);
+    updateSimplePrice(info);
+  });
+
+  function updateSimpleButtonState() {
+    var email = document.getElementById('buyEmailSimple').value.trim();
+    var valid = EMAIL_RE.test(email);
+    document.getElementById('buyPaySimpleBtn').disabled = !valid;
+  }
+
+  document.getElementById('buyEmailSimple').addEventListener('input', function () {
+    document.getElementById('buyErrorSimple').textContent = '';
+    updateSimpleButtonState();
+  });
+
+  document.getElementById('buyPaySimpleBtn').addEventListener('click', async function () {
+    var email = document.getElementById('buyEmailSimple').value.trim();
+    if (!EMAIL_RE.test(email)) {
+      document.getElementById('buyErrorSimple').textContent = 'Проверь email — похоже на опечатку.';
+      return;
+    }
+    await submitOrder({ email: email, product: state.productKey, currency: state.currency, source: 'site_pricing' });
+  });
+
+  // ── Бронирование консультации ────────────────────────────────────────
+  function startOfMonth(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
+
+  function renderBookingMonth() {
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var minMonth = startOfMonth(today);
+    var maxMonth = new Date(today.getFullYear(), today.getMonth() + 6, 1);
+
+    document.getElementById('buyMonthLabel').textContent =
+      MONTHS[state.viewMonth.getMonth()] + ' ' + state.viewMonth.getFullYear();
+    document.getElementById('buyPrevMonth').classList.toggle('disabled', state.viewMonth <= minMonth);
+    document.getElementById('buyNextMonth').classList.toggle('disabled', state.viewMonth >= maxMonth);
+
+    var grid = document.getElementById('buyDaysGrid');
+    grid.innerHTML = '';
+    DOW.forEach(function (d) {
+      var h = document.createElement('div');
+      h.className = 'buy-dow-header';
+      h.textContent = d;
+      grid.appendChild(h);
+    });
+
+    var firstOfMonth = new Date(state.viewMonth.getFullYear(), state.viewMonth.getMonth(), 1);
+    var daysInMonth = new Date(state.viewMonth.getFullYear(), state.viewMonth.getMonth() + 1, 0).getDate();
+    var leadEmpty = (firstOfMonth.getDay() + 6) % 7;
+
+    for (var i = 0; i < leadEmpty; i++) {
+      var e = document.createElement('div');
+      e.className = 'buy-day-cell buy-day-cell empty';
+      grid.appendChild(e);
+    }
+
+    for (var day = 1; day <= daysInMonth; day++) {
+      (function (day) {
+        var d = new Date(state.viewMonth.getFullYear(), state.viewMonth.getMonth(), day);
+        var cell = document.createElement('div');
+        cell.textContent = day;
+        var weekday = (d.getDay() + 6) % 7; // 0=пн ... 6=вс, совпадает с Python weekday()
+        var isPast = d <= today;
+        var isDayOff = !(weekday in scheduleForMode(state.bookingMode));
+        var unavailable = isPast || isDayOff;
+        cell.className = 'buy-day-cell ' + (unavailable ? 'disabled' : 'available');
+        if (!unavailable) {
+          cell.addEventListener('click', function () { selectBookingDay(d, cell); });
+        }
+        grid.appendChild(cell);
+      })(day);
+    }
+  }
+
+  document.getElementById('buyPrevMonth').addEventListener('click', function () {
+    var today = new Date(); today.setHours(0,0,0,0);
+    var minMonth = startOfMonth(today);
+    var prev = new Date(state.viewMonth.getFullYear(), state.viewMonth.getMonth() - 1, 1);
+    if (prev < minMonth) return;
+    state.viewMonth = prev;
+    renderBookingMonth();
+  });
+  document.getElementById('buyNextMonth').addEventListener('click', function () {
+    var today = new Date();
+    var maxMonth = new Date(today.getFullYear(), today.getMonth() + 6, 1);
+    var next = new Date(state.viewMonth.getFullYear(), state.viewMonth.getMonth() + 1, 1);
+    if (next > maxMonth) return;
+    state.viewMonth = next;
+    renderBookingMonth();
+  });
+
+  async function selectBookingDay(d, cell) {
+    document.querySelectorAll('#buyDaysGrid .buy-day-cell').forEach(function (c) { c.classList.remove('active'); });
+    cell.classList.add('active');
+
+    var dateIso = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    state.bookingDate = dateIso;
+    state.bookingDateLabel = d.getDate() + ' ' + MONTHS[d.getMonth()];
+    state.bookingTimeBA = null;
+
+    var weekday = (d.getDay() + 6) % 7;
+    var allSlots = scheduleForMode(state.bookingMode)[weekday] || [];
+
+    var slotsLabel = document.getElementById('buySlotsLabel');
+    if (slotsLabel) {
+      slotsLabel.textContent = state.bookingMode === 'in_person'
+        ? 'Время (Буэнос-Айрес)' : 'Время (МСК)';
+    }
+
+    var wrap = document.getElementById('buySlotsWrap');
+    wrap.innerHTML = '<div class="buy-empty-slots">Проверяю занятость…</div>';
+
+    var taken = [];
+    try {
+      var res = await fetch(API_BASE + '/api/slots?date=' + dateIso);
+      if (res.ok) {
+        var data = await res.json();
+        taken = data.taken || [];
+      }
+    } catch (e) {
+      console.warn('Не удалось получить занятость слотов:', e);
+    }
+
+    var free = allSlots.filter(function (t) { return taken.indexOf(t) === -1; });
+
+    if (!free.length) {
+      wrap.innerHTML = '<div class="buy-empty-slots">На этот день свободного времени нет.</div>';
+      return;
+    }
+
+    wrap.innerHTML = '';
+    var g = document.createElement('div');
+    g.className = 'buy-slots-grid';
+    free.forEach(function (t) {
+      var btn = document.createElement('div');
+      btn.className = 'buy-slot-btn';
+      btn.textContent = clientTimeLabel(dateIso, t, state.bookingMode) + tzSuffix(state.bookingMode);
+      btn.addEventListener('click', function () {
+        Array.prototype.forEach.call(g.children, function (c) { c.classList.remove('active'); });
+        btn.classList.add('active');
+        state.bookingTimeBA = t;
+        showBookingDetails();
+      });
+      g.appendChild(btn);
+    });
+    wrap.appendChild(g);
+  }
+
+  async function showBookingDetails() {
+    if (window.siteStep) siteStep('site_slot');
+    document.getElementById('buyBookingDay').classList.add('buy-hidden');
+    document.getElementById('buyBookingDetails').classList.remove('buy-hidden');
+
+    var when = clientTimeLabel(state.bookingDate, state.bookingTimeBA, state.bookingMode);
+    document.getElementById('buyBookingSummary').innerHTML =
+      '<b>' + state.bookingDateLabel + ', ' + when + tzSuffix(state.bookingMode) + '</b>'
+      + (state.bookingMode === 'in_person'
+          ? '<br><span style="font-size:12px;color:var(--text-soft);">Время местное, аргентинское. Адрес пришлю после оплаты.</span>'
+          : '');
+
+    document.getElementById('buyDot2').classList.add('done');
+
+    resetCurrencyButtons('buyCurrencyRowBooking');
+    document.getElementById('buyEmailBooking').value = '';
+    document.getElementById('buyErrorBooking').textContent = '';
+    var info = await findProductInfo(state.productKey);
+    updateBookingPrice(info);
+    updateBookingButtonState();
+  }
+
+  document.getElementById('buyBackToDayLink').addEventListener('click', function () {
+    document.getElementById('buyBookingDetails').classList.add('buy-hidden');
+    document.getElementById('buyBookingDay').classList.remove('buy-hidden');
+    document.getElementById('buyDot2').classList.remove('done');
+  });
+
+  function updateBookingPrice(info) {
+    var price = state.currency === 'RUB' ? info.price_rub : info.price_usd;
+    var symbol = state.currency === 'RUB' ? '₽' : '$';
+    var approx = (state.currency === 'RUB' && info.price_is_estimate) ? '≈' : '';
+    document.getElementById('buyPriceBooking').textContent = approx + price + symbol;
+  }
+
+  document.getElementById('buyCurrencyRowBooking').addEventListener('click', async function (e) {
+    var btn = e.target.closest('.buy-choice-btn');
+    if (!btn) return;
+    state.currency = btn.dataset.currency;
+    resetCurrencyButtons('buyCurrencyRowBooking');
+    var info = await findProductInfo(state.productKey);
+    updateBookingPrice(info);
+  });
+
+  function updateBookingButtonState() {
+    var email = document.getElementById('buyEmailBooking').value.trim();
+    var valid = EMAIL_RE.test(email);
+    document.getElementById('buyPayBookingBtn').disabled = !valid;
+  }
+
+  document.getElementById('buyEmailBooking').addEventListener('input', function () {
+    document.getElementById('buyErrorBooking').textContent = '';
+    updateBookingButtonState();
+  });
+
+  document.getElementById('buyPayBookingBtn').addEventListener('click', async function () {
+    var email = document.getElementById('buyEmailBooking').value.trim();
+    if (!EMAIL_RE.test(email)) {
+      document.getElementById('buyErrorBooking').textContent = 'Проверь email — похоже на опечатку.';
+      return;
+    }
+    await submitOrder({
+      email: email,
+      product: state.productKey,
+      currency: state.currency,
+      booking_date: state.bookingDate,
+      booking_time: state.bookingTimeBA,
+      source: 'site_pricing',
+    });
+  });
+
+  // ── Отправка заказа и переход на оплату ─────────────────────────────
+  async function submitOrder(payload) {
+    var isBooking = !!payload.booking_date;
+    var btnId = isBooking ? 'buyPayBookingBtn' : 'buyPaySimpleBtn';
+    var errId = isBooking ? 'buyErrorBooking' : 'buyErrorSimple';
+    var btn = document.getElementById(btnId);
+    btn.disabled = true;
+    btn.textContent = 'Секунду…';
+
+    try {
+      var res = await fetch(API_BASE + '/api/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      var data = await res.json();
+
+      if (!res.ok) {
+        var msg = 'Что-то пошло не так. Попробуй ещё раз или напиши напрямую.';
+        if (data.error === 'slot_taken') {
+          msg = 'Это время только что заняли. Выбери другое.';
+          // Возвращаем на выбор времени заново
+          document.getElementById('buyBookingDetails').classList.add('buy-hidden');
+          document.getElementById('buyBookingDay').classList.remove('buy-hidden');
+        }
+        document.getElementById(errId).textContent = msg;
+        btn.disabled = false;
+        btn.textContent = isBooking ? 'Выбрать время и перейти к оплате' : 'Оплатить';
+        return;
+      }
+
+      // Успех — показываем экран успеха, затем уводим на оплату.
+      if (window.siteStep) siteStep(isBooking ? 'site_order' : 'site_course');
+      document.getElementById('buyStepSimple').classList.add('buy-hidden');
+      document.getElementById('buyStepBooking').classList.add('buy-hidden');
+      document.getElementById('buySteps').classList.add('buy-hidden');
+      document.getElementById('buyStepSuccess').classList.remove('buy-hidden');
+      document.getElementById('buySuccessText').textContent =
+        'Сейчас откроется страница оплаты Lava.top. Если окно не открылось само — ' +
+        'проверь, не заблокировал ли браузер всплывающее окно.';
+
+      var payUrl = data.payment_url || '';
+      var okBox = document.getElementById('buyStepSuccess');
+      var okText = document.getElementById('buySuccessText');
+      if (!/^https:\/\/([a-z0-9-]+\.)*lava\.top\//.test(payUrl)) {
+        var lava = LAVA_PAGES[payload.product];
+        if (lava) {
+          payUrl = lava[payload.currency] || lava.USD;
+        } else {
+          okText.textContent = 'Время выбрано. Сейчас откроется мой Telegram: напиши, и я пришлю ссылку на оплату.';
+          var oldGo = document.getElementById('buyGoPay'); if (oldGo) oldGo.style.display = 'none';
+          var oldNote = document.getElementById('buyGoNote'); if (oldNote) oldNote.style.display = 'none';
+          setTimeout(function () { window.location.href = 'https://telegram.me/RifatAiupov'; }, 1200);
+          return;
+        }
+      }
+      // Оплата идёт на отдельной странице Lava.top: держим экран, чтобы
+      // человек знал про тот же email, и уводим по кнопке.
+      okBox.querySelector('h3').textContent = 'Остался один шаг';
+      okText.textContent = 'На странице Lava.top введи тот же email: ' + payload.email + '. Так я найду твою оплату и подтвержу запись.';
+      var go = document.getElementById('buyGoPay');
+      if (!go) {
+        go = document.createElement('a');
+        go.id = 'buyGoPay';
+        go.className = 'buy-primary-btn';
+        okBox.appendChild(go);
+        var note = document.createElement('p');
+        note.className = 'buy-note';
+        note.id = 'buyGoNote';
+        note.appendChild(document.createTextNode('Не получается оплатить? '));
+        var tg = document.createElement('a');
+        tg.href = 'https://telegram.me/RifatAiupov';
+        tg.textContent = 'Напиши мне в Telegram';
+        note.appendChild(tg);
+        okBox.appendChild(note);
+      }
+      go.style.display = '';
+      var goNote = document.getElementById('buyGoNote'); if (goNote) goNote.style.display = '';
+      go.href = payUrl;
+      go.textContent = payload.currency === 'RUB' ? 'Оплатить 750 ₽ на Lava.top' : 'Оплатить $9 на Lava.top';
+      go.onclick = function () { if (window.siteStep) siteStep('site_pay'); try { track('InitiateCheckout', { content_name: payload.product, value: 9, currency: 'USD' }); } catch (e) {} };
+    } catch (e) {
+      console.error('Ошибка отправки заказа:', e);
+      document.getElementById(errId).textContent =
+        'Не удалось связаться с сервером. Проверь интернет или напиши напрямую.';
+      btn.disabled = false;
+      btn.textContent = isBooking ? 'Выбрать время и перейти к оплате' : 'Оплатить';
+    }
+  }
+})();
+</script><script>
+  (function () {
+    var track = document.getElementById('casesTrack');
+    var prev = document.getElementById('casesPrev');
+    var next = document.getElementById('casesNext');
+    if (!track || !prev || !next) return;
+    function step() {
+      var card = track.querySelector('.case-card');
+      var gap = 20;
+      return card ? card.offsetWidth + gap : 300;
+    }
+    prev.addEventListener('click', function () {
+      track.scrollBy({ left: -step(), behavior: 'smooth' });
+    });
+    next.addEventListener('click', function () {
+      track.scrollBy({ left: step(), behavior: 'smooth' });
+    });
+  })();
+</script><script>
+(function () {
+  var track = document.getElementById('shotsTrack');
+  if (!track) return;
+  var box = document.getElementById('shotsLightbox');
+  var boxImg = box.querySelector('img');
+  var prev = document.querySelector('.shots__arrow--prev');
+  var next = document.querySelector('.shots__arrow--next');
+
+  function step() { return track.clientWidth * 0.8; }
+  function sync() {
+    prev.disabled = track.scrollLeft < 8;
+    next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+  }
+  prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
+  next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
+  track.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+  sync();
+
+  track.querySelectorAll('.shot').forEach(function (el) {
+    el.addEventListener('click', function () {
+      boxImg.src = el.getAttribute('data-full');
+      box.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+  function close() { box.classList.remove('is-open'); document.body.style.overflow = ''; }
+  box.addEventListener('click', function (e) { if (e.target !== boxImg) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
+</script><script>
+  // Панель показывается после героя и прячется у финального CTA, чтобы
+  // две одинаковые кнопки не спорили друг с другом на одном экране.
+  (function () {
+    var bar = document.getElementById('stickyCta');
+    var hero = document.querySelector('.hero');
+    if (!bar || !hero) return;
+    var finalCta = document.querySelector('.final-cta');
+
+    function update() {
+      var pastHero = hero.getBoundingClientRect().bottom < 0;
+      var hideNearFinal = false;
+      if (finalCta) {
+        hideNearFinal = finalCta.getBoundingClientRect().top < window.innerHeight * 0.6;
+      }
+      var offerEl = document.querySelector('.k-offer');
+      if (offerEl) {
+        var ro = offerEl.getBoundingClientRect();
+        if (ro.top < window.innerHeight && ro.bottom > 0) hideNearFinal = true;
+      }
+      bar.classList.toggle('is-visible', pastHero && !hideNearFinal);
+    }
+
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+  })();
+</script><script>
+  // Появление блоков при скролле. Если IntersectionObserver недоступен,
+  // всё показывается сразу: контент важнее анимации.
+  (function () {
+    var els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window) || !els.length) {
+      Array.prototype.forEach.call(els, function (el) { el.classList.add('is-visible'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var el = entry.target;
+        var delay = (Array.prototype.indexOf.call(el.parentNode.children, el) % 4) * 70;
+        el.style.transitionDelay = delay + 'ms';
+        el.classList.add('is-visible');
+        io.unobserve(el);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    Array.prototype.forEach.call(els, function (el) { io.observe(el); });
+  })();
+</script><div id="startPick" class="pick" hidden="" role="dialog" aria-modal="true" aria-labelledby="startPickTitle">
+  <div class="pick__box">
+    <button class="pick__close" type="button" aria-label="Закрыть" onclick="closeStart()">✕</button>
+    <h3 id="startPickTitle">Как удобнее?</h3>
+    <button class="pick__opt" type="button" onclick="pickStart('online')">Онлайн, по видео<small>из любой страны, 30 минут, $9</small></button>
+    <button class="pick__opt" type="button" onclick="pickStart('in_person')">Очно<small>Буэнос-Айрес, 30 минут, $9</small></button>
+  </div>
+</div><script>
+(function(){
+  var FB='https://app.lava.top/products/ed5a6dc1-b672-4568-945f-043a38a3d152/494a58ac-f6f4-4809-ae29-e215d697327e?currency=USD';var src='';
+  var box=function(){return document.getElementById('startPick')};
+  window.openStart=function(from){
+    src=from||'';var p=box();if(!p)return true;
+    try{track('Lead',{content_name:'start_'+src})}catch(e){}
+    if(window.siteStep)siteStep('site_start');
+    p.hidden=false;document.documentElement.style.overflow='hidden';
+    var b=p.querySelector('.pick__opt');if(b)b.focus();
+    return false;
+  };
+  window.closeStart=function(){var p=box();if(p)p.hidden=true;document.documentElement.style.overflow='';};
+  window.pickStart=function(mode){
+    closeStart();
+    try{track('Lead',{content_name:'start_'+mode})}catch(e){}
+    if(typeof openBuyModal!=='function'){location.href='https://telegram.me/RifatAiupov';return;}
+    if(mode==='online')openBuyModal('site_mini_review','Первый приём онлайн, 30 минут',FB);
+    else openBuyModal('site_in_person','Первый приём очно, 30 минут',FB);
+  };
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeStart()});
+  if(/[?&]book=1(&|$)/.test(location.search))setTimeout(function(){window.openStart('app')},700);
+  document.addEventListener('click',function(e){if(e.target&&e.target.id==='startPick')closeStart()});
+})();
+</script><script>
+/* Ближайшее свободное время: онлайн-расписание из окна записи (WEEKLY_SCHEDULE_BA), занятость из /api/slots. */
+(function(){
+  var ON={0:['11:30','12:00','13:00'],1:['11:30','12:00','13:00'],2:['09:00','12:00','13:00'],3:['11:30','12:00','13:00'],4:['09:00','12:00','13:00'],6:['11:30','12:00','13:00']};
+  var DOW=['пн','вт','ср','чт','пт','сб','вс'];
+  var MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  var els=[document.getElementById('kSlots'),document.getElementById('kSlotsHero')].filter(Boolean);
+  if(!els.length||!window.fetch)return;
+  var ba=new Date(Date.now()-3*3600e3);
+  var days=[];
+  for(var i=1;i<=7;i++){
+    var d=new Date(Date.UTC(ba.getUTCFullYear(),ba.getUTCMonth(),ba.getUTCDate()+i));
+    var wd=(d.getUTCDay()+6)%7;
+    var t=(ON[wd]||[]).slice();
+    if(t.length)days.push({d:d,wd:wd,t:t,iso:d.toISOString().slice(0,10)});
+  }
+  Promise.all(days.map(function(x){
+    return fetch('https://api.rifataiupov.com/api/slots?date='+x.iso).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){x.free=x.t.filter(function(h){return (j.taken||[]).indexOf(h)<0});});
+  })).then(function(){
+    var total=0,first=null;
+    days.forEach(function(x){total+=x.free.length;if(!first&&x.free.length)first={x:x,h:x.free[0]};});
+    if(!first)return;
+    var p=first.h.split(':'),mh=(+p[0]+6)%24;
+    var when=DOW[first.x.wd]+', '+first.x.d.getUTCDate()+' '+MON[first.x.d.getUTCMonth()]+', '+(mh<10?'0':'')+mh+':'+p[1]+' по Москве';
+    var txt=(total<=9?'На ближайшие 7 дней свободно '+total+' '+(total%10==1&&total!=11?'окно':(total%10>=2&&total%10<=4&&(total<12||total>14)?'окна':'окон'))+'. ':'')+'Ближайшее: '+when+'.';
+    els.forEach(function(e){e.textContent=txt;e.hidden=false;});
+  }).catch(function(){});
+})();
+</script>
+<script>
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.yt');if(!b)return;var f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+b.getAttribute('data-yt')+'?autoplay=1&playsinline=1&rel=0';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.setAttribute('allowfullscreen','');f.title='Видеоотзыв';b.replaceWith(f);if(window.track)try{track('ViewContent',{content_name:'video_review'})}catch(x){}});
+</script>
+<script>
+(function(){var m=document.getElementById('bodyMap');if(!m)return;var D={neck:['шея','грудной отдел и плечи'],back:['поясница','бёдра и таз'],knee:['колено','стопа и таз']},order=['neck','back','knee'],cur='neck',timer=null;
+function show(z){cur=z;m.querySelectorAll('.bm__z').forEach(function(g){g.classList.toggle('on',g.getAttribute('data-z')===z)});m.querySelectorAll('.bm__tab').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-z')===z))});document.getElementById('bmPain').textContent=D[z][0];document.getElementById('bmCause').textContent=D[z][1];}
+m.addEventListener('click',function(e){var b=e.target.closest('.bm__tab');if(!b)return;if(timer){clearInterval(timer);timer=null}show(b.getAttribute('data-z'));});
+show('neck');if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))timer=setInterval(function(){show(order[(order.indexOf(cur)+1)%3])},3500);})();
+</script>
+</body></html>

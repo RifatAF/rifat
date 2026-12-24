@@ -8,3 +8,5 @@ voice/
 public/
 .wrangler/
 .dev.vars
+site-dist/
+site-dist.json
