@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рифат Аюпов, кинезиотерапевт: как убрать боль в шее и пояснице без сложных тренировок</title>
+<meta name="description" content="Кинезиотерапевт Рифат Аюпов. Экспресс-тест за 90 секунд: найдите перегруженные мышцы и получите простое упражнение для рабочего места. 12 лет практики, 500+ клиентов.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&amp;family=Unbounded:wght@400;600;700;900&amp;display=swap" rel="stylesheet">
+<style>
+
+/* ── RESET ────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: #F4F7F6;
+  color: #2D3748;
+  font-family: 'Golos Text', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; height: auto; }
+::selection { background: rgba(49,149,150,0.2); }
+
+/* ── TOKENS ───────────────────────────────────── */
+:root {
+  --navy:      #1A365D;
+  --navy-deep: #142B49;
+  --teal:      #319596;
+  --teal-light:#9FDED8;
+  --orange:    #DD6B20;
+  --bg:        #F4F7F6;
+  --white:     #ffffff;
+  --text:      #2D3748;
+  --text-mid:  #4A5568;
+  --text-soft: #718096;
+  --text-mute: #A0AEC0;
+  --border:    rgba(45,55,72,0.08);
+  --border-teal: rgba(49,149,150,0.25);
+  --wrap: 1240px;
+  --pad-x: clamp(20px, 5vw, 48px);
+  --section-y: clamp(64px, 9vw, 104px);
+  --r: 24px;
+  --shadow-soft: 0 8px 40px rgba(26,54,93,0.08);
+  --shadow-lift: 0 16px 56px rgba(26,54,93,0.14);
+}
+
+/* ── TYPOGRAPHY ───────────────────────────────── */
+.font-display { font-family: 'Unbounded', sans-serif; }
+.eyebrow {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--teal);
+  display: block;
+  margin-bottom: 16px;
+}
+.eyebrow--muted { color: var(--text-mute); }
+.eyebrow--onnavy { color: var(--teal-light); }
+h1, h2, h3 {
+  font-family: 'Unbounded', sans-serif;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+}
+h1 {
+  font-size: clamp(30px, 4.8vw, 60px);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  color: var(--white);
+}
+h2 {
+  font-size: clamp(24px, 3.8vw, 42px);
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 16px;
+}
+h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 12px;
+  line-height: 1.25;
+}
+p { text-wrap: pretty; }
+strong { color: var(--navy); font-weight: 700; }
+
+/* ── LAYOUT ───────────────────────────────────── */
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 var(--pad-x);
+}
+.section { padding: var(--section-y) 0; }
+.section--white { background: var(--white); }
+.section--bg    { background: var(--bg); }
+.section--navy  { background: var(--navy); }
+.section-head { max-width: 640px; margin-bottom: 48px; }
+.section-head--center { max-width: 640px; margin-left: auto; margin-right: auto; text-align: center; }
+.section-head__sub { font-size: 17px; color: var(--text-mid); line-height: 1.65; }
+
+.mechanism-card {
+  background: var(--navy-deep);
+  border-radius: var(--r);
+  padding: clamp(28px, 5vw, 44px);
+  margin-bottom: 48px;
+  box-shadow: var(--shadow-lift);
+}
+.mechanism-card__title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(22px, 3.4vw, 30px);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--white);
+  margin-bottom: 14px;
+}
+.mechanism-card__text {
+  font-size: 16px;
+  line-height: 1.6;
+  color: rgba(255,255,255,0.78);
+  max-width: 560px;
+  margin-bottom: 18px;
+}
+.mechanism-card__note {
+  font-size: 13px;
+  color: var(--teal-light);
+  font-weight: 600;
+}
+
+/* ── BUTTONS ──────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Golos Text', sans-serif;
+  font-weight: 700;
+  border-radius: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+.btn:hover { opacity: 0.92; transform: translateY(-1px); }
+.btn--orange {
+  background: var(--orange);
+  color: var(--white);
+  padding: 15px 28px;
+  font-size: 16px;
+  box-shadow: 0 10px 28px rgba(221,107,32,0.28);
+}
+.btn--ghost-lg {
+  border: 1.5px solid rgba(255,255,255,0.22);
+  color: var(--white);
+  padding: 17px 36px;
+  font-size: 17px;
+  border-radius: 16px;
+  font-weight: 600;
+}
+
+.btn--bot {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  white-space: normal;
+  text-align: left;
+  padding: 16px 26px;
+  border-radius: 16px;
+}
+.btn--bot .btn-bot__main { font-size: 15.5px; font-weight: 700; line-height: 1.25; }
+.btn--bot .btn-bot__sub { font-size: 11px; font-weight: 500; opacity: 0.8; letter-spacing: 0.02em; }
+.btn--bot-wrap { position: relative; display: inline-block; }
+.btn--bot-wrap .btn--bot { padding-right: 56px; }
+.btn--bot-wrap.is-large .btn--bot { padding: 20px 30px; padding-right: 62px; }
+.btn--bot-wrap.is-large .btn-bot__main { font-size: 17px; }
+.btn--bot-wrap.is-large .btn-bot__sub { font-size: 12px; }
+.btn--bot-wrap.is-wide .btn--bot { min-width: 290px; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.45; }
+}
+.anim-fadeup { animation: fadeUp 0.65s ease both; }
+
+/* ── SCROLL REVEAL ────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.7s cubic-bezier(.16,1,.3,1), transform 0.7s cubic-bezier(.16,1,.3,1);
+}
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* ── FOCUS STATES ─────────────────────────────── */
+a:focus-visible, button:focus-visible, .btn:focus-visible, .quiz-opt-btn:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* ── CTA MICRO-INTERACTION ───────────────────────*/
+.btn--orange {
+  transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.25s ease;
+}
+.btn--orange:hover {
+  box-shadow: 0 14px 36px rgba(221,107,32,0.4);
+}
+.quiz-opt-btn strong {
+  transition: transform 0.15s ease;
+}
+.quiz-opt-btn:hover strong { transform: translateX(2px); }
+
+/* ── NAV ──────────────────────────────────────── */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--pad-x);
+  background: rgba(255,255,255,0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav__logo {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+.nav__cta {
+  background: var(--orange);
+  color: var(--white);
+  padding: 9px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 12px;
+}
+
+/* ── HERO & QUIZ BLOCK ────────────────────────── */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 92px 0 60px;
+  background: var(--navy-deep);
+  overflow: hidden;
+}
+.hero__inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: clamp(28px, 4vw, 56px);
+  align-items: center;
+  width: 100%;
+}
+.hero__text { width: 100%; }
+
+.hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 100px;
+  padding: 7px 16px;
+  margin-bottom: 20px;
+}
+.hero__badge-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--teal-light);
+  animation: pulse 2.2s ease-in-out infinite;
+}
+.hero__badge-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.85);
+}
+.hero__h1 { margin-bottom: 16px; }
+.hero__h1 mark {
+  background: none;
+  color: var(--teal-light);
+}
+.hero__sub {
+  font-size: 16.5px;
+  color: rgba(255,255,255,0.82);
+  max-width: 520px;
+  line-height: 1.55;
+  margin-bottom: 24px;
+}
+
+/* КВИЗ БЛОК */
+.hero-quiz {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: var(--r);
+  padding: 22px;
+  box-shadow: var(--shadow-lift);
+}
+.hero-quiz__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--teal-light);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hero-quiz__options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hero-quiz__trust {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  font-size: 11.5px;
+  color: rgba(255,255,255,0.55);
+}
+.hero-quiz__trust strong { color: var(--teal-light); font-weight: 700; }
+.hero-quiz__trust span.dot { width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,0.3); flex-shrink: 0; }
+.quiz-opt-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--white);
+  color: var(--navy);
+  padding: 14px 18px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 14.5px;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+}
+.quiz-opt-btn:hover {
+  transform: translateX(4px);
+  background: #F0F4F8;
+}
+.quiz-opt-btn strong {
+  color: var(--orange);
+  font-size: 13.5px;
+  white-space: nowrap;
+  margin-left: 8px;
+}
+.quiz-opt-btn__body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.quiz-opt-btn__zone { font-size: 15px; font-weight: 700; line-height: 1.2; }
+.quiz-opt-btn__chain { font-size: 11.5px; font-weight: 500; color: var(--text-soft); line-height: 1.35; }
+.hero-quiz__trust--proof { margin-top: 0; padding-top: 6px; border-top: none; color: rgba(255,255,255,0.42); }
+
+/* ГЛАВНАЯ КНОПКА при заходе с размеченной рекламы */
+.hero-cta {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  width: 100%; padding: 22px 26px;
+  background: var(--orange); color: #fff;
+  border-radius: 14px; text-decoration: none;
+  font-size: 19px; font-weight: 800; letter-spacing: -0.01em;
+  box-shadow: 0 6px 20px rgba(221,107,32,0.32);
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.hero-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(221,107,32,0.4); }
+.hero-cta__tg { width: 24px; height: 24px; flex-shrink: 0; }
+.hero-micro {
+  margin-top: 14px; font-size: 13.5px; line-height: 1.55;
+  color: rgba(255,255,255,0.62); text-align: center;
+}
+.hero-micro b { color: rgba(255,255,255,0.9); font-weight: 700; }
+.hero-switch {
+  margin-top: 16px; text-align: center;
+  font-size: 13.5px; color: rgba(255,255,255,0.5);
+}
+.hero-switch button {
+  background: none; border: none; padding: 0 2px; cursor: pointer;
+  font: inherit; color: var(--teal-light); text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hero-switch button:hover { color: #fff; }
+.hero-quiz__title--tight { margin-bottom: 14px; }
+
+/* МЕХАНИЗМ: ЦЕПОЧКИ */
+.chain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.chain-card { padding: 30px 26px; background: var(--bg); border-radius: var(--r); border: 1px solid var(--border); }
+.chain-card__zone { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); margin-bottom: 18px; }
+.chain { list-style: none; margin: 0; padding: 0; }
+.chain__step { font-size: 14.5px; line-height: 1.45; color: var(--text-mid); }
+.chain__step:not(:last-child)::after { content: "\2193"; display: block; color: var(--text-mute); font-size: 14px; line-height: 1; margin: 9px 0; }
+.chain__step--tight { color: var(--navy); font-weight: 700; }
+.chain__step--weak { color: var(--navy); font-weight: 700; }
+.chain__step--pain { color: var(--orange); font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; font-size: 13px; }
+.chain-note { margin-top: 26px; padding: 30px 32px; background: var(--navy-deep); border-radius: var(--r); box-shadow: var(--shadow-soft); }
+.chain-note p { color: rgba(255,255,255,0.78); font-size: 15.5px; line-height: 1.65; }
+.chain-note p + p { margin-top: 12px; }
+.chain-note strong { color: var(--teal-light); }
+
+/* ЧТО НА РАЗБОРЕ */
+.deliver-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 22px; }
+.deliver-card { padding: 28px 26px; background: var(--white); border-radius: var(--r); border: 1px solid var(--border); }
+.deliver-card__num { font-size: 12px; font-weight: 800; color: var(--teal); letter-spacing: 0.08em; margin-bottom: 12px; }
+.deliver-card h3 { font-size: 17px; margin-bottom: 8px; }
+.deliver-card p { font-size: 14.5px; color: var(--text-soft); line-height: 1.65; }
+.anchor-box { padding: 26px 30px; background: var(--navy-deep); border-radius: var(--r); }
+.anchor-box p { color: rgba(255,255,255,0.78); font-size: 15.5px; line-height: 1.65; }
+.anchor-box strong { color: var(--teal-light); }
+.prep-note { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start; padding: 26px 28px; margin-bottom: 22px; background: var(--white); border: 1px solid var(--border); border-left: 3px solid var(--teal); border-radius: var(--r); }
+.prep-note__tag { font-size: 11px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--teal); white-space: nowrap; padding-top: 3px; }
+.prep-note p { font-size: 15px; color: var(--text-mid); line-height: 1.65; }
+.prep-note p + p { margin-top: 10px; }
+.prep-note strong { color: var(--navy); }
+
+/* МИФЫ */
+.myth-list { display: flex; flex-direction: column; gap: 18px; }
+.myth { display: grid; grid-template-columns: 1fr 1.25fr; gap: 0; border-radius: var(--r); overflow: hidden; border: 1px solid var(--border); background: var(--white); }
+.myth__claim { padding: 30px 28px; background: rgba(45,55,72,0.035); border-right: 1px solid var(--border); }
+.myth__label { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-mute); margin-bottom: 12px; }
+.myth__claim p { font-size: 18px; font-weight: 700; color: var(--text-mute); line-height: 1.4; text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: rgba(221,107,32,0.55); }
+.myth__real { padding: 30px 28px; }
+.myth__real .myth__label { color: var(--teal); }
+.myth__real p { font-size: 15px; color: var(--text-mid); line-height: 1.65; }
+.myth__real p strong { color: var(--navy); }
+.myth__law { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 14px; font-weight: 700; color: var(--navy); }
+.myth__law::before { content: "\2192"; color: var(--teal); margin-right: 8px; }
+.myth__src { display: block; margin-top: 10px; font-size: 12px; color: var(--text-mute); }
+.myth__src a { color: var(--text-soft); text-decoration: underline; }
+.myth-close { margin-top: 26px; padding: 30px 32px; background: var(--navy-deep); border-radius: var(--r); box-shadow: var(--shadow-soft); }
+.myth-close p { color: rgba(255,255,255,0.78); font-size: 15.5px; line-height: 1.65; }
+.myth-close p + p { margin-top: 12px; }
+.myth-close strong { color: var(--teal-light); }
+
+/* АРТЕФАКТ ПРЕВЬЮ */
+.bot-preview {
+  background: #1C2733;
+  border-radius: 24px;
+  border: 1px solid rgba(255,255,255,0.12);
+  overflow: hidden;
+  box-shadow: var(--shadow-lift);
+}
+.bot-preview__head {
+  background: #243142;
+  padding: 14px 18px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bot-preview__dot { width: 8px; height: 8px; background: #4CE962; border-radius: 50%; }
+.bot-preview__body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.bot-preview__msg {
+  background: #243142;
+  color: #fff;
+  padding: 14px 16px;
+  border-radius: 16px 16px 16px 2px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.bot-preview__media {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.bot-preview__media img {
+  width: 100%;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #142B49;
+}
+
+/* ── SYMPTOM-GRID (потери) ───────────────────── */
+.loss-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.loss-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--r); padding: 26px 24px; box-shadow: var(--shadow-soft); }
+.loss-card__icon { width: 40px; height: 40px; border-radius: 12px; background: rgba(49,149,150,0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; color: var(--teal); }
+.loss-card__title { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 8px; line-height: 1.3; }
+.loss-card__text { font-size: 14px; color: var(--text-soft); line-height: 1.6; }
+
+/* ── ПОЧЕМУ ВОЗВРАЩАЕТСЯ / WHY-GRID ──────────── */
+.why-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.why-grid--4 { grid-template-columns: repeat(3, 1fr); }
+.why-grid--4 .why-card--highlight { grid-column: 1 / -1; }
+.why-card { padding: 36px 30px; background: var(--bg); border-radius: var(--r); border: 1px solid rgba(45,55,72,0.06); }
+.why-card--highlight { background: var(--navy-deep); box-shadow: var(--shadow-lift); }
+.why-card p { font-size: 14.5px; color: var(--text-soft); line-height: 1.7; }
+.why-card p strong { color: var(--navy); }
+.why-card--highlight h3 { color: var(--white); }
+.why-card--highlight p { color: rgba(255,255,255,0.75); }
+.why-card--highlight p strong { color: var(--teal-light); }
+
+/* ── РЕЗУЛЬТАТЫ / CASES КАРУСЕЛЬ ─────────────── */
+.cases-carousel { position: relative; }
+.cases-track { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 12px; margin: 0 -4px; scrollbar-width: thin; }
+.cases-track::-webkit-scrollbar { height: 6px; }
+.cases-track::-webkit-scrollbar-thumb { background: var(--border); border-radius: 100px; }
+.case-card { flex: 0 0 320px; scroll-snap-align: start; background: var(--white); border-radius: var(--r); overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow-soft); }
+.case-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+.case-card__body { padding: 20px 20px 18px; }
+.case-card__body p { font-size: 14px; color: var(--text-mid); line-height: 1.6; margin-bottom: 10px; }
+.case-card__body p:last-of-type { margin-bottom: 14px; }
+.case-card__body p strong { color: var(--navy); }
+.case-card__meta { display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--teal); background: rgba(49,149,150,0.1); padding: 5px 12px; border-radius: 100px; }
+.cases-nav { display: flex; justify-content: center; gap: 10px; margin-top: 6px; }
+.cases-nav button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--white); color: var(--navy); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s, border-color 0.15s; }
+.cases-nav button:hover { background: var(--teal); border-color: var(--teal); color: var(--white); }
+.results-more { text-align: center; margin-top: 28px; }
+.results-more .inline-link { font-size: 15px; }
+
+/* ── ОТЗЫВЫ ───────────────────────────────────── */
+.video-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px; }
+.video-card { background: var(--bg); border-radius: var(--r); overflow: hidden; border: 1px solid var(--border); }
+.video-card__frame { aspect-ratio: 16/9; background: #E2E8F0; }
+.video-card__frame iframe { width: 100%; height: 100%; border: 0; }
+.video-card__meta { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; }
+.video-card__name { font-size: 14px; font-weight: 700; color: var(--navy); }
+.video-card__tag { font-size: 12px; color: var(--text-mute); }
+
+/* ── ОБО МНЕ ──────────────────────────────────── */
+.about__layout { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(32px, 5vw, 64px); align-items: start; margin-bottom: 48px; }
+.about__photo img { width: 100%; border-radius: var(--r); aspect-ratio: 4/5; object-fit: cover; object-position: center 20%; box-shadow: var(--shadow-lift); }
+.about__text { font-size: 16px; color: var(--text-mid); line-height: 1.75; margin-bottom: 28px; }
+.about__text p { margin-bottom: 14px; }
+.about__text strong { color: var(--navy); }
+.inline-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13.5px; font-weight: 700; color: var(--teal); border-bottom: 1px solid rgba(49,149,150,0.3); padding-bottom: 2px; transition: opacity 0.15s ease; }
+.inline-link:hover { opacity: 0.75; }
+.timeline { display: flex; flex-direction: column; gap: 18px; margin-bottom: 26px; }
+.timeline__item { display: flex; gap: 18px; align-items: baseline; }
+.timeline__year { font-family: 'Unbounded', sans-serif; font-size: 12px; font-weight: 700; color: var(--teal); min-width: 64px; flex-shrink: 0; }
+.timeline__title { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
+.timeline__sub { font-size: 13px; color: var(--text-soft); }
+.diplomas { margin-top: 8px; }
+.diplomas__label { font-size: 12px; font-weight: 700; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 16px; }
+.diplomas__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.diploma-card { border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: var(--white); box-shadow: var(--shadow-soft); }
+.diploma-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; }
+.diploma-card__label { font-size: 11px; color: var(--text-soft); padding: 10px 12px; line-height: 1.4; }
+
+/* ── ЕДИНСТВЕННАЯ ДВЕРЬ ───────────────────────── */
+.gate { background: var(--navy-deep); border-radius: var(--r); padding: clamp(40px, 6vw, 64px); position: relative; overflow: hidden; box-shadow: var(--shadow-lift); }
+.gate__inner { position: relative; max-width: 640px; margin: 0 auto; text-align: center; }
+.gate h2 { color: var(--white); }
+.gate__sub { font-size: 16.5px; color: rgba(255,255,255,0.72); line-height: 1.7; margin-bottom: 36px; }
+.gate__sub strong { color: var(--white); }
+.gate__steps { display: flex; justify-content: center; gap: clamp(16px, 4vw, 32px); margin-top: 40px; flex-wrap: wrap; }
+.gate__step { display: flex; align-items: center; gap: 10px; }
+.gate__step-num { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center; font-family: 'Unbounded', sans-serif; font-size: 11px; font-weight: 700; color: var(--teal-light); flex-shrink: 0; }
+.gate__step-text { font-size: 13px; color: rgba(255,255,255,0.65); text-align: left; }
+
+/* ── FAQ ──────────────────────────────────────── */
+.faq-list { display: flex; flex-direction: column; gap: 10px; }
+.faq-item { background: var(--white); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; transition: box-shadow 0.2s ease; }
+.faq-item.open { box-shadow: var(--shadow-soft); border-color: var(--border-teal); }
+.faq-q { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; cursor: pointer; user-select: none; }
+.faq-q__text { font-size: 15.5px; font-weight: 700; color: var(--navy); }
+.faq-q__icon { flex-shrink: 0; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; position: relative; }
+.faq-q__icon svg { position: absolute; transition: opacity 0.2s ease, transform 0.2s ease; }
+.faq-plus { opacity: 1; }
+.faq-minus { opacity: 0; transform: rotate(-90deg); }
+.faq-item.open .faq-plus { opacity: 0; transform: rotate(90deg); }
+.faq-item.open .faq-minus { opacity: 1; transform: rotate(0); }
+.faq-a { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+.faq-a__inner { padding: 0 24px 22px; font-size: 14.5px; color: var(--text-mid); line-height: 1.7; }
+.faq-a__inner strong { color: var(--navy); }
+
+/* ── ФИНАЛЬНЫЙ CTA ────────────────────────────── */
+.final-cta { position: relative; padding: clamp(72px, 10vw, 120px) 0; background: var(--navy-deep); overflow: hidden; text-align: center; }
+.final-cta__inner { position: relative; max-width: 640px; margin: 0 auto; padding: 0 var(--pad-x); }
+.final-cta__eyebrow { font-family: 'Unbounded', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal-light); display: block; margin-bottom: 20px; }
+.final-cta h2 { color: var(--white); margin-bottom: 20px; }
+.final-cta__sub { font-size: 16.5px; color: rgba(255,255,255,0.7); line-height: 1.65; margin-bottom: 40px; }
+.final-cta__btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+/* ── FOOTER ───────────────────────────────────── */
+.footer { background: var(--navy-deep); padding: 32px 0; }
+.footer__inner { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--pad-x); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.footer__brand-name { font-family: 'Unbounded', sans-serif; font-size: 13px; font-weight: 700; color: var(--white); }
+.footer__brand-sub { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 4px; }
+.footer__links { display: flex; gap: 20px; }
+.footer__link { font-size: 13px; color: rgba(255,255,255,0.6); }
+.footer__link:hover { color: var(--white); }
+.footer__copy { font-size: 12px; color: rgba(255,255,255,0.35); width: 100%; text-align: center; margin-top: 8px; }
+
+/* ── RESPONSIVE ───────────────────────────────── */
+@media (max-width: 980px) {
+  .hero { padding: 72px 0 36px; min-height: 0; }
+  .hero__inner { grid-template-columns: 1fr; gap: 26px; }
+  .hero__text { width: 100%; }
+  .loss-grid { grid-template-columns: repeat(2, 1fr); }
+  .why-grid { grid-template-columns: 1fr; }
+  .chain-grid { grid-template-columns: 1fr; }
+  .deliver-grid { grid-template-columns: 1fr; }
+  .myth { grid-template-columns: 1fr; }
+  .prep-note { grid-template-columns: 1fr; gap: 10px; }
+  .myth__claim { border-right: none; border-bottom: 1px solid var(--border); }
+  .case-card { flex-basis: 82vw; max-width: 340px; }
+  .video-grid { grid-template-columns: 1fr; max-width: 460px; margin: 0 auto 20px; }
+  .about__layout { grid-template-columns: 1fr; }
+  .about__photo { margin: 0 auto; }
+  .diplomas__grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .loss-grid { grid-template-columns: 1fr; }
+  .diplomas__grid { grid-template-columns: repeat(2, 1fr); }
+  .gate__steps { flex-direction: column; align-items: flex-start; gap: 14px; }
+}
+
+/* ── ЛИПКАЯ МОБИЛЬНАЯ ПАНЕЛЬ ───────────────────── */
+.sticky-cta {
+  display: none;
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 190;
+  padding: 10px var(--pad-x) calc(10px + env(safe-area-inset-bottom));
+  background: rgba(20,43,73,0.97);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255,255,255,0.1);
+  transform: translateY(100%);
+  transition: transform 0.25s ease;
+}
+.sticky-cta.is-visible { transform: translateY(0); }
+.sticky-cta__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--orange);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 15px;
+  padding: 13px 20px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(221,107,32,0.35);
+}
+@media (max-width: 980px) {
+  .sticky-cta { display: block; }
+  .footer { padding-bottom: calc(32px + 64px); }
+}
+
+/* ── ЛЕНТА СКРИНШОТОВ ─────────────────────────── */
+.shots { margin-top: 40px; }
+.shots__head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+.shots__label { font-size: 12px; font-weight: 700; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.05em; }
+.shots__hint { font-size: 13px; color: var(--text-mute); }
+.shots__viewport { position: relative; }
+.shots__track { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding-bottom: 10px; scrollbar-width: thin; scrollbar-color: rgba(45,55,72,0.2) transparent; }
+.shots__track::-webkit-scrollbar { height: 6px; }
+.shots__track::-webkit-scrollbar-thumb { background: rgba(45,55,72,0.18); border-radius: 3px; }
+.shot { flex: 0 0 auto; width: 216px; scroll-snap-align: start; background: var(--white); border-radius: 14px; overflow: hidden; border: 1px solid rgba(45,55,72,0.08); cursor: zoom-in; transition: transform 0.18s ease, box-shadow 0.18s ease; }
+.shot:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(20,30,50,0.13); }
+.shot img { width: 100%; display: block; aspect-ratio: 9/14; object-fit: cover; object-position: top center; }
+.shot__meta { padding: 10px 12px 12px; }
+.shot__name { font-size: 13px; font-weight: 700; color: var(--navy); }
+.shot__src { font-size: 11.5px; color: var(--text-mute); margin-top: 2px; }
+.shots__arrow { position: absolute; top: 38%; z-index: 2; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(45,55,72,0.12); background: var(--white); color: var(--navy); cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(20,30,50,0.12); font-size: 17px; line-height: 1; }
+.shots__arrow--prev { left: -14px; }
+.shots__arrow--next { right: -14px; }
+.shots__arrow:disabled { opacity: 0; pointer-events: none; }
+@media (max-width: 820px) { .shot { width: 168px; } .shots__arrow { display: none; } }
+.lightbox { position: fixed; inset: 0; background: rgba(12,18,30,0.92); z-index: 999; display: none; align-items: center; justify-content: center; padding: 24px; }
+.lightbox.is-open { display: flex; }
+.lightbox img { max-width: min(92vw, 460px); max-height: 88vh; border-radius: 12px; }
+.lightbox__close { position: absolute; top: 18px; right: 20px; background: none; border: none; color: #fff; font-size: 30px; cursor: pointer; line-height: 1; }
+
+/* ── PHONE MOCKUP & MOBILE PREVIEW ─────────────────────── */
+.phone-mockup-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+}
+.phone-frame {
+  background: #0f172a;
+  border: 10px solid #2d3748;
+  border-radius: 44px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  position: relative;
+  transition: all 0.3s ease;
+}
+.phone-notch {
+  width: 120px;
+  height: 18px;
+  background: #2d3748;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+}
+.phone-screen {
+  background: #0e1621;
+  padding-top: 22px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 32px;
+  overflow: hidden;
+  height: 600px;
+  max-height: 78vh;
+}
+.tg-header {
+  background: #17212b;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  z-index: 2;
+  flex-shrink: 0;
+}
+.tg-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.tg-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.tg-name { color: #fff; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+.tg-check { color: #319596; font-size: 11px; }
+.tg-status { color: #6c7883; font-size: 11.5px; }
+
+.tg-chat-body {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #0e1621;
+  overflow-y: auto;
+  flex: 1;
+  -webkit-overflow-scrolling: touch;
+}
+.tg-chat-body::-webkit-scrollbar { width: 4px; }
+.tg-chat-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+.tg-bubble {
+  background: #182533;
+  border-radius: 16px;
+  overflow: hidden;
+  color: #f5f5f5;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  width: 100%;
+}
+.tg-card-img {
+  width: 100%;
+  height: 150px;
+  position: relative;
+  overflow: hidden;
+}
+.tg-card-img img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: top center;
+}
+.tg-card-img--video .tg-play-btn {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 46px; height: 46px;
+  background: rgba(0,0,0,0.65);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 16px; padding-left: 3px;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+}
+.tg-caption {
+  font-size: 12.5px;
+  line-height: 1.4;
+  padding: 10px 12px 8px;
+  color: #e1e9f1;
+}
+.tg-caption strong { color: #fff; }
+
+.tg-pdf-attach {
+  margin: 0 10px 10px;
+  background: #202b36;
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tg-pdf-icon { font-size: 18px; }
+.tg-pdf-title { font-size: 11.5px; font-weight: 700; color: #64b5f6; }
+.tg-pdf-sub { font-size: 10px; color: #7f91a4; }
+
+.badge-callout-container { display: contents; }
+.badge-callout {
+  position: absolute;
+  z-index: 20;
+  background: #ffffff;
+  color: #1a365d;
+  padding: 10px 14px;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 220px;
+  border: 1px solid rgba(49,149,150,0.2);
+  animation: float 4s ease-in-out infinite;
+}
+.badge-callout strong { display: block; font-size: 12px; color: #1a365d; line-height: 1.2; }
+.badge-callout span { display: block; font-size: 10.5px; color: #718096; line-height: 1.2; }
+.badge-callout__icon { font-size: 20px; flex-shrink: 0; }
+
+.badge-callout--left { top: -15px; left: -35px; }
+.badge-callout--right { bottom: 25px; right: -35px; animation-delay: 2s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@media (max-width: 768px) {
+  .phone-mockup-wrapper {
+    max-width: 100%;
+    padding: 0 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 26px;
+  }
+  .phone-frame {
+    background: transparent;
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
+  }
+  .phone-notch { display: none; }
+  .phone-screen {
+    padding-top: 0;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    height: 600px;
+    max-height: 78vh;
+  }
+  .badge-callout-container { display: block; }
+  .badge-callout {
+    position: absolute;
+    z-index: 20;
+    max-width: 185px;
+    padding: 8px 11px;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    animation: floatMobile 3.6s ease-in-out infinite;
+    will-change: transform;
+  }
+  .badge-callout--left { top: -30px; left: -6px; }
+  .badge-callout--right { bottom: 12px; right: -6px; animation-delay: 1.8s; }
+  .badge-callout strong { font-size: 10.5px; }
+  .badge-callout span { font-size: 9px; }
+  .badge-callout__icon { font-size: 15px; }
+
+@keyframes floatMobile {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -5px, 0); }
+}
+}
+
+</style>
+
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '27261530996862522');
+fbq('track', 'PageView');
+</script>
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rifataiupov.com/second">
+<meta property="og:title" content="Сними зажим с шеи и поясницы, не вставая с кресла">
+<meta property="og:description" content="Экспресс-тест за 90 секунд. Бот определит перегруженный узел и пришлёт карту компенсаций с одним упражнением.">
+<meta property="og:image" content="https://rifataiupov.com/second/assets/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+
+<script>
+(function () {
+  var LEAD_VALUE = 0.4;
+  var LEAD_CURRENCY = 'USD';
+
+  window.track = function (name, params) {
+    params = params || {};
+
+    if (name === 'Lead' && params.value === undefined) {
+      params.value = LEAD_VALUE;
+      params.currency = LEAD_CURRENCY;
+    }
+
+    try {
+      if (typeof window.fbq === 'function') window.fbq('track', name, params);
+    } catch (e) {}
+    try {
+      if (window.zaraz && typeof window.zaraz.track === 'function') window.zaraz.track(name, params);
+    } catch (e) {}
+  };
+
+  // Раньше здесь стоял перехват клика: preventDefault, затем переход
+  // через setTimeout на 220 мс, чтобы пиксель успел отработать.
+  //
+  // На мобильных это опасно ровно в этом месте. Отложенный переход
+  // теряет связь с жестом пользователя, и открытие внешнего приложения
+  // (Telegram) может быть заблокировано браузером. Во встроенном
+  // браузере Instagram и Facebook, откуда идёт весь платный трафик,
+  // это происходит особенно часто. Симптом совпадает: клики есть,
+  // переходов в бота нет.
+  //
+  // Задержка при этом не нужна. fbq отправляет событие через
+  // sendBeacon, который переживает уход со страницы. Ссылка работает
+  // нативно, жест не теряется.
+  document.addEventListener('DOMContentLoaded', function () {
+    var links = document.querySelectorAll('a[href*="telegram.me"]');
+    Array.prototype.forEach.call(links, function (a) {
+      if (!a.getAttribute('rel')) a.setAttribute('rel', 'noopener');
+    });
+  });
+})();
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=27261530996862522&amp;ev=PageView&amp;noscript=1" alt=""></noscript>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <span class="nav__logo">Рифат Аюпов</span>
+  <a href="https://telegram.me/BodyPassport_bot?start=nav_quiz" class="nav__cta" onclick="track('Lead',{content_name: 'nav'});">Проверить себя</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero__inner">
+    <div class="hero__text anim-fadeup">
+      <div class="hero__badge">
+        <span class="hero__badge-dot"></span>
+        <span class="hero__badge-label">12 лет практики, более 500 клиентов</span>
+      </div>
+      <h1 class="hero__h1">
+        Уберу боль в шее, пояснице<br>или колене, <mark>не вставая с рабочего места</mark>
+      </h1>
+      <p class="hero__sub">
+        Причина почти всегда не там, где болит. Найду её и дам движение, которое делается прямо в кресле.
+      </p>
+
+      <!-- ИНТЕРАКТИВНЫЙ КВИЗ БЛОК -->
+      <div class="hero-quiz">
+        <!-- Режим 1: главная кнопка. Показывается, когда человек пришёл
+             с размеченной рекламы и зона уже известна. -->
+        <div id="heroDirect" hidden>
+          <a id="heroDirectBtn" href="https://telegram.me/BodyPassport_bot?start=neck"
+             class="hero-cta" onclick="track('Lead',{content_name:'hero_direct'});">
+            <svg class="hero-cta__tg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 13.1 1.5 11.6c-1-.3-1.1-1 .2-1.5l19-7.3c.9-.3 1.6.2 1.2 1.5z"/></svg>
+            <span id="heroDirectLabel">Проверить шею в Telegram</span>
+          </a>
+          <div class="hero-micro">
+            Откроется Telegram. Нажми <b>START</b>, и в чат придёт карта плюс упражнение.<br>
+            Без звонков и без спама.
+          </div>
+          <div class="hero-switch">
+            Болит в другом месте?
+            <button type="button" id="heroSwitchBtn">Выбрать зону</button>
+          </div>
+        </div>
+
+        <!-- Режим 2: выбор из трёх зон. По умолчанию и по кнопке выше. -->
+        <div id="heroChoice">
+          <div class="hero-quiz__title hero-quiz__title--tight">Где болит?</div>
+          <div class="hero-quiz__options">
+            <a href="https://telegram.me/BodyPassport_bot?start=neck" class="quiz-opt-btn" onclick="track('Lead',{content_name: 'quiz_neck'});">
+              <span class="quiz-opt-btn__body">
+                <span class="quiz-opt-btn__zone">Шея и плечи</span>
+              </span>
+              <strong>Проверить ➔</strong>
+            </a>
+            <a href="https://telegram.me/BodyPassport_bot?start=back" class="quiz-opt-btn" onclick="track('Lead',{content_name: 'quiz_back'});">
+              <span class="quiz-opt-btn__body">
+                <span class="quiz-opt-btn__zone">Поясница</span>
+              </span>
+              <strong>Проверить ➔</strong>
+            </a>
+            <a href="https://telegram.me/BodyPassport_bot?start=knee" class="quiz-opt-btn" onclick="track('Lead',{content_name: 'quiz_knee'});">
+              <span class="quiz-opt-btn__body">
+                <span class="quiz-opt-btn__zone">Колено</span>
+              </span>
+              <strong>Проверить ➔</strong>
+            </a>
+          </div>
+          <div class="hero-micro">
+            Откроется Telegram. Нажми <b>START</b>, и в чат придёт карта плюс упражнение.
+          </div>
+        </div>
+
+        <div class="hero-quiz__trust">
+          <strong>Полторы минуты</strong><span class="dot"></span><span>бесплатно</span><span class="dot"></span><span>без спама</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- АРТЕФАКТ ПРЕВЬЮ -->
+    <div class="phone-mockup-wrapper">
+      <div class="badge-callout badge-callout--left">
+        <span class="badge-callout__icon">🎯</span>
+        <div>
+          <strong>Карта компенсаций</strong>
+          <span>Наглядно: что расслабить, что укрепить</span>
+        </div>
+      </div>
+
+      <div class="badge-callout badge-callout--right">
+        <span class="badge-callout__icon">🎥</span>
+        <div>
+          <strong>Разбор + Видео</strong>
+          <span>1 целевое упражнение на 2 минуты</span>
+        </div>
+      </div>
+
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="tg-header">
+            <div class="tg-avatar">
+              <img src="assets/avatar.jpg" alt="BodyPassport_bot" width="36" height="36" fetchpriority="high" decoding="async">
+            </div>
+            <div class="tg-info">
+              <div class="tg-name">BodyPassport_bot <span class="tg-check">✓</span></div>
+              <div class="tg-status">бот • печатает...</div>
+            </div>
+          </div>
+
+          <div class="tg-chat-body">
+            <div class="tg-bubble">
+              <div class="tg-card-img">
+                <img src="assets/tg-card-map.jpg" alt="Карта компенсаций из Telegram" width="340" height="150" fetchpriority="high" decoding="async">
+              </div>
+              <div class="tg-caption">
+                <strong>Карта компенсаций: поясница</strong><br>
+                Поясница не слабая, она перегружена. Нагрузку на неё гонят зажатые сгибатели бедра.
+              </div>
+            </div>
+
+            <div class="tg-bubble">
+              <div class="tg-card-img tg-card-img--video">
+                <img src="assets/tg-card-video.jpg" alt="Видео разбор из Telegram" width="340" height="150" loading="lazy" decoding="async">
+                <div class="tg-play-btn">▶</div>
+              </div>
+              <div class="tg-caption">
+                Вот подходящее упражнение. Ниже пришлю подробный разбор и PDF-инструкцию.
+              </div>
+              <div class="tg-pdf-attach">
+                <div class="tg-pdf-icon">📄</div>
+                <div class="tg-pdf-info">
+                  <div class="tg-pdf-title">rifat_03_poyasnica.pdf</div>
+                  <div class="tg-pdf-sub">76.9 KB • PDF документ</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- РАЗРУШЕНИЕ МИФОВ -->
+<section class="section section--white" id="myths">
+  <div class="wrap">
+    <div class="section-head section-head--center reveal">
+      <span class="eyebrow">Что тебе говорили</span>
+      <h2>Четыре объяснения, из-за которых<br>ты до сих пор терпишь</h2>
+      <p class="section-head__sub">Каждое звучит убедительно. Каждое разбирается об один и тот же факт.</p>
+    </div>
+
+    <div class="myth-list">
+
+      <div class="myth reveal">
+        <div class="myth__claim">
+          <div class="myth__label">Тебе сказали</div>
+          <p>«На снимке грыжа. Вот и причина»</p>
+        </div>
+        <div class="myth__real">
+          <div class="myth__label">Что на самом деле</div>
+          <p>Обзор 33 исследований, 3110 человек <strong>без единой жалобы на боль</strong>. Протрузия диска нашлась у 30% двадцатилетних, дегенерация диска у 37%. К восьмидесяти годам это 84% и 96%.</p>
+          <p>Снимок я смотрю обязательно. Но читать его надо вместе с тем, как ты двигаешься, а не вместо этого.</p>
+          <div class="myth__law">Изменения на снимке есть у большинства. Боль есть не у большинства</div>
+          <span class="myth__src">Brinjikji W. et al. AJNR Am J Neuroradiol. 2015;36(4):811–816. <a href="https://www.ajnr.org/content/36/4/811" target="_blank" rel="noopener">ajnr.org</a></span>
+        </div>
+      </div>
+
+      <div class="myth reveal">
+        <div class="myth__claim">
+          <div class="myth__label">Тебе сказали</div>
+          <p>«Слабая спина. Надо укреплять»</p>
+        </div>
+        <div class="myth__real">
+          <div class="myth__label">Что на самом деле</div>
+          <p>Поясница не слабая. Она <strong>сильнее, чем должна быть</strong>, потому что уже несколько лет работает за таз. Это не слабость, это перегрузка.</p>
+          <p>Комплекс «на спину» догружает то, что и так работает за двоих. Таз при этом как не двигался, так и не двигается: его никто не звал.</p>
+          <div class="myth__law">Болит не то, что сломалось. Болит то, что работает за сломанное</div>
+        </div>
+      </div>
+
+      <div class="myth reveal">
+        <div class="myth__claim">
+          <div class="myth__label">Тебе сказали</div>
+          <p>«Это зажим. Разомнём, и пройдёт»</p>
+        </div>
+        <div class="myth__real">
+          <div class="myth__label">Что на самом деле</div>
+          <p>Мышца зажалась не сама по себе. Она держит нагрузку вместо соседнего узла, который перестал работать.</p>
+          <p>Расслабил, и <strong>через день тело стянуло её обратно</strong>: без неё сустав поедет. Поэтому массаж помогает на два дня и не помогает на второй месяц.</p>
+          <div class="myth__law">Пока соседний узел не заработает, этот не отпустит</div>
+        </div>
+      </div>
+
+      <div class="myth reveal">
+        <div class="myth__claim">
+          <div class="myth__label">Тебе сказали</div>
+          <p>«Болит колено, значит дело в колене»</p>
+        </div>
+        <div class="myth__real">
+          <div class="myth__label">Что на самом деле</div>
+          <p>Колено это шарнир. Направление ему задают <strong>стопа снизу и таз сверху</strong>. Если они не держат ось, колено получает скручивание на каждом шаге.</p>
+          <p>Поэтому закачивать колено бесполезно: сила растёт, а скручивающий вектор остаётся прежним.</p>
+          <div class="myth__law">Сустав почти никогда не виноват. Он платит за соседей</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="myth-close reveal">
+      <p>Все четыре объяснения смотрят туда, где болит. <strong>Ни одно не смотрит на соседний узел.</strong></p>
+      <p>Когда узел теряет подвижность, соседний берёт его работу на себя. Делает он её годами и не своими средствами, поэтому изнашивается. Через полгода это называют грыжей, артрозом или «возраст такой», хотя сломался не он.</p>
+    </div>
+  </div>
+</section>
+
+<!-- МЕХАНИЗМ -->
+<section class="section section--bg" id="mechanism">
+  <div class="wrap">
+    <div class="section-head section-head--center reveal">
+      <span class="eyebrow">Как это работает</span>
+      <h2>Болит один узел.<br>Неправильно работает соседний</h2>
+      <p class="section-head__sub">Правило одно для шеи, поясницы и колена. Меняется только то, какой узел за какой платит.</p>
+    </div>
+
+    <div class="chain-grid">
+      <div class="chain-card reveal">
+        <div class="chain-card__zone">Шея</div>
+        <ol class="chain">
+          <li class="chain__step chain__step--tight">Грудной отдел теряет подвижность</li>
+          <li class="chain__step">Грудные укорочены, плечи уходят вперёд</li>
+          <li class="chain__step chain__step--weak">Широчайшие и межлопаточные не включаются</li>
+          <li class="chain__step">Повороты и наклоны шея добирает за него</li>
+          <li class="chain__step chain__step--pain">Появляется боль и зажим</li>
+        </ol>
+      </div>
+      <div class="chain-card reveal">
+        <div class="chain-card__zone">Поясница</div>
+        <ol class="chain">
+          <li class="chain__step chain__step--tight">Таз теряет подвижность</li>
+          <li class="chain__step">Передняя группа бедра тянет его вперёд</li>
+          <li class="chain__step chain__step--weak">Ягодичные и задняя группа не включаются</li>
+          <li class="chain__step">Поясница берёт работу таза на себя</li>
+          <li class="chain__step chain__step--pain">Появляется боль и ноющее чувство</li>
+        </ol>
+      </div>
+      <div class="chain-card reveal">
+        <div class="chain-card__zone">Колено</div>
+        <ol class="chain">
+          <li class="chain__step chain__step--tight">Голеностоп теряет подвижность</li>
+          <li class="chain__step">Икроножная укорочена, таз не держит ось</li>
+          <li class="chain__step chain__step--weak">Передняя группа и паховые не включаются</li>
+          <li class="chain__step">Колено ловит скручивание на каждом шаге</li>
+          <li class="chain__step chain__step--pain">Появляется боль при ходьбе или сгибании</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="chain-note reveal">
+      <p><strong>Во всех трёх случаях болит не тот узел, который сломался.</strong> Болит соседний, тот, что взял чужую работу и делает её годами.</p>
+      <p>Поэтому лечение места боли даёт эффект на пару дней. Соседний узел как не работал, так и не работает, и нагрузка возвращается туда же.</p>
+    </div>
+  </div>
+</section>
+
+<!-- РЕЗУЛЬТАТЫ -->
+<section class="section section--white" id="results">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Результаты</span>
+      <h2>Истории людей, которые вернулись к нормальной жизни</h2>
+      <p class="section-head__sub">Реальные истории клиентов: с чем пришли, в чём была настоящая причина и каких результатов удалось достичь.</p>
+    </div>
+    <div class="cases-carousel">
+      <div class="cases-track" id="casesTrack">
+        <div class="case-card reveal">
+          <img src="assets/before-after-1.jpg" alt="Результат клиента: коррекция осанки" loading="lazy" decoding="async">
+          <div class="case-card__body">
+            <p><strong>Что нашли:</strong> Заблокированный грудной отдел. Поясница и шея переразгибались, компенсируя недостаток движения.</p>
+            <p><strong>Вернулось:</strong> <strong>Ясность в голове к концу дня.</strong> Ушли фоновые головные боли, выровнялась осанка.</p>
+            <div class="case-card__meta">8 недель онлайн</div>
+          </div>
+        </div>
+        <div class="case-card reveal">
+          <img src="assets/before-after-2.jpg" alt="Результат клиента: боль в пояснице" loading="lazy" decoding="async">
+          <div class="case-card__body">
+            <p><strong>Что нашли:</strong> Перекос таза после старой травмы голеностопа. Тело привычно переносило вес на одну сторону.</p>
+            <p><strong>Вернулось:</strong> <strong>Возможность спокойно работать по 6–8 часов</strong> в кресле без чувства усталости в спине.</p>
+            <div class="case-card__meta">6 недель онлайн</div>
+          </div>
+        </div>
+        <div class="case-card reveal">
+          <img src="assets/before-after-3.jpg" alt="Результат клиента: грыжа L4-L5" loading="lazy" decoding="async">
+          <div class="case-card__body">
+            <p><strong>Что нашли:</strong> Мышцы ягодиц и задней поверхности бедра слабо включались при ходьбе, вся динамика уходила в поясницу.</p>
+            <p><strong>Вернулось:</strong> <strong>Полноценные тренировки</strong> и физическая активность без страха повредить спину.</p>
+            <div class="case-card__meta">Очный курс</div>
+          </div>
+        </div>
+        <div class="case-card reveal">
+          <img src="assets/before-after-4.jpg" loading="lazy" decoding="async" alt="Результат клиента: коррекция осанки, вид сбоку" onerror="this.src='assets/before-after-1.jpg'">
+          <div class="case-card__body">
+            <p><strong>Что нашли:</strong> Сутулость и избыточный прогиб в пояснице. Шея перенапрягалась из-за заваленных вперёд плеч.</p>
+            <p><strong>Вернулось:</strong> <strong>Плечи расправились,</strong> ушли вечерние головные боли и дискомфорт в шее.</p>
+            <div class="case-card__meta">Очный курс · Буэнос-Айрес</div>
+          </div>
+        </div>
+        <div class="case-card reveal">
+          <img src="assets/before-after-5.jpg" loading="lazy" decoding="async" alt="Результат клиента: коррекция таза и осанки, вид сбоку" onerror="this.src='assets/before-after-1.jpg'">
+          <div class="case-card__body">
+            <p><strong>Что нашли:</strong> Плечи завалены вперёд, постоянный спазм между лопатками. Массаж давал лишь временный эффект.</p>
+            <p><strong>Вернулось:</strong> <strong>Спина стала сильнее,</strong> плечи вернулись в естественное положение, рабочий день проходит легко.</p>
+            <div class="case-card__meta">Онлайн-сопровождение</div>
+          </div>
+        </div>
+        <div class="case-card reveal">
+          <img src="assets/before-after-6.jpg" loading="lazy" decoding="async" alt="Результат клиента: коррекция осанки, вид сбоку" onerror="this.src='assets/before-after-1.jpg'">
+          <div class="case-card__body">
+            <p><strong>Что нашли:</strong> Напряжение и стресс провоцировали хронический спазм в области шеи и верхней части спины.</p>
+            <p><strong>Вернулось:</strong> <strong>Шея и спина больше не беспокоят,</strong> появились понятные инструменты самопомощи.</p>
+            <div class="case-card__meta">Онлайн-сопровождение</div>
+          </div>
+        </div>
+      </div>
+      <div class="cases-nav">
+        <button type="button" id="casesPrev" aria-label="Предыдущий кейс">←</button>
+        <button type="button" id="casesNext" aria-label="Следующий кейс">→</button>
+      </div>
+    </div>
+    <div class="results-more">
+      <a href="https://www.instagram.com/stories/highlights/18239643976247148/" target="_blank" rel="noopener" class="inline-link">
+        Больше результатов в Instagram →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ОТЗЫВЫ -->
+<section class="section section--bg" id="reviews">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Отзывы клиентов</span>
+      <h2>Истории и впечатления</h2>
+    </div>
+    <div class="video-grid">
+      <div class="video-card reveal">
+        <div class="video-card__frame">
+          <iframe src="https://www.youtube.com/embed/EqQ_KtWp6-I" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="" loading="lazy" decoding="async"></iframe>
+        </div>
+        <div class="video-card__meta">
+          <span class="video-card__name">Ильнур</span>
+          <span class="video-card__tag">боль в спине · видеоотзыв</span>
+        </div>
+      </div>
+      <div class="video-card reveal">
+        <div class="video-card__frame">
+          <iframe src="https://www.youtube.com/embed/jNgtRQMjxYM" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="" loading="lazy" decoding="async"></iframe>
+        </div>
+        <div class="video-card__meta">
+          <span class="video-card__name">Александр</span>
+          <span class="video-card__tag">боль в пояснице · видеоотзыв</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="shots">
+      <div class="shots__head">
+        <span class="shots__label">Скриншоты переписок</span>
+        <span class="shots__hint">Листай вбок · нажми, чтобы увеличить</span>
+      </div>
+      <div class="shots__viewport">
+        <button class="shots__arrow shots__arrow--prev" type="button" aria-label="Назад">‹</button>
+        <div class="shots__track" id="shotsTrack">
+        <figure class="shot" data-full="assets/reviews/review-01.jpg">
+          <img src="assets/reviews/review-01.jpg" alt="Отзыв: Runner_ri" loading="lazy" decoding="async">
+          <figcaption class="shot__meta">
+            <div class="shot__name">Runner_ri</div>
+            <div class="shot__src">чат Буэнос-Айреса, 2023</div>
+          </figcaption>
+        </figure>
+        <figure class="shot" data-full="assets/reviews/review-02.jpg">
+          <img src="assets/reviews/review-02.jpg" alt="Отзыв: Арина" loading="lazy" decoding="async">
+          <figcaption class="shot__meta">
+            <div class="shot__name">Арина</div>
+            <div class="shot__src">Instagram · боль от сидячей работы</div>
+          </figcaption>
+        </figure>
+        <figure class="shot" data-full="assets/reviews/review-03.jpg">
+          <img src="assets/reviews/review-03.jpg" alt="Отзыв: Анна" loading="lazy" decoding="async">
+          <figcaption class="shot__meta">
+            <div class="shot__name">Анна</div>
+            <div class="shot__src">чат · спина и осанка, 3 месяца</div>
+          </figcaption>
+        </figure>
+        <figure class="shot" data-full="assets/reviews/review-04.jpg">
+          <img src="assets/reviews/review-04.jpg" alt="Отзыв: Анна" loading="lazy" decoding="async">
+          <figcaption class="shot__meta">
+            <div class="shot__name">Анна</div>
+            <div class="shot__src">чат · тестирование и программа</div>
+          </figcaption>
+        </figure>
+        <figure class="shot" data-full="assets/reviews/review-05.jpg">
+          <img src="assets/reviews/review-05.jpg" alt="Отзыв: @sharapova77" loading="lazy" decoding="async">
+          <figcaption class="shot__meta">
+            <div class="shot__name">@sharapova77</div>
+            <div class="shot__src">рекомендация в чате</div>
+          </figcaption>
+        </figure>
+        <figure class="shot" data-full="assets/reviews/review-06.jpg">
+          <img src="assets/reviews/review-06.jpg" alt="Отзыв: Татьяна" loading="lazy" decoding="async">
+          <figcaption class="shot__meta">
+            <div class="shot__name">Татьяна</div>
+            <div class="shot__src">переписка · поясница</div>
+          </figcaption>
+        </figure>
+        <figure class="shot" data-full="assets/reviews/review-07.jpg">
+          <img src="assets/reviews/review-07.jpg" alt="Отзыв: Татьяна" loading="lazy" decoding="async">
+          <figcaption class="shot__meta">
+            <div class="shot__name">Татьяна</div>
+            <div class="shot__src">Instagram · осанка, стопа, невралгия</div>
+          </figcaption>
+        </figure>
+        <figure class="shot" data-full="assets/reviews/review-08.jpg">
+          <img src="assets/reviews/review-08.jpg" alt="Отзыв: Клиент из БА" loading="lazy" decoding="async">
+          <figcaption class="shot__meta">
+            <div class="shot__name">Клиент из БА</div>
+            <div class="shot__src">переписка · через 2 месяца</div>
+          </figcaption>
+        </figure>
+        <figure class="shot" data-full="assets/reviews/review-09.jpg">
+          <img src="assets/reviews/review-09.jpg" alt="Отзыв: Сергей" loading="lazy" decoding="async">
+          <figcaption class="shot__meta">
+            <div class="shot__name">Сергей</div>
+            <div class="shot__src">Instagram · восстановление после травмы</div>
+          </figcaption>
+        </figure>
+        </div>
+        <button class="shots__arrow shots__arrow--next" type="button" aria-label="Вперёд">›</button>
+      </div>
+    </div>
+    <div class="lightbox" id="shotsLightbox">
+      <button class="lightbox__close" type="button" aria-label="Закрыть">×</button>
+      <img src="" alt="Отзыв крупным планом">
+    </div>
+
+  </div>
+</section>
+
+<!-- ОБО МНЕ -->
+<section id="about" class="section section--white">
+  <div class="wrap">
+    <div class="about__layout">
+      <div class="about__photo reveal">
+        <img src="assets/avatar.jpg" alt="Рифат Аюпов" width="600" height="750" loading="lazy" decoding="async">
+      </div>
+      <div class="about__content reveal">
+        <span class="eyebrow">Кто я</span>
+        <h2>Рифат Аюпов</h2>
+        <div class="about__text">
+          <p>Я бывший профессиональный спринтер. В прошлом прошёл через разрыв бицепса бедра, несколько надрывов и хронический спазм поясницы. Врачи показывали, где именно проблема, но никто не мог объяснить, почему травмы и боль постоянно возвращаются.</p>
+          <p>Тогда я стал глубоко изучать биомеханику и физиологию движений. Понял, что часто мы пытаемся заглушить симптом вместо того, чтобы устранить первопричину. За 12 лет практики я помог более чем 500 клиентам разобраться с истинными причинами боли. Работаю онлайн по всему миру и очно в Буэнос-Айресе.</p>
+        </div>
+        <div class="timeline">
+          <div class="timeline__item">
+            <div class="timeline__year">2013</div>
+            <div>
+              <div class="timeline__title">ТГУ, специалитет</div>
+              <div class="timeline__sub">Физическая реабилитация и спортивная медицина</div>
+            </div>
+          </div>
+          <div class="timeline__item">
+            <div class="timeline__year">2014</div>
+            <div>
+              <div class="timeline__title">ЛФК и спортивная медицина · 288 часов</div>
+              <div class="timeline__sub">ФМБЦ им. Бурназяна, Москва</div>
+            </div>
+          </div>
+          <div class="timeline__item">
+            <div class="timeline__year">2014</div>
+            <div>
+              <div class="timeline__title">Прикладная кинезиология · 140 часов</div>
+              <div class="timeline__sub">NL-School, движение как система</div>
+            </div>
+          </div>
+          <div class="timeline__item">
+            <div class="timeline__year">12 лет</div>
+            <div>
+              <div class="timeline__title">Практика реабилитации</div>
+              <div class="timeline__sub">Онлайн и очно. Шея, спина, колени, спортивные травмы</div>
+            </div>
+          </div>
+        </div>
+        <a href="https://www.instagram.com/reel/C54iIIsrF2e/" target="_blank" rel="noopener" class="inline-link">
+          Моя история в Instagram →
+        </a>
+      </div>
+    </div>
+    <div class="diplomas">
+      <p class="diplomas__label">Документы и квалификация</p>
+      <div class="diplomas__grid">
+        <div class="diploma-card reveal">
+          <img src="assets/diploma-specialist.jpg" alt="Диплом специалиста ТГУ" loading="lazy" decoding="async">
+          <div class="diploma-card__label">Диплом специалиста · ТГУ · 2014</div>
+        </div>
+        <div class="diploma-card reveal">
+          <img src="assets/diploma-bachelor.jpg" alt="Диплом бакалавра ТГУ" loading="lazy" decoding="async">
+          <div class="diploma-card__label">Диплом бакалавра · ТГУ · 2013</div>
+        </div>
+        <div class="diploma-card reveal">
+          <img src="assets/diploma-lfk.jpg" alt="Удостоверение ЛФК" loading="lazy" decoding="async">
+          <div class="diploma-card__label">ЛФК · ФМБЦ Бурназяна · 288 ч</div>
+        </div>
+        <div class="diploma-card reveal">
+          <img src="assets/diploma-kinesiology.jpg" alt="Сертификат по кинезиологии" loading="lazy" decoding="async">
+          <div class="diploma-card__label">Кинезиология · NL-School · 140 ч</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ЧТО НА РАЗБОРЕ -->
+<section class="section section--bg" id="deliverables">
+  <div class="wrap">
+    <div class="section-head section-head--center reveal">
+      <span class="eyebrow">Разбор, 30 минут</span>
+      <h2>Что ты унесёшь с разбора</h2>
+      <p class="section-head__sub">Тридцать минут по видеосвязи. Никакого оборудования не нужно, только камера и полтора метра свободного места.</p>
+    </div>
+
+    <div class="deliver-grid">
+      <div class="deliver-card reveal">
+        <div class="deliver-card__num">01</div>
+        <h3>Какой узел платит и за какой</h3>
+        <p>Не общая схема с этой страницы, а твоя связка: что перестало двигаться и кто за это платит. Смотрю на движении, не по анкете.</p>
+      </div>
+      <div class="deliver-card reveal">
+        <div class="deliver-card__num">02</div>
+        <h3>Персональный стоп-лист</h3>
+        <p>Что тебе сейчас делать нельзя. Обычно там половина того, чем ты занимался последние месяцы, включая упражнения «для спины».</p>
+      </div>
+      <div class="deliver-card reveal">
+        <div class="deliver-card__num">03</div>
+        <h3>Два движения под твой случай</h3>
+        <p>Одно снимает нагрузку с перегруженного узла, второе возвращает подвижность соседнему. Оба делаются на рабочем месте, суммарно пара минут.</p>
+      </div>
+    </div>
+
+    <div class="prep-note reveal">
+      <div class="prep-note__tag">Сразу после оплаты</div>
+      <div>
+        <p>Бот присылает чек-лист: <strong>три фотографии в полный рост</strong> спереди, сбоку и сзади, плюс снимки, если они есть. МРТ, рентген, заключение врача, подойдёт даже фото экрана.</p>
+        <p>Всё это отправляется прямо в чат с ботом. Я смотрю до созвона, поэтому тридцать минут уходят на разбор, а не на «встань боком, теперь повернись».</p>
+        <p>Пять минут твоего времени. Разбор начинается в день оплаты, а не в день встречи.</p>
+      </div>
+    </div>
+
+    <div class="anchor-box reveal">
+      <p>Индивидуальная работа со мной стоит от <strong>$90 за сессию</strong>, сопровождение дороже. Разбор за <strong>$9</strong> это вход, чтобы ты сначала увидел причину, а потом решал, нужна ли тебе работа со мной вообще.</p>
+      <p>Если после тридцати минут ясности не будет, <strong>верну деньги без вопросов</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ПОТЕРИ -->
+<section class="section section--white" id="losses">
+  <div class="wrap">
+    <div class="mechanism-card reveal">
+      <span class="eyebrow eyebrow--onnavy">Почему боль возвращается</span>
+      <h2 class="mechanism-card__title">Один узел не остаётся один.<br>За ним выключается следующий</h2>
+      <p class="mechanism-card__text">Пока один узел работает за двоих, он устаёт, и его работу начинает добирать третий. Поверх первой компенсации ложится вторая, и разбирать два слоя дольше, чем один.</p>
+      <p class="mechanism-card__text">Я нахожу неработающий узел и снимаю чужую работу с того, кто её тащит. Движения делаются прямо на рабочем месте.</p>
+      <p class="mechanism-card__note">Упражнение с видео приходит сразу в боте.</p>
+    </div>
+    <div class="section-head reveal">
+      <span class="eyebrow">Цена терпения</span>
+      <h2>А список того, что тебе доступно,<br>тем временем становится короче</h2>
+      <p class="section-head__sub">Мозг привыкает к фоновой боли и перестаёт бить тревогу. Но подстраиваться приходится каждый день:</p>
+    </div>
+    <div class="loss-grid">
+      <div class="loss-card reveal">
+        <div class="loss-card__icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" stroke="currentColor" stroke-width="1.6"></path><path d="M4 17c0-2.8 2.7-5 6-5s6 2.2 6 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+        </div>
+        <div class="loss-card__title">Обнять ребёнка сложно <strong>или взять его на руки</strong></div>
+        <div class="loss-card__text">Сначала мысль «а вдруг прострелит», потом движение. Ты просчитываешь его вместо того, чтобы просто обнять.</div>
+      </div>
+      <div class="loss-card reveal">
+        <div class="loss-card__icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 10h12M10 4v12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+        </div>
+        <div class="loss-card__title">На рабочих созвонах <strong>тяжело сосредоточиться</strong></div>
+        <div class="loss-card__text">Каждые пятнадцать минут тело перетягивает внимание на себя. Ты устаёшь не от задач, а от поиска позы.</div>
+      </div>
+      <div class="loss-card reveal">
+        <div class="loss-card__icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M6 17l4-11 4 11M7.5 12.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </div>
+        <div class="loss-card__title">Приходится отказываться <strong>от привычной активности</strong></div>
+        <div class="loss-card__text">Пробежки и долгие прогулки откладываются: сначала прикидываешь, не отзовётся ли завтра, и чаще решаешь не рисковать.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ЕДИНСТВЕННАЯ ДВЕРЬ -->
+<section class="section section--bg" id="gate">
+  <div class="wrap">
+    <div class="gate reveal">
+      <div class="gate__inner">
+        <span class="eyebrow eyebrow--onnavy">С чего начать</span>
+        <h2>Сначала находим, какой узел перестал работать.<br>Потом решаем, что с этим делать</h2>
+        <p class="gate__sub">Качать, тянуть и лечить вслепую можно годами. Ответь на четыре вопроса, и бот соберёт <strong>твою связку: что перестало двигаться и кто за это платит</strong>. Плюс одно движение, которое можно сделать прямо сейчас, не вставая из кресла.</p>
+        <span class="btn--bot-wrap is-large">
+          <a href="https://telegram.me/BodyPassport_bot?start=second_gate" class="btn btn--orange btn--bot" onclick="track('Lead',{content_name: 'gate'});">
+            <span class="btn-bot__main">Узнать, за какой узел я плачу</span>
+            <span class="btn-bot__sub">90 секунд · Telegram · бесплатно</span>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3.75 9h10.5M10.5 5.25L14.25 9l-3.75 3.75" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </a>
+        </span>
+        <p style="margin-top:14px;font-size:12px;color:rgba(255,255,255,0.45);">Без спама и обязательств. Личные данные не передаются третьим лицам.</p>
+        <div class="gate__steps">
+          <div class="gate__step">
+            <span class="gate__step-num">1</span>
+            <span class="gate__step-text">Четыре вопроса о теле, 90 секунд</span>
+          </div>
+          <div class="gate__step">
+            <span class="gate__step-num">2</span>
+            <span class="gate__step-text">Карта компенсаций и упражнение в кресле</span>
+          </div>
+          <div class="gate__step">
+            <span class="gate__step-num">3</span>
+            <span class="gate__step-text">Решаешь, нужен ли разбор, уже зная причину</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section section--white" id="faq-section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">FAQ</span>
+      <h2>Часто<br>спрашивают</h2>
+    </div>
+    <div class="faq-list" id="faq">
+      <div class="faq-item reveal">
+        <div class="faq-q">
+          <span class="faq-q__text">Почему онлайн-формат эффективен?</span>
+          <span class="faq-q__icon">
+            <svg class="faq-plus" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="#A0AEC0" stroke-width="1.5" stroke-linecap="round"></path></svg>
+            <svg class="faq-minus" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8" stroke="#319596" stroke-width="1.5" stroke-linecap="round"></path></svg>
+          </span>
+        </div>
+        <div class="faq-a"><div class="faq-a__inner">Исследования подтверждают, что онлайн-реабилитация при хроническом дискомфорте показывает результаты, сопоставимые с очными приемами. Камера позволяет подробно оценить биомеханику движений: <strong>этого вполне достаточно, чтобы определить дисбаланс</strong> и скорректировать его. Плюс онлайн проще встроить в обычный день, без дороги в клинику.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-q">
+          <span class="faq-q__text">У меня грыжа на МРТ. Безопасно ли заниматься?</span>
+          <span class="faq-q__icon">
+            <svg class="faq-plus" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="#A0AEC0" stroke-width="1.5" stroke-linecap="round"></path></svg>
+            <svg class="faq-minus" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8" stroke="#319596" stroke-width="1.5" stroke-linecap="round"></path></svg>
+          </span>
+        </div>
+        <div class="faq-a"><div class="faq-a__inner">Перед началом работы я обязательно изучаю заключения снимков. Однако наличие грыжи далеко не всегда совпадает с источником боли. Мы оцениваем картинку МРТ вместе с реальным движением тела и работаем над тем, чтобы снять с этого сегмента избыточную нагрузку. Хирургическое вмешательство требуется лишь в небольшом проценте случаев.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-q">
+          <span class="faq-q__text">Почему блокады часто дают лишь временный эффект?</span>
+          <span class="faq-q__icon">
+            <svg class="faq-plus" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="#A0AEC0" stroke-width="1.5" stroke-linecap="round"></path></svg>
+            <svg class="faq-minus" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8" stroke="#319596" stroke-width="1.5" stroke-linecap="round"></path></svg>
+          </span>
+        </div>
+        <div class="faq-a"><div class="faq-a__inner">Блокада устраняет болевой сигнал в конкретной точке, но сам мышечный дисбаланс остается: одна группа мышц перегружена, а противоположная не работает. Блокада помогает снять острую фазу, но не решает причину, из-за которой эта боль возникла.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-q">
+          <span class="faq-q__text">Как быстро появляется результат?</span>
+          <span class="faq-q__icon">
+            <svg class="faq-plus" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="#A0AEC0" stroke-width="1.5" stroke-linecap="round"></path></svg>
+            <svg class="faq-minus" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8" stroke="#319596" stroke-width="1.5" stroke-linecap="round"></path></svg>
+          </span>
+        </div>
+        <div class="faq-a"><div class="faq-a__inner">Первое облегчение часто ощущается уже на 1–2 занятии, когда удается снять спазм с перегруженного участка. Но для <strong>устойчивого результата</strong> требуется время: перестройка паттернов движения занимает от 2 до 6 недель регулярной работы.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-q">
+          <span class="faq-q__text">Что даёт первичный тест в боте?</span>
+          <span class="faq-q__icon">
+            <svg class="faq-plus" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="#A0AEC0" stroke-width="1.5" stroke-linecap="round"></path></svg>
+            <svg class="faq-minus" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8" stroke="#319596" stroke-width="1.5" stroke-linecap="round"></path></svg>
+          </span>
+        </div>
+        <div class="faq-a"><div class="faq-a__inner">Тест помогает понять, какая зона сейчас перегружена, и <strong>дает первое безопасное упражнение</strong>, чтобы быстро снять напряжение во время рабочего дня. Дальше бот покажет варианты: готовые программы или личный разбор.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-q">
+          <span class="faq-q__text">Что происходит после прохождения теста?</span>
+          <span class="faq-q__icon">
+            <svg class="faq-plus" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2v8M2 6h8" stroke="#A0AEC0" stroke-width="1.5" stroke-linecap="round"></path></svg>
+            <svg class="faq-minus" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8" stroke="#319596" stroke-width="1.5" stroke-linecap="round"></path></svg>
+          </span>
+        </div>
+        <div class="faq-a"><div class="faq-a__inner">Получишь карту компенсаций и первое упражнение. Если захочешь разобрать случай подробнее, <strong>напишешь мне напрямую</strong> и записаться на созвон.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ФИНАЛЬНЫЙ CTA -->
+<section class="final-cta">
+  <div class="final-cta__inner">
+    <span class="final-cta__eyebrow">Следующий шаг</span>
+    <h2>Полторы минуты с твоей стороны.<br>Дальше разбираюсь я</h2>
+    <p class="final-cta__sub">
+      Пройди тест, узнай свою связку, получи первое движение. Дальше решаешь сам.
+    </p>
+    <div class="final-cta__btns">
+      <span class="btn--bot-wrap is-large is-wide">
+        <a href="https://telegram.me/BodyPassport_bot?start=second_final" class="btn btn--orange btn--bot" onclick="track('Lead',{content_name: 'final'});">
+          <span class="btn-bot__main">Пройти диагностику в Telegram</span>
+          <span class="btn-bot__sub">Карта компенсаций и упражнение</span>
+        </a>
+      </span>
+      <a href="https://telegram.me/RifatAiupov" target="_blank" rel="noopener" class="btn btn--ghost-lg" onclick="track('Contact',{content_name: 'final_direct'});">
+        Написать напрямую
+      </a>
+    </div>
+    <p style="margin-top:16px;font-size:13px;color:rgba(255,255,255,0.55);line-height:1.5;">
+      Оплата картой любой страны (Visa, Mastercard, МИР) через Lava.top, платёжного партнёра Telegram.
+      Чек приходит на email, доступ открывается сразу.
+    </p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer__inner">
+    <div>
+      <div class="footer__brand-name">Рифат Аюпов</div>
+      <div class="footer__brand-sub">Кинезиотерапевт · Онлайн и очно в Буэнос-Айресе</div>
+    </div>
+    <div class="footer__links">
+      <a href="https://telegram.me/RifatAiupov" target="_blank" rel="noopener" class="footer__link">Telegram</a>
+      <a href="https://www.youtube.com/@rifataiupov" target="_blank" rel="noopener" class="footer__link">YouTube</a>
+      <a href="mailto:aypovrifat@gmail.com" class="footer__link">Email</a>
+    </div>
+    <div class="footer__copy">© 2026 Рифат Аюпов</div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.faq-item').forEach(function (item) {
+    var q = item.querySelector('.faq-q');
+    var a = item.querySelector('.faq-a');
+    q.addEventListener('click', function () {
+      var wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(function (i) {
+        i.classList.remove('open');
+        i.querySelector('.faq-a').style.maxHeight = null;
+      });
+      if (!wasOpen) {
+        item.classList.add('open');
+        a.style.maxHeight = a.scrollHeight + 'px';
+      }
+    });
+  });
+
+  window.addEventListener('resize', function () {
+    var openItem = document.querySelector('.faq-item.open');
+    if (openItem) {
+      var a = openItem.querySelector('.faq-a');
+      a.style.maxHeight = a.scrollHeight + 'px';
+    }
+  });
+</script>
+
+<script>
+  (function () {
+    var track = document.getElementById('casesTrack');
+    var prev = document.getElementById('casesPrev');
+    var next = document.getElementById('casesNext');
+    if (!track || !prev || !next) return;
+    function step() {
+      var card = track.querySelector('.case-card');
+      var gap = 20;
+      return card ? card.offsetWidth + gap : 300;
+    }
+    prev.addEventListener('click', function () {
+      track.scrollBy({ left: -step(), behavior: 'smooth' });
+    });
+    next.addEventListener('click', function () {
+      track.scrollBy({ left: step(), behavior: 'smooth' });
+    });
+  })();
+</script>
+
+<!-- Липкая мобильная CTA-панель -->
+<div class="sticky-cta" id="stickyCta">
+  <a href="https://telegram.me/BodyPassport_bot?start=second_sticky" class="sticky-cta__link" onclick="track('Lead',{content_name: 'sticky'});">
+    Узнать причину боли
+    <svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path d="M3.75 9h10.5M10.5 5.25L14.25 9l-3.75 3.75" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+  </a>
+</div>
+
+<script>
+  (function () {
+    var bar = document.getElementById('stickyCta');
+    if (!bar) return;
+    var hero = document.querySelector('.hero');
+    var finalCta = document.querySelector('.final-cta');
+    if (!hero) return;
+
+    function update() {
+      var heroBottom = hero.getBoundingClientRect().bottom;
+      var pastHero = heroBottom < 0;
+
+      var hideNearFinal = false;
+      if (finalCta) {
+        var finalTop = finalCta.getBoundingClientRect().top;
+        hideNearFinal = finalTop < window.innerHeight * 0.6;
+      }
+
+      bar.classList.toggle('is-visible', pastHero && !hideNearFinal);
+    }
+
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+  })();
+</script>
+
+<script>
+(function () {
+  var track = document.getElementById('shotsTrack');
+  if (!track) return;
+  var box = document.getElementById('shotsLightbox');
+  var boxImg = box.querySelector('img');
+  var prev = document.querySelector('.shots__arrow--prev');
+  var next = document.querySelector('.shots__arrow--next');
+
+  function step() { return track.clientWidth * 0.8; }
+  function sync() {
+    prev.disabled = track.scrollLeft < 8;
+    next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+  }
+  prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
+  next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
+  track.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+  sync();
+
+  track.querySelectorAll('.shot').forEach(function (el) {
+    el.addEventListener('click', function () {
+      boxImg.src = el.getAttribute('data-full');
+      box.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+  function close() { box.classList.remove('is-open'); document.body.style.overflow = ''; }
+  box.addEventListener('click', function (e) { if (e.target !== boxImg) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
+</script>
+
+<script>
+(function () {
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window) || !els.length) {
+    els.forEach(function (el) { el.classList.add('is-visible'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry, i) {
+      if (entry.isIntersecting) {
+        var el = entry.target;
+        var delay = (Array.prototype.indexOf.call(el.parentNode.children, el) % 4) * 70;
+        el.style.transitionDelay = delay + 'ms';
+        el.classList.add('is-visible');
+        io.unobserve(el);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  els.forEach(function (el) { io.observe(el); });
+})();
+</script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   ДИНАМИЧЕСКАЯ ПОСАДКА ПОД КРЕАТИВ
+
+   Человек кликнул объявление про шею и должен попасть на страницу
+   про шею. Сейчас все четыре креатива ведут на один общий экран,
+   и на стыке рвётся обещание: в ленте было конкретно, на сайте снова
+   выбор из трёх вариантов.
+
+   Метка берётся из utm_content, который проставлен в ссылках
+   объявлений. Зона выводится по таблице ниже: два креатива про
+   поясницу (проваленные попытки и снимок), один про колено, один
+   про шею. Поддержан и прямой параметр zone на случай ручных ссылок.
+
+   Если метки нет или она незнакомая, страница работает как раньше:
+   выбор из трёх зон. Никаких сюрпризов для органического трафика.
+   ══════════════════════════════════════════════════════════════════ */
+(function () {
+  var ZONE_BY_UTM = {
+    proval: 'back',   // «Качал спину. Тянулся. Ходил на массаж.»
+    snimok: 'back',   // «На снимке грыжа»
+    uzel:   'knee',   // «Колено болит. Сломалась стопа.»
+    sheya:  'neck'    // «8 часов за компьютером»
+  };
+
+  var ZONE = {
+    neck: {
+      h1:    'Шея болит не от слабости.<br>Она работает <mark>за грудной отдел</mark>',
+      sub:   'Как и в посте: причина не там, где болит. За полторы минуты покажу, что именно встало у тебя.',
+      btn:   'Проверить шею в Telegram',
+      other: 'Поясница или колено?'
+    },
+    back: {
+      h1:    'Поясница не слабая.<br>Она работает <mark>за таз</mark>',
+      sub:   'Как и в посте: причина не там, где болит. За полторы минуты покажу, какой узел встал у тебя.',
+      btn:   'Проверить поясницу в Telegram',
+      other: 'Шея или колено?'
+    },
+    knee: {
+      h1:    'Колено ничего не ломало.<br>Оно платит <mark>за стопу и таз</mark>',
+      sub:   'Как и в посте: причина не там, где болит. За полторы минуты покажу, что встало у тебя.',
+      btn:   'Проверить колено в Telegram',
+      other: 'Шея или поясница?'
+    }
+  };
+
+  function pickZone() {
+    var q = new URLSearchParams(window.location.search);
+    var direct = (q.get('zone') || '').toLowerCase();
+    if (ZONE[direct]) return direct;
+    var utm = (q.get('utm_content') || '').toLowerCase();
+    return ZONE_BY_UTM[utm] || null;
+  }
+
+  function apply(zone) {
+    var cfg = ZONE[zone];
+    if (!cfg) return;
+
+    var h1  = document.querySelector('.hero__h1');
+    var sub = document.querySelector('.hero__sub');
+    if (h1)  h1.innerHTML  = cfg.h1;
+    if (sub) sub.textContent = cfg.sub;
+
+    var btn   = document.getElementById('heroDirectBtn');
+    var label = document.getElementById('heroDirectLabel');
+    if (btn) {
+      /* Метка источника уходит в бот через ?start=, чтобы в
+         /funnel_by_source было видно, какой креатив привёл человека. */
+      btn.href = 'https://telegram.me/BodyPassport_bot?start=' + zone;
+      btn.setAttribute('onclick', "track('Lead',{content_name:'hero_" + zone + "'});");
+    }
+    if (label) label.textContent = cfg.btn;
+
+    var sw = document.getElementById('heroSwitchBtn');
+    if (sw) sw.textContent = cfg.other;
+
+    document.getElementById('heroDirect').hidden = false;
+    document.getElementById('heroChoice').hidden = true;
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var zone = pickZone();
+    if (zone) apply(zone);
+
+    var sw = document.getElementById('heroSwitchBtn');
+    if (sw) {
+      sw.addEventListener('click', function () {
+        document.getElementById('heroDirect').hidden = true;
+        document.getElementById('heroChoice').hidden = false;
+      });
+    }
+  });
+})();
+</script>
+</body></html>
