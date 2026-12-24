@@ -20,7 +20,9 @@ const EVENTS = new Set(['app_open', 'plan_minutes', 'onb_done', 'login_ok', 'saf
   // домашка по ссылке: отправлена или обновлена, клиент открыл новую версию, спросил специалиста
   'hw_sent', 'hw_seen', 'hw_ask',
   // путь человека с ролика до приема (?for=me): открыл, начал, увидел отчет, кабинет, занятие, нажал «Выбрать день и час». Без замеров и боли
-  'pub_quick_open', 'pub_inapp', 'pub_quick_start', 'pub_quick_result', 'pub_pairs', 'pub_open_cab', 'pairs_play', 'pairs_play_done', 'consult_click']);
+  'pub_quick_open', 'pub_inapp', 'pub_quick_start', 'pub_quick_result', 'pub_pairs', 'pub_open_cab', 'pairs_play', 'pairs_play_done', 'consult_click',
+  // 3D-просмотр упражнения (c: какое) и гид на /en и /ja (c: язык)
+  'move3d', 'moves_open']);
 import { pixel } from './pixel.js';
 let sid; try { sid = sessionStorage.getItem('bp_sid'); if (!sid) { sid = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('bp_sid', sid); } } catch (e) { sid = Math.random().toString(36).slice(2, 12); }
 const t0 = Date.now(), q = [], seen = new Set(); let errs = 0;

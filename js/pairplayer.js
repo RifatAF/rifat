@@ -16,7 +16,8 @@ const CSS = `.bp-pp{position:fixed;inset:0;z-index:80;background:var(--bg,#F7F7F
 .bp-pp-seg{flex:1;display:flex;gap:4px}.bp-pp-seg i{flex:1;height:6px;border-radius:3px;background:var(--surface-2,#E5E7EB)}.bp-pp-seg i.on{background:var(--accent,#2563EB)}.bp-pp-seg i.ok{background:#16A34A}
 .bp-pp-body{flex:1;overflow:auto;padding:0 18px 16px;-webkit-overflow-scrolling:touch}
 .bp-pp-media{position:relative;width:100%;aspect-ratio:4/3;max-height:36vh;border-radius:20px;overflow:hidden;background:var(--surface-2,#ECEDF1);margin-top:4px}
-.bp-pp-media video,.bp-pp-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#111}
+.bp-pp-media video,.bp-pp-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#4273c0}
+.bp-pp-3d{position:absolute;right:10px;bottom:10px;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:rgba(0,0,0,.65);color:#fff;font:600 15px/1 var(--font,system-ui);cursor:pointer}
 .bp-pp-media .nc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;font-size:15px;line-height:1.4;color:var(--sub,#6B7280)}
 .bp-pp-kind{font:700 13px/1 var(--font,system-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--sub,#6B7280);margin-top:16px}
 .bp-pp-t{font-size:26px;line-height:1.15;font-weight:800;margin-top:6px}
@@ -62,7 +63,7 @@ export async function playPairs(sess, n = 0) {
     const { id, card, side } = items[i]; total = left = cardSec(card, side); halfSaid = tenSaid = false; paused = false;
     box.innerHTML = `${top()}<div class="bp-pp-body">
       <div class="bp-pp-media">${card.noClip ? `<div class="nc">Видео этого упражнения скоро будет.<br>Слушайте подсказки и смотрите шаги ниже.</div>`
-        : `<video src="${esc(videoSrc(id, card))}" poster="${esc(posterSrc(id, card))}" muted loop playsinline autoplay aria-hidden="true"></video>`}</div>
+        : `<video src="${esc(videoSrc(id, card))}" poster="${esc(posterSrc(id, card))}" muted loop playsinline autoplay aria-hidden="true"></video>`}<button class="bp-pp-3d" data-3d>В 3D</button></div>
       <div class="bp-pp-kind">Упражнение ${i + 1} из ${M} · ${KIND[card.type] || ''}</div>
       <h2 class="bp-pp-t">${esc(card.title)}</h2>
       <span class="bp-pp-dose">${esc(doseText(card, side))}</span>
@@ -142,6 +143,8 @@ export async function playPairs(sess, n = 0) {
     const mic = box.querySelector('[data-mic]'); if (mic) mic.onclick = () => listen ? micOff() : micOn();
     const nx = box.querySelector('[data-next]'); if (nx) nx.onclick = () => next(false);
     const pv = box.querySelector('[data-prev]'); if (pv) pv.onclick = prev;
+    const d3 = box.querySelector('[data-3d]'); if (d3) d3.onclick = () => { const was = paused; if (!was) pause(true); track('move3d', { c: items[i].id }, false);
+      import('./move3d.js').then(m => m.openMove3d(items[i].id, items[i].card, () => { if (!was && !finished && box.isConnected) pause(false); })).catch(() => {}); };
     const pa = box.querySelector('[data-pause]'); if (pa) pa.onclick = () => pause();
   }
   document.addEventListener('keydown', keys);

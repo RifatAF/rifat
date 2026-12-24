@@ -103,6 +103,8 @@ const CSS = `.bp-pr-card{background:var(--surface,#fff);border-radius:20px;paddi
 .bp-pr-h{font:700 13px/1.3 var(--font,system-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--sub,#6B7280);margin-top:20px}
 .bp-pr-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:14px;border:0;border-radius:16px;background:var(--accent,#2563EB);color:#fff;font:700 17px/1.2 var(--font,system-ui);cursor:pointer}
 .bp-pr-go:focus-visible{outline:3px solid var(--accent,#2563EB);outline-offset:3px}
+.bp-pr-3d{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:12px;border:1.5px solid var(--accent,#2563EB);border-radius:14px;background:none;color:var(--accent,#2563EB);font:600 16px/1.2 var(--font,system-ui);cursor:pointer}
+.bp-pr-3d:focus-visible{outline:3px solid var(--accent,#2563EB);outline-offset:2px}
 .bp-v.noclip{cursor:default;background:var(--surface-2,#F1F2F6)}
 .bp-pr-prog{position:sticky;top:0;z-index:2;background:var(--bg,#F7F7F9);padding:10px 0 8px;margin-top:10px}
 .bp-pr-bar{height:8px;border-radius:4px;background:var(--surface-2,#E5E7EB);overflow:hidden;margin-top:6px}.bp-pr-bar>i{display:block;height:100%;width:0;background:#16A34A;transition:width .3s}
@@ -137,6 +139,7 @@ export function cardHtml(id, card, { side = null, fact = null, files = false } =
     <div style="margin-top:14px"><span class="bp-pr-kind" style="color:${col};background:${bg}">${kind}</span></div>
     <div style="font-size:20px;font-weight:700;line-height:1.25;margin-top:8px">${esc(card.title)}</div>
     <div class="bp-pr-chips"><span class="bp-pr-chip">${esc(doseText(card, side))}</span></div>
+    <button type="button" class="bp-pr-3d" data-m3="${esc(id)}">Рассмотреть в 3D</button>
     <div class="bp-pr-row"><b>Зачем вам:</b> ${fact && fact.text ? `у вас ${esc(fact.text)}. ` : ''}${esc(card.why)}</div>
     <ol class="bp-pr-steps">${(card.steps || []).slice(0, 3).map(s => `<li>${esc(s)}</li>`).join('')}</ol>
     <details class="bp-pr-det"><summary>Как понять, что делаете правильно</summary>
@@ -223,6 +226,10 @@ export function wireSession(host) {
 export function wireVideos(host) {
   if (!host || typeof document === 'undefined') return;
   wireSession(host);
+  // 3D-просмотр грузится только по нажатию (js/move3d.js), ролики на это время ставим на паузу
+  host.addEventListener('click', e => { const b = e.target.closest('[data-m3]'); if (!b || !T) return; const id = b.dataset.m3;
+    host.querySelectorAll('.bp-v video').forEach(v => v.pause()); import('./track.js').then(m => m.track('move3d', { c: id }, false)).catch(() => {});
+    import('./move3d.js').then(m => m.openMove3d(id, T.cards[id], () => host.querySelectorAll('.bp-v video').forEach(v => { const r = v.getBoundingClientRect(); if (v.dataset.on && !v.dataset.user && r.bottom > 0 && r.top < innerHeight) v.play().catch(() => {}); }))).catch(() => {}); });
   const vids = [...host.querySelectorAll('.bp-v video[data-src]')];
   const mark = (id, txt) => host.querySelectorAll(`[data-vfile="${id}"] span`).forEach(s => { s.textContent = txt; });
   const start = v => { if (v.dataset.on) return v.paused && !v.dataset.user && v.play().catch(() => {}); v.dataset.on = '1';

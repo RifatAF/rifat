@@ -173,6 +173,7 @@ const BACK_SEL = ['#x', '#back', '#lback', '#sback', '#sre'];
 const TRAPS = 3, trapLvl = () => (history.state && history.state.bpTrap) || 0;
 const armBack = () => { for (let k = trapLvl(); k < TRAPS; k++) history.pushState({ bpTrap: k + 1 }, ''); };
 function stepBack() {
+  const m3 = document.querySelector('.m3-dlg'); if (m3) { m3._close(); return true; } // 3D-просмотр упражнения
   const sheet = [...document.querySelectorAll('.sheet')].pop();
   if (sheet) { sheet.remove(); return true; }
   const dlg = app.querySelector('.cam-confirm'); if (dlg) { dlg.remove(); return true; } // повторный «назад» закрывает вопрос и продолжает тест

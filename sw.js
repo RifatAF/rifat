@@ -1,9 +1,9 @@
 // Код и тексты всегда свежие (сначала сеть), тяжелые файлы из кэша (модель, голос, картинки, 3D).
-const V = 'bp-v9.41';
+const V = 'bp-v9.42';
 // файлы с закрепленной версией (модель позы, MediaPipe, three.js, 3D-модель) живут в отдельном кэше и не скачиваются заново при каждом релизе
 const HV = 'bp-heavy-1';
 const FIXED = /\/(models|vendor)\/|body3d\.bin|cdn\.jsdelivr\.net/;
-const HEAVY = /\/(models|voice|img|vendor)\/|body3d\.bin|cdn\.jsdelivr\.net|fonts\.(gstatic|googleapis)\.com/;
+const HEAVY = /\/(models|voice|img|vendor)\/|\/data\/moves\/(model|skin|hair|brow|eye|lash)\.|body3d\.bin|cdn\.jsdelivr\.net|fonts\.(gstatic|googleapis)\.com/;
 // первая установка встает сразу; обновление ждет кнопки «Обновить» в приложении
 self.addEventListener('install', e => { if (!self.registration.active) self.skipWaiting(); });
 self.addEventListener('message', e => { if (e.data === 'skip') self.skipWaiting(); });
