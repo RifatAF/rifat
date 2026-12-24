@@ -441,3 +441,35 @@ test('аккаунты владельца и тестовые не попада�
   assert.equal(noStats({ id: 'g_4', email: 'learnnowru@gmail.com' }), false);
   assert.equal(noStats(null), false);
 });
+
+test('путь: шаги теста и записи считаются по источникам, без личных данных', async () => {
+  const { PATH } = await import(R + 'ev.js'); user('t_1', 'specialist'); user('t_2', 'specialist');
+  const post = (b, q = {}, headers = {}) => call(ev, { method: 'POST', query: q, body: JSON.stringify(b), headers });
+  const steps = ['pub_quick_open', 'pub_quick_start', 'pub_quick_result', 'consult_click'];
+  assert.equal((await post({ s: 'path01', src: 'youtube/profile', ev: steps.map((e, i) => ({ e, t: i })) })).code, 204);
+  assert.equal((await post({ s: 'path01', src: 'youtube/profile', ev: [{ e: 'consult_click', t: 9 }] })).code, 204, 'повтор в той же вкладке');
+  const site = { origin: 'https://rifataiupov.com' };
+  assert.equal((await post({ s: 'site01', src: 'youtube/profile', e: 'site_order' }, { a: 'site' }, site)).code, 204);
+  assert.equal((await post({ s: 'site01', src: 'youtube/profile', e: 'site_order' }, { a: 'site' }, { origin: 'https://evil.com' })).code, 403);
+  assert.equal((await post({ s: 'site01', src: 'x', e: 'site_order' }, { a: 'site' })).code, 403, 'без адреса сайта нельзя');
+  assert.equal((await post({ s: 'site01', src: 'x', e: 'consult_click' }, { a: 'site' }, site)).code, 400, 'с сайта только шаги сайта');
+  assert.equal((await post({ s: 'site02', src: 'ann@mail.ru/<b>~x', e: 'site_open' }, { a: 'site' }, site)).code, 204);
+  assert.equal((await post({ s: 'site03', src: 'r1234abcd/x', e: 'site_open' }, { a: 'site' }, site)).code, 204);
+  assert.equal((await post({ s: 'site04', src: '__proto__', e: 'site_open' }, { a: 'site' }, site)).code, 204);
+  assert.equal((await call(ev, { query: { a: 'funnel' }, headers: { cookie: cookie('t_2') } })).code, 403, 'только администратору');
+  const f = (await call(ev, { query: { a: 'funnel', days: 1 }, headers: { cookie: cookie('t_1') } })).j;
+  assert.deepEqual(f.sources['youtube/profile'], { pub_quick_open: 1, pub_quick_start: 1, pub_quick_result: 1, consult_click: 1, site_order: 1 });
+  assert.equal({}.site_open, undefined, 'чужая метка не портит объекты');
+  assert.ok(f.sources['referral/x'], 'личный код приглашения не виден'); assert.ok(!JSON.stringify(f).includes('@'));
+  const fs = await import('node:fs'), tr = fs.readFileSync(new URL('../js/track.js', import.meta.url), 'utf8');
+  for (const [k] of PATH) if (!/^(site_|visit_)/.test(k)) assert.ok(tr.includes(`'${k}'`), k + ' есть в js/track.js');
+});
+
+test('lava: первый прием считается один раз и не включает PRO', async () => {
+  const lava = (await import(R + 'lava.js')).default, was = process.env.LAVA_WEBHOOK_KEY; process.env.LAVA_WEBHOOK_KEY = 'k-visit';
+  const pay = { eventType: 'payment.success', contractId: 'visit-1', product: { id: 'ed5a6dc1-b672-4568-945f-043a38a3d152' }, buyer: { email: 'visitor@example.com' }, amount: 9, currency: 'USD' };
+  for (let i = 0; i < 2; i++) { const r = await call(lava, { method: 'POST', body: pay, headers: { 'x-api-key': 'k-visit' } }); assert.equal(r.code, 200); assert.equal(r.j.visit, true); }
+  if (was === undefined) delete process.env.LAVA_WEBHOOK_KEY; else process.env.LAVA_WEBHOOK_KEY = was;
+  assert.equal([...store.keys()].filter(k => k.includes('/visit_paid~')).length, 1);
+  assert.ok(!store.get('lava/visits/visit-1.json').body.includes('visitor@'), 'почта покупателя не хранится');
+});

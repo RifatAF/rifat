@@ -18,7 +18,9 @@ const EVENTS = new Set(['app_open', 'plan_minutes', 'onb_done', 'login_ok', 'saf
   // чтение: глубина и скорость листания экрана, мгновенный уход назад (зашел не туда), пара тестов до и после комплекса
   'scroll', 'qback', 'retest_pair', 'menu', 'try_click',
   // домашка по ссылке: отправлена или обновлена, клиент открыл новую версию, спросил специалиста
-  'hw_sent', 'hw_seen', 'hw_ask']);
+  'hw_sent', 'hw_seen', 'hw_ask',
+  // путь человека с ролика до приема (?for=me): открыл, начал, увидел отчет, кабинет, занятие, нажал «Выбрать день и час». Без замеров и боли
+  'pub_quick_open', 'pub_inapp', 'pub_quick_start', 'pub_quick_result', 'pub_pairs', 'pub_open_cab', 'pairs_play', 'pairs_play_done', 'consult_click']);
 import { pixel } from './pixel.js';
 let sid; try { sid = sessionStorage.getItem('bp_sid'); if (!sid) { sid = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('bp_sid', sid); } } catch (e) { sid = Math.random().toString(36).slice(2, 12); }
 const t0 = Date.now(), q = [], seen = new Set(); let errs = 0;
@@ -32,7 +34,7 @@ function flush() {
   if (!q.length) return;
   // администратор тестирует сам: его действия не попадают в статистику (переключатель в панели администратора)
   try { if (localStorage.getItem('bp_noev') === '1') { q.length = 0; return; } } catch (e) {}
-  const body = JSON.stringify({ s: sid, r: role(), ev: q.splice(0, 40) });
+  const body = JSON.stringify({ s: sid, r: role(), src: source(), ev: q.splice(0, 40) });
   try { if (navigator.sendBeacon && navigator.sendBeacon('/api/ev', body)) return; } catch (e) {}
   fetch('/api/ev', { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {});
 }
@@ -53,6 +55,11 @@ export function channel() {
   let ch = ''; try { const q = new URLSearchParams(location.search), h = location.hash;
     ch = (q.get('src') || '').replace(/[^\w-]/g, '').slice(0, 20) || (/^#join=/.test(h) ? 'join' : /^#inv=/.test(h) ? 'inv' : /^#(r|rep|share)=/.test(h) ? 'report' : q.get('ref') ? 'ref' : '');
     if (ch && !localStorage.getItem('bp_src')) localStorage.setItem('bp_src', ch); return ch || localStorage.getItem('bp_src') || 'direct'; } catch (e) { return ch || 'direct'; } }
+// метка ссылки, по которой человек пришел впервые: «youtube/profile» (ref и utm_campaign). Личный код приглашения не передаем, только слово referral
+export function source() { try { const g = k => (localStorage.getItem(k) || '').replace(/[^\w.-]/g, '').slice(0, 40), r = g('bp_ref'), c = g('bp_camp');
+  return (/^r[0-9a-f]{8}$/.test(r) ? 'referral' : r || 'direct') + (c ? '/' + c : ''); } catch (e) { return 'direct'; } }
+/** Ссылка на запись к автору: вместе с человеком на сайт уходит метка, откуда он пришел, чтобы путь не рвался между тестом и записью. */
+export const bookLink = camp => `https://rifataiupov.com/?book=1&utm_source=bodypassport&utm_campaign=${camp}&src=${encodeURIComponent(source())}`;
 // экраны: сколько секунд человек провел, сколько раз нажал и сколько раз мимо кнопок (признак «не понял, куда жать»)
 let scr = null;
 // листание: до какой доли экрана дочитали (v, %) и с какой скоростью листали (s, экранов в секунду). Быстро и до конца = пролистал не читая

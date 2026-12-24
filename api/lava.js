@@ -6,6 +6,7 @@
 // Не нашли человека: платеж лежит в lava/unmatched, администратору приходит сообщение в Telegram.
 import crypto from 'node:crypto';
 import { put, get } from './_store.js';
+import { mark, cleanSrc } from './ev.js';
 import { loadUser, saveUser, allUsers, REF_SHARE, REF_MONTHS, PRO_PRICE, grantRefBonus, REF_MAX } from './_session.js';
 
 const PRO_DAYS = 31, YEAR_DAYS = 365, YEAR_MIN = 5000; // годовой: свой продукт (LAVA_YEAR_PRODUCT_ID) или сумма от 5000 ₽
@@ -13,6 +14,7 @@ const PRO_DAYS = 31, YEAR_DAYS = 365, YEAR_MIN = 5000; // годовой: сво
 const RATE = { RUB: 1, USD: +process.env.USD_RUB || 80, EUR: +process.env.EUR_RUB || 90 };
 const rub = b => +b.amount > 0 ? +b.amount * (RATE[String(b.currency || 'RUB').toUpperCase()] || 1) : 0;
 const isYear = b => (process.env.LAVA_YEAR_PRODUCT_ID && b.product && b.product.id === process.env.LAVA_YEAR_PRODUCT_ID) || rub(b) >= YEAR_MIN;
+const VISIT = new Set(['ed5a6dc1-b672-4568-945f-043a38a3d152', '494a58ac-f6f4-4809-ae29-e215d697327e']); // товар и предложение «Первый прием» в lava.top
 const SUCCESS = /(^|\.)payment\.success$/; // payment.success и subscription.recurring.payment.success
 const REVOKE = /refund|chargeback/i;
 async function readAll(stream) { const ch = []; for await (const c of stream) ch.push(Buffer.from(c)); return Buffer.concat(ch).toString('utf8'); }
@@ -52,6 +54,13 @@ export default async function handler(req, res) {
     if (!b || typeof b !== 'object') return res.status(400).json({ error: 'bad body' });
     const ev = String(b.eventType || ''), cid = safe(b.contractId), parent = safe(b.parentContractId) || cid;
     const email = String((b.buyer && b.buyer.email) || b.email || '').trim().toLowerCase().slice(0, 120);
+    // первый прием за $9 (товар автора, не PRO): считаем факт оплаты без почты покупателя, тариф никому не включаем
+    const pid = String((b.product && b.product.id) || (b.product && b.product.product_id) || '');
+    if (VISIT.has(pid)) { const utm = b.clientUtm || {};
+      if (SUCCESS.test(ev) && cid && !(await getJ(`lava/visits/${cid}.json`))) {
+        await put(`lava/visits/${cid}.json`, JSON.stringify({ t: Date.now(), ev, amount: b.amount, currency: String(b.currency || '').slice(0, 8) }), J);
+        await mark('visit_paid', utm.utm_source ? cleanSrc([utm.utm_source, utm.utm_campaign].filter(Boolean).join('/')) : 'lava', cid.replace(/~/g, '')); }
+      return res.status(200).json({ ok: true, visit: true }); }
     const pids = [process.env.LAVA_PRODUCT_ID, process.env.LAVA_YEAR_PRODUCT_ID].filter(Boolean); if (pids.length && b.product && b.product.id && !pids.includes(b.product.id)) return res.status(200).json({ ok: true, skip: 'product' });
     // журнал без платежных данных: что пришло и чем кончилось
     const note = { t: Date.now(), ev, cid, parent, status: String(b.status || '').slice(0, 40), amount: b.amount, currency: String(b.currency || '').slice(0, 8) };

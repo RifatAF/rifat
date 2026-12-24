@@ -5,7 +5,7 @@ import { usePairsKey } from './pairs.js';
 import { backupSoon, restoreIfEmpty, downloadBackup, pickRestore } from './backup.js';
 import { stateScores, cnsDelta } from './muscle-logic.js';
 import { P, F, G, Movement, sideView, levelled, analyze, fmt, standSnapshot, sideSnapshot, features } from './analysis.js';
-import { track, vasSave, vasLog, vasStats, vasDelta, channel, screenView, deviceInfo } from './track.js';
+import { track, bookLink, vasSave, vasLog, vasStats, vasDelta, channel, screenView, deviceInfo } from './track.js';
 import { bugSheet, rateCard, bindRate, installCard, bindInstall, installNow, clientInstallCard, bindClientInstall, platform, installGuide, canInstall, feedbackSheet, shareApp, appLink, mountBugTab, mountBetaBar, exitSurvey, testSurvey } from './grow.js';
 import { proHome, motionViewer, consumerPoses, canSwitchMode } from './pro.js';
 import { seal } from './core.js';
@@ -71,8 +71,7 @@ const tests = () => JSON.parse(localStorage.getItem(K('bp_tests')) || '[]');
 const saveTest = t => { const a = tests(); a.push(t); localStorage.setItem(K('bp_tests'), JSON.stringify(a.slice(-20))); backupSoon(); };
 const bot = () => C.booking + '?start=app_' + encodeURIComponent(REF);
 // платный первый шаг: разбор результата с автором, 30 минут, $9 (Lava). Ссылка с сайта rifataiupov.com: ?for=me
-const CONSULT_URL = 'https://rifataiupov.com/?book=1&utm_source=bodypassport&utm_campaign=app_result';
-const consultCard = where => `<a class="card row" href="${CONSULT_URL}" target="_blank" rel="noopener" data-consult="${where}" style="text-decoration:none;color:inherit;align-items:center;gap:12px;margin-top:var(--s3)"><div style="flex:1"><b>Разобрать результат с автором методики</b><p class="sub" style="font-size:14px;margin-top:4px;line-height:1.4">30 минут, онлайн или очно, $9. Не станет понятнее, что делать, верну деньги.</p></div>${ic('chevron-right', 's')}</a>`;
+const consultCard = where => `<a class="card row" href="${bookLink('app_result')}" target="_blank" rel="noopener" data-consult="${where}" style="text-decoration:none;color:inherit;align-items:center;gap:12px;margin-top:var(--s3)"><div style="flex:1"><b>Разобрать результат с автором методики</b><p class="sub" style="font-size:14px;margin-top:4px;line-height:1.4">30 минут, онлайн или очно, $9. Не станет понятнее, что делать, верну деньги.</p></div>${ic('chevron-right', 's')}</a>`;
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-consult]'); if (a) { try { track('consult_click', { c: a.dataset.consult }, false); } catch (x) {} } });
 // v2.0: Гипертонус (SHORT), Перерастяжение (HYPER), Слабая (WEAK); NT — мышца этим тестом не измерялась, «нормой» ее не называем
 const TONE_SPEC = { HYPER: ['Перерастяжение', 'var(--hyper)', 'var(--hyperS)', 'перегружена', 'Перерастяжение', 'var(--hyperT)'], SHORT: ['Гипертонус', 'var(--short)', 'var(--short-s)', 'зажата', 'Гипертонус', 'var(--short-t)'],
@@ -1573,7 +1572,7 @@ export function muscle(key) {
       ${st[1] ? `<p class="sub" style="font-size:14px">${st[1]}</p>` : ''}
       ${st[2] ? `<div class="card"><b>Самомассаж</b>${m.tool ? ` <span class="pill" style="min-height:28px;font-size:12px">${m.tool}</span>` : ''}<p style="font-size:15px;line-height:1.45;margin-top:6px">${st[2]}</p></div>` : ''}
       ${st[3].map(id => { const e = ex(id); n++; return `<div class="list-item exr" data-id="${id}"><span class="round" style="background:var(--surface-2);flex:none">${ic('play', 's')}</span><div style="flex:1"><b style="font-size:16px">${exLabel(e)}</b><div class="sub" style="font-size:13px">${[e.dose, e.durationSec + ' с'].filter(Boolean).join(' · ')}</div></div><span class="step-n">${n}</span></div>`; }).join('')}`).join('')}
-    ${INV() ? '' : `<a class="row-link" href="${CONSULT_URL}" target="_blank" rel="noopener" data-consult="plan" style="color:var(--focus);font-weight:600"><span>Разобрать вместе с автором методики · $9</span>${ic('chevron-right', 's')}</a>`}
+    ${INV() ? '' : `<a class="row-link" href="${bookLink('app_result')}" target="_blank" rel="noopener" data-consult="plan" style="color:var(--focus);font-weight:600"><span>Разобрать вместе с автором методики · $9</span>${ic('chevron-right', 's')}</a>`}
    </div>${all.length ? `<div class="dock"><button class="btn" id="go">${ic('play', 's')}Начать комплекс · ${totalMin(all.map(ex))} мин</button></div>` : ''}</div>`);
   const rs = Object.fromEntries(all.map(id => [id, reason]));
   $('#back').onclick = map; app.querySelectorAll('.exr').forEach(el => el.onclick = () => workout([el.dataset.id], rs)); if ($('#go')) $('#go').onclick = () => workout(all, rs);
@@ -2232,6 +2231,14 @@ async function exportData() {
 const FUNNEL = [['client', 'Клиент', [['app_open', 'Открыли приложение'], ['onb_done', 'Прошли знакомство'], ['login_ok', 'Вошли'], ['safety_ok', 'Скрининг: можно'], ['safety_stop', 'Скрининг: к врачу'],
   ['test_start', 'Начали тест'], ['test_done', 'Закончили тест'], ['test_cancel', 'Прервали тест'], ['map_view', 'Открыли карту'], ['share_result', 'Поделились'], ['inv_open', 'Открыли ссылку специалиста'], ['result_sent', 'Отправили результат'], ['result_fail', 'Не смогли отправить'], ['fb_sent', 'Оставили оценку или отзыв'], ['ref_share', 'Поделились приложением'], ['install_shown', 'Видели «Установить»'], ['install_ok', 'Установили на экран']]],
   ['pro', 'Специалист', [['pro_open', 'Открыли кабинет'], ['assess_start', 'Начали оценку'], ['assess_done', 'Закончили оценку'], ['report_sent', 'Отчет клиенту'], ['retest_set', 'Назначили ретест'], ['invite_sent', 'Ссылка клиенту'], ['join_sent', 'Общая ссылка'], ['result_pulled', 'Получили результат из дома'], ['retest_done', 'Сделали ретест'], ['compare_open', 'Открыли «Было → стало»'], ['report_shared', 'Отправили отчет'], ['gate_hit', 'Уперлись в тариф'], ['paywall_view', 'Видели шторку PRO'], ['limit_hit', 'Уперлись в лимит ведения'], ['pro_click', 'Нажали «PRO»'], ['pay_redirect', 'Перешли к оплате'], ['paid', 'Оплатили PRO'], ['trial_end', 'Пробный закончился: ретест или 4-й клиент'], ['trial_end_view', 'Видели конец пробного'], ['balance_pay', 'Оплатили PRO балансом'], ['backup_done', 'Сделали копию'], ['db_empty', 'Пустой кабинет после входа'], ['db_other', 'Нашли базу другого входа'], ['fb_sent', 'Оценка или отзыв'], ['bug_sent', 'Сообщили о проблеме']]]];
+// путь человека: тест на BodyPassport → запись на rifataiupov.com → оплата приема (api/ev.js, funnel)
+function pathCard(f) { if (!f || !f.steps) return '';
+  const T = f.total || {}, src = Object.entries(f.sources || {}).slice(0, 8), S = [['pub_quick_open', 'Тест'], ['pub_quick_result', 'Отчет'], ['consult_click', 'К записи'], ['site_order', 'Запись'], ['site_pay', 'К оплате']];
+  return `<div class="card" style="padding:14px 16px;overflow-x:auto"><b>Путь: ссылка → тест → запись → оплата</b>
+    ${f.steps.map(([k, t]) => `<div class="row" style="font-size:14px;margin-top:8px"><span style="flex:1">${t}</span><b class="mono">${T[k] || 0}</b></div>`).join('')}
+    ${src.length ? `<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:12px"><tr><th style="text-align:left;padding:4px">Откуда</th>${S.map(c => `<th style="padding:4px;font-weight:600">${c[1]}</th>`).join('')}</tr>
+    ${src.map(([k, v]) => `<tr><td style="padding:4px;border-top:1px solid var(--line-2);word-break:break-all">${esc(k)}</td>${S.map(([e]) => `<td style="padding:4px;text-align:center;border-top:1px solid var(--line-2)">${v[e] || 0}</td>`).join('')}</tr>`).join('')}</table>` : ''}
+    <p class="sub" style="font-size:12px;margin-top:8px">Вкладки за день, а не люди. Оплата приходит от Lava без метки источника.</p></div>`; }
 export async function funnelScreen(days = 14) {
   go('<div class="spin"></div>');
   let d; try { const r = await fetch('/api/ev?a=stats&days=' + days, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); d = await r.json(); } catch (e) { toast('Не удалось загрузить: ' + e.message); return map(); }
@@ -2242,6 +2249,7 @@ export async function funnelScreen(days = 14) {
   // ошибки: { текст: { n, days: { дата: число }, own } }; старый ответ сервера был { текст: число }
   const errs = Object.entries(d.errors || {}).map(([m, v]) => typeof v === 'number' ? [m, { n: v, days: {}, own: true }] : [m, v]).sort((a, b) => b[1].n - a[1].n);
   const src = Object.entries(d.sources || {}).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const fn = await fetch('/api/ev?a=funnel&days=' + days, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
   const [fb, users] = await Promise.all([fetch('/api/feedback?days=' + Math.max(days, 30), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null), betaUsers().catch(() => [])]);
   const refs = users.filter(u => u.invited && !u.noStats).sort((a, b) => b.invitedPro - a.invitedPro || b.invited - a.invited).slice(0, 10);
   const kind = { result: 'оценка теста', nps: 'порекомендует', free: 'отзыв', bug: 'проблема' };
@@ -2314,6 +2322,7 @@ export async function funnelScreen(days = 14) {
      ${usersCard}
      ${techCard}
      <div class="kpi"><div><b>${d.testMedianSec ? Math.round(d.testMedianSec / 60 * 10) / 10 : '—'}</b><span>мин на тест, медиана (${d.testN || 0})</span></div><div><b>${fb && fb.resultAvg != null ? fb.resultAvg : '—'}</b><span>польза теста из 5 (${fb ? fb.resultN : 0})</span></div><div><b>${fb && fb.nps != null ? fb.nps : '—'}</b><span>NPS специалистов (${fb ? fb.npsN : 0})</span></div></div>
+     ${pathCard(fn)}
      <div class="card" style="padding:14px 16px"><b>Откуда приходят</b>${src.length ? src.map(([k, n]) => `<div class="row" style="font-size:14px;margin-top:8px"><span style="flex:1;word-break:break-all">${esc(k)}</span><b>${n}</b></div>`).join('') : '<div class="sub" style="font-size:13px;margin-top:6px">Пока нет данных</div>'}<p class="sub" style="font-size:12px;margin-top:8px">Метка из ссылки ?ref= или ?utm_source=. Коды r… это приглашения пользователей.</p></div>
      <div class="card" style="padding:14px 16px"><b>Приглашения</b>${refs.length ? refs.map(u => `<div class="row" style="font-size:14px;margin-top:8px"><span style="flex:1">${esc(u.name)}</span><span style="color:var(--sub)">${u.invited} пришли · </span><b>${u.invitedPro} спец.</b></div>`).join('') : '<div class="sub" style="font-size:13px;margin-top:6px">Пока никто не пригласил</div>'}</div>
      <div class="card" style="padding:14px 16px"><b>Отзывы</b>${fb && fb.items.some(x => x.k !== 'bug') ? fb.items.filter(x => x.k !== 'bug').slice(0, 40).map(x => `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line-2);font-size:14px;line-height:1.45"><div class="row" style="gap:8px;font-size:12px;color:var(--sub)"><span>${new Date(x.at).toLocaleDateString('ru', { day: 'numeric', month: 'short' })}</span><span>${x.r === 'pro' ? 'специалист' : 'клиент'}</span><span>${kind[x.k] || ''}${x.s != null ? ': <b style="color:var(--text)">' + x.s + '</b>' : ''}</span></div>${x.t ? `<div style="margin-top:4px">${esc(x.t)}</div>` : ''}${x.contact ? `<div style="margin-top:4px;font-size:13px;color:var(--weak-t)">Можно связаться: ${esc(x.contact.name)} ${esc(x.contact.handle)}</div>` : ''}</div>`).join('') : '<div class="sub" style="font-size:13px;margin-top:6px">Отзывов пока нет</div>'}</div>

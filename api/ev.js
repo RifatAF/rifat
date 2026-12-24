@@ -14,7 +14,25 @@ const NAMES = new Set(['app_open', 'plan_minutes', 'onb_done', 'login_ok', 'safe
   'pose_init', 'pose_fail', 'cam_err', 'setup', 'retake', 'step_skip', 'cam_q', 'storage', 'db_empty', 'db_other', 'backup_done', 'restore_done',
   'gate_hit', 'compare_open', 'retest_done', 'report_shared', 'bug_sent', 'rage', 'slow',
   'pro_click', 'vas_done', 'report_link', 'progress_sent', 'hw_sent', 'hw_seen', 'hw_ask',
-  'paywall_view', 'limit_hit', 'trial_end', 'trial_end_view', 'balance_pay', 'pay_redirect', 'screen', 'back', 'device', 'main_recognize', 'workout_pain_block', 'update_offer', 'session_start', 'session_done', 'retest_after', 'ba_period', 'scroll', 'qback', 'retest_pair', 'menu', 'try_click']);
+  'paywall_view', 'limit_hit', 'trial_end', 'trial_end_view', 'balance_pay', 'pay_redirect', 'screen', 'back', 'device', 'main_recognize', 'workout_pain_block', 'update_offer', 'session_start', 'session_done', 'retest_after', 'ba_period', 'scroll', 'qback', 'retest_pair', 'menu', 'try_click',
+  'pub_quick_open', 'pub_inapp', 'pub_quick_start', 'pub_quick_result', 'pub_pairs', 'pub_open_cab', 'pairs_play', 'pairs_play_done', 'consult_click']);
+// путь человека от ссылки до оплаты приема, по порядку. Первые шаги считает BodyPassport, site_* присылает rifataiupov.com, visit_paid вебхук lava.top (api/lava.js)
+export const PATH = [['pub_quick_open', 'Открыли тест'], ['pub_inapp', 'Из них во встроенном браузере, камеры нет'], ['pub_quick_start', 'Начали съемку'], ['pub_quick_result', 'Увидели отчет'], ['pub_open_cab', 'Открыли кабинет'], ['pairs_play', 'Начали занятие'],
+  ['consult_click', 'Нажали «Выбрать день и час»'], ['site_open', 'Открыли rifataiupov.com'], ['site_test', 'Ушли с сайта в тест'], ['site_start', 'Открыли запись'], ['site_slot', 'Выбрали время'], ['site_order', 'Записались'], ['site_pay', 'Нажали «Оплатить»'], ['site_tg', 'Ушли в Telegram'], ['site_course', 'Открыли видеокурс'], ['visit_paid', 'Оплатили прием']];
+const STEP = new Set(PATH.map(x => x[0])), SITE = new Set([...STEP].filter(x => x.startsWith('site_')));
+const SITE_ORIGINS = new Set(['https://rifataiupov.com', 'https://www.rifataiupov.com']);
+export const cleanSrc = s => String(s || '').split('/').slice(0, 2).map(x => x.replace(/[^\w.-]/g, '').slice(0, 40)).filter(Boolean).map((x, i) => !i && /^r[0-9a-f]{8}$/.test(x) ? 'referral' : x).join('/') || 'direct';
+/** Отметка шага: пустой файл fn/<день>/<шаг>~<источник>~<вкладка>. Повтор шага в той же вкладке перезаписывает его, поэтому счет по списку имен, без чтения файлов. */
+export const mark = (step, src, id, now = Date.now()) => put(`fn/${day(now)}/${step}~${cleanSrc(src).replace('/', '+')}~${id}`, '1', { access: 'private', contentType: 'text/plain', addRandomSuffix: false, allowOverwrite: true });
+export async function funnel(days) {
+  const total = {}, sources = Object.create(null), byDay = {}; // без прототипа: метка из ссылки может быть любой, даже __proto__
+  for (let i = days - 1; i >= 0; i--) { const d = day(Date.now() - i * 864e5); let cursor;
+    do { const r = await list({ prefix: `fn/${d}/`, limit: 1000, cursor }); cursor = r.hasMore ? r.cursor : undefined;
+      for (const b of r.blobs) { const [step, s] = b.pathname.split('/')[2].split('~'); if (!STEP.has(step)) continue; const src = (s || 'direct').replace('+', '/');
+        total[step] = (total[step] || 0) + 1; const S = (sources[src] ||= {}); S[step] = (S[step] || 0) + 1; const D = (byDay[d] ||= {}); D[step] = (D[step] || 0) + 1; } } while (cursor); }
+  const n = v => Math.max(v.pub_quick_open || 0, v.site_open || 0, v.visit_paid || 0);
+  return { days, steps: PATH, total, byDay, sources: Object.fromEntries(Object.entries(sources).sort((a, b) => n(b[1]) - n(a[1])).slice(0, 40)) };
+}
 const KEYS = new Set(['m', 'f', 'l', 'n', 'c', 'r', 'd', 's', 'q']); // ошибка, файл, строка, число, категория, источник, секунды, оценка, качество
 // события, у которых в сводке видна разбивка по категории (c) и медиана чисел (d, n, q)
 const DETAIL = new Set(['client_step', 'install_guide', 'hw_sent', 'try_click', 'menu', 'qback', 'pose_init', 'pose_fail', 'cam_err', 'setup', 'retake', 'step_skip', 'cam_q', 'storage', 'gate_hit', 'rage', 'slow', 'result_fail', 'test_done', 'assess_done', 'vas_done', 'report_link', 'paywall_view', 'limit_hit', 'trial_end', 'pro_click', 'fb_sent', 'main_recognize', 'workout_pain_block']);
@@ -35,7 +53,7 @@ function clean(b) {
     if (x.p && typeof x.p === 'object') o.p = Object.fromEntries(Object.entries(x.p).slice(0, 4).filter(([k]) => KEYS.has(k))
       .map(([k, v]) => [k, typeof v === 'number' && Number.isFinite(v) ? v : String(v).slice(0, 160)]));
     return o; });
-  return ev.length ? { s: b.s, r: b.r === 'pro' ? 'pro' : 'client', ev } : null;
+  return ev.length ? { s: b.s, r: b.r === 'pro' ? 'pro' : 'client', src: cleanSrc(b.src), ev } : null;
 }
 async function readAll(stream) { const ch = []; for await (const c of stream) ch.push(Buffer.from(c)); return Buffer.concat(ch).toString('utf8'); }
 
@@ -132,6 +150,14 @@ export default async function handler(req, res) {
       if (raw.length > 2048) return res.status(413).json({ error: 'too large' });
       return res.status(await capi(req, raw)).end();
     }
+    // шаги записи с rifataiupov.com: только название шага, источник и случайный номер вкладки
+    if (req.method === 'POST' && req.query.a === 'site') {
+      if (!SITE_ORIGINS.has(String(req.headers.origin || ''))) return res.status(403).json({ error: 'origin' });
+      const raw = typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {}); if (raw.length > 512) return res.status(413).json({ error: 'too large' });
+      let b; try { b = JSON.parse(raw); } catch (e) { b = null; }
+      if (!b || !/^[a-z0-9]{4,16}$/.test(b.s || '') || !SITE.has(b.e)) return res.status(400).json({ error: 'bad body' });
+      await mark(b.e, b.src, b.s); return res.status(204).end();
+    }
     if (req.method === 'POST') {
       const origin = req.headers.origin; let oh = null; try { oh = origin ? new URL(origin).host : null; } catch (e) { oh = '?'; }
       if (origin && oh !== req.headers.host) return res.status(403).json({ error: 'origin' });
@@ -143,23 +169,31 @@ export default async function handler(req, res) {
       const u = alias(uid); if (u) b.u = u;
       const now = Date.now();
       await put(`ev/${day(now)}/${now}-${b.s}-${Math.random().toString(36).slice(2, 6)}.json`, JSON.stringify(b), { access: 'private', contentType: 'application/json', addRandomSuffix: false });
+      const steps = new Set(b.ev.map(x => x.e).filter(x => STEP.has(x))); if (steps.size) await Promise.all([...steps].map(e => mark(e, b.src, b.s, now)));
       return res.status(204).end();
     }
     if (req.method === 'GET' && req.query.a === 'stats') {
       const u = await currentUser(req); if (!isAdmin(u)) return res.status(403).json({ error: 'forbidden' });
       return res.status(200).json(await stats(Math.max(1, Math.min(90, +req.query.days || 14))));
     }
+    if (req.method === 'GET' && req.query.a === 'funnel') {
+      const u = await currentUser(req); if (!isAdmin(u)) return res.status(403).json({ error: 'forbidden' });
+      return res.status(200).json(await funnel(Math.max(1, Math.min(90, +req.query.days || 14))));
+    }
     // очистка: удаляет уже накопленные события и отзывы аккаунтов вне статистики (вкладки целиком), остальное не трогает
     if (req.method === 'DELETE' && req.query.a === 'purge') {
       const u = await currentUser(req); if (!isAdmin(u)) return res.status(403).json({ error: 'forbidden' });
-      const ex = await excluded(); let n = 0, seen = 0;
+      const ex = await excluded(); let n = 0, seen = 0; const badTabs = new Set();
       for (const prefix of ['ev/', 'feedback/']) { let cursor; do { const r = await list({ prefix, limit: 1000, cursor }); cursor = r.hasMore ? r.cursor : undefined;
         const docs = []; for (let j = 0; j < r.blobs.length; j += 20) await Promise.all(r.blobs.slice(j, j + 20).map(async x => {
           try { const g = await get(x.pathname, { access: 'private', useCache: false }); docs.push({ url: x.url, d: x.pathname.split('/')[1], b: JSON.parse(await readAll(g.stream)) }); } catch (e) {} }));
         seen += docs.length;
         const bad = new Set(docs.filter(x => x.b.u && ex.aliases.has(x.b.u)).map(x => x.d + ':' + x.b.s));
+        if (prefix === 'ev/') for (const x of docs) if (bad.has(x.d + ':' + x.b.s)) badTabs.add(x.b.s);
         const urls = docs.filter(x => prefix === 'ev/' ? bad.has(x.d + ':' + x.b.s) : ex.uids.has(x.b.uid)).map(x => x.url);
         for (let j = 0; j < urls.length; j += 500) await del(urls.slice(j, j + 500)); n += urls.length; } while (cursor); }
+      if (badTabs.size) { let cursor; do { const r = await list({ prefix: 'fn/', limit: 1000, cursor }); cursor = r.hasMore ? r.cursor : undefined;
+        const urls = r.blobs.filter(x => badTabs.has(x.pathname.split('~')[2])).map(x => x.url); if (urls.length) { await del(urls); n += urls.length; } } while (cursor); }
       return res.status(200).json({ ok: true, deleted: n, checked: seen, accounts: ex.uids.size });
     }
     // сброс статистики и отзывов перед реальным запуском: только админ и только с подтверждающим словом
@@ -167,7 +201,7 @@ export default async function handler(req, res) {
       const u = await currentUser(req); if (!isAdmin(u)) return res.status(403).json({ error: 'forbidden' });
       if (String(req.query.confirm || '') !== 'СБРОС') return res.status(400).json({ error: 'нужно подтверждение' });
       let n = 0;
-      for (const prefix of ['ev/', 'feedback/']) { let cursor; do { const r = await list({ prefix, limit: 1000, cursor }); cursor = r.hasMore ? r.cursor : undefined;
+      for (const prefix of ['ev/', 'fn/', 'feedback/']) { let cursor; do { const r = await list({ prefix, limit: 1000, cursor }); cursor = r.hasMore ? r.cursor : undefined;
         const urls = r.blobs.map(b => b.url); if (urls.length) { await del(urls); n += urls.length; } } while (cursor); }
       return res.status(200).json({ ok: true, deleted: n });
     }
