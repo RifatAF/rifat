@@ -406,7 +406,7 @@ function shoot(i, single = false) {
   };
   let okSince = 0, count = null, why = '', whyAt = 0, saidAt = performance.now();
   const tick = () => { const el = $('#qcount'); if (!count || !el) return; const left = Math.ceil((count.end - performance.now()) / 1000);
-    if (left <= 0) { stopCount(); if (Q.self && v.id === 'front' && cam.frame && cam.frame.pose) Q.mir = mirrored(cam.frame.pose); if (video.readyState >= 2) done(video, video.videoWidth, video.videoHeight, (cam.back ? -1 : 1) * (phone.ok ? phone.roll : 0)); return; }
+    if (left <= 0) { stopCount(); if (video.readyState >= 2) done(video, video.videoWidth, video.videoHeight, (cam.back ? -1 : 1) * (phone.ok ? phone.roll : 0)); return; }
     if (left !== count.shown) { count.shown = left; el.textContent = left; beep(left === 1 ? 880 : 660); } count.raf = requestAnimationFrame(tick); };
   const startCount = (sec, auto) => { stopCount(); count = { end: performance.now() + sec * 1000, auto, shown: 0 };
     const el = document.createElement('div'); el.id = 'qcount'; el.setAttribute('aria-live', 'assertive');
@@ -420,7 +420,8 @@ function shoot(i, single = false) {
     const k = Math.min(1, (Q.self ? 1280 : MAX_SIDE) / Math.max(w, h)), cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
     cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
     let pts = null; try { pts = await detectStill(cv); } catch (e) {}
-    const issue = selfText(frameIssue(v.id, pts, cv.width, cv.height));
+    if (Q.self && v.id === 'front' && pts) Q.mir = mirrored(pts);
+    const issue = selfText(frameIssue(v.id, pts, cv.width, cv.height) || (Q.self ? turnIssue(v.id, pts, Q.mir) : ''));
     // крена с датчика нет (фото из галереи, датчик не разрешен): выравниваем по линиям фона
     let rollSrc = roll ? 'sensor' : null; if (!roll) { try { roll = estimateRoll(cv, cv.width, cv.height, pts); } catch (e) { roll = 0; } rollSrc = roll ? 'image' : 'none'; }
     Q.views[v.id] = { photo: cv.toDataURL('image/jpeg', Q.self ? .8 : .85), w: cv.width, h: cv.height, pts, auto: pts ? pts.map(p => ({ ...p })) : null, roll, rollSrc, ok: false, issue, ...(phone.ok ? { pitch: Math.round(phone.pitch * 10) / 10 } : {}) };
