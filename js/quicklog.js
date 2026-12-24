@@ -1,0 +1,27 @@
+// Кабинет человека после быстрого теста осанки: что хранится на телефоне.
+// Только замеры, зоны и рост, без фото и точек. Ключи с id аккаунта: app.js передает свой K() через useKey;
+// данные попадают в общую копию (js/backup.js), которая уходит на сервер только при включенном CLOUD_BACKUP.
+let K = k => k;
+export const useKey = fn => { K = fn; };
+const read = k => { try { const l = JSON.parse(localStorage.getItem(K(k)) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+const write = (k, l, max) => { try { localStorage.setItem(K(k), JSON.stringify(l.slice(-max))); } catch (e) {} };
+const MKEYS = ['key', 'name', 'v', 'err', 'unit', 'dir', 'suspect'];
+
+/** Тесты осанки по фото, старые первыми. */
+export const quickLog = () => read('bp_quick').filter(r => r && Number.isFinite(r.t) && r.by && Array.isArray(r.zones));
+/** Сохранить результат: замеры без лишних полей. Тот же тест (то же время) перезаписывается. */
+export function saveQuick({ t, by, zones, h }) {
+  const light = {}; for (const [v, list] of Object.entries(by || {})) if (Array.isArray(list)) light[v] = list.map(m => Object.fromEntries(MKEYS.filter(k => m[k] !== undefined).map(k => [k, m[k]])));
+  const z = (zones || []).map(x => ({ id: x.id, side: x.side, k: x.k, ...(x.d ? { d: x.d } : {}), ...(x.c ? { c: x.c } : {}), ...(x.key ? { key: x.key } : {}) }));
+  const l = quickLog().filter(r => r.t !== t); l.push({ t, by: light, zones: z, h: h || 0 }); l.sort((a, b) => a.t - b.t); write('bp_quick', l, 20); return l;
+}
+const today = t => new Date(t).toDateString() === new Date().toDateString();
+/** «Сделано» у карточки пары: одна отметка в день в общем журнале занятий (серия, календарь, план). */
+export function markPair(id, on) {
+  const l = read('bp_done').filter(r => !(r.id === 'pair:' + id && today(r.t))); if (on) l.push({ id: 'pair:' + id, t: Date.now() }); write('bp_done', l, 500);
+}
+/** Ответы после тренировки: нагрузка и дискомфорт. Последний ответ за день заменяет прежний. */
+export function savePairsFeedback({ load, pain, done }) {
+  const l = read('bp_pairs_fb').filter(r => !today(r.t)); l.push({ t: Date.now(), load, pain, done: done || 0 }); write('bp_pairs_fb', l, 200); return l;
+}
+export const pairsFeedback = () => read('bp_pairs_fb');

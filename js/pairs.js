@@ -193,7 +193,7 @@ export function wireSession(host) {
     sess.querySelector('[data-fb-tip]').textContent = feedbackTip(st.load, st.pain); };
   sess.addEventListener('click', e => {
     const d = e.target.closest('[data-done]');
-    if (d) { const id = d.dataset.done, i = st.done.indexOf(id); if (i < 0) st.done.push(id); else st.done.splice(i, 1); save(st); const was = !sess.querySelector('[data-fb]').hidden; paint();
+    if (d) { const id = d.dataset.done, i = st.done.indexOf(id); if (i < 0) st.done.push(id); else st.done.splice(i, 1); save(st); sess.dispatchEvent(new CustomEvent('bp-pairs-done', { bubbles: true, detail: { id, on: i < 0 } })); const was = !sess.querySelector('[data-fb]').hidden; paint();
       if (!was && !sess.querySelector('[data-fb]').hidden) sess.querySelector('[data-fb]').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); return; }
     const tb = e.target.closest('[data-timer]');
     if (tb) { if (tb._t) { clearInterval(tb._t); tb._t = null; tb.classList.remove('run'); tb.textContent = `Таймер ${tb.dataset.timer} с`; return; }
@@ -221,4 +221,12 @@ export function wireVideos(host) {
   if (!('IntersectionObserver' in window)) { vids.forEach(start); return; }
   const io = new IntersectionObserver(es => { for (const e of es) { const v = e.target.querySelector('video'); if (e.isIntersecting) start(v); else if (v.dataset.on) v.pause(); } }, { rootMargin: '200px 0px' });
   vids.forEach(v => io.observe(v.closest('.bp-v')));
+}
+// замеры для сравнения «первый тест → последний»: голова сбоку, перекосы и колени спереди и сзади
+const CH_KEYS = [['headForward', 'Голова впереди плеч'], ['shoulderTilt', 'Наклон плеч'], ['pelvicTilt', 'Наклон таза'], ['shoulderShift', 'Плечи от вертикали'], ['hipShift', 'Таз от вертикали'], ['kneeR', 'Правое колено'], ['kneeL', 'Левое колено']];
+/** Сравнение двух тестов осанки по фото: что ближе к норме больше чем на погрешность (better), дальше (worse) или так же. */
+export function quickChanges(a, b) {
+  return CH_KEYS.map(([k, n]) => { const x = metricOf(a.by, k), y = metricOf(b.by, k); if (!x || !y) return null;
+    const e = Math.max(x.err, y.err, 0.5), d = Math.abs(y.v) - Math.abs(x.v);
+    return { k, n, from: fmtN(x.v, x.unit), to: fmtN(y.v, y.unit), trend: d < -e ? 'better' : d > e ? 'worse' : 'same' }; }).filter(Boolean);
 }

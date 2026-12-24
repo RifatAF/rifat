@@ -1,5 +1,6 @@
 // BodyPassport web: тот же поток, тексты и дизайн, что в Android-версии.
 import { matte as isMatte } from './ds.js';
+import { quickLog, useKey } from './quicklog.js';
 import { backupSoon, restoreIfEmpty, downloadBackup, pickRestore } from './backup.js';
 import { stateScores, cnsDelta } from './muscle-logic.js';
 import { P, F, G, Movement, sideView, levelled, analyze, fmt, standSnapshot, sideSnapshot, features } from './analysis.js';
@@ -54,7 +55,7 @@ const REF = localStorage.getItem('bp_ref') || 'direct';
 const inCamp = (q.get('utm_campaign') || '').replace(/[^\w.-]/g, '').slice(0, 40);
 if (inCamp && !localStorage.getItem('bp_camp')) localStorage.setItem('bp_camp', inCamp);
 // данные клиента разделены по аккаунтам: у каждого входа свои результаты на этом устройстве
-const K = k => { const u = meSync(); return u && u.id ? k + ':' + u.id : k; };
+const K = k => { const u = meSync(); return u && u.id ? k + ':' + u.id : k; }; useKey(K);
 function claimLegacy() { const u = meSync(); if (!u || localStorage.getItem('bp_legacy_client')) return; localStorage.setItem('bp_legacy_client', u.id);
   for (const k of ['bp_tests', 'bp_profile', 'bp_done']) { const v = localStorage.getItem(k); if (v != null && localStorage.getItem(K(k)) == null) localStorage.setItem(K(k), v); localStorage.removeItem(k); } }
 window.addEventListener('bp-login', () => claimLegacy());
@@ -185,7 +186,7 @@ export function testKind(units) { const u = units || [], n = rowsOf(u).length;
   return (u.includes('thold') || u.includes('calf') ? 'Силовой' : u.includes('side') || u.includes('back') ? 'Полный' : 'Быстрый') + ' ' + n + '-фазный'; }
 export const testLabel = t => `${t.kind || testKind(t.protocol || Object.keys(t.moves || {}))} / ${new Date(t.started || t.date).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })}`;
 // ---------- 7.4.3. активность за 4 недели в виде сетки: столбцы — дни недели, строки — недели, цвет — минуты ----------
-export function doneMinutes(log) { const by = {}; for (const r of log) { const e = ex(r.id), d = new Date(r.t).toDateString(); by[d] = (by[d] || 0) + (e ? Math.max(10, e.durationSec) : 60) / 60; } return by; }
+export function doneMinutes(log) { const by = {}; for (const r of log) { const e = ex(r.id), d = new Date(r.t).toDateString(); by[d] = (by[d] || 0) + (e ? Math.max(10, e.durationSec) : /^pair:/.test(r.id) ? 120 : 60) / 60; } return by; }
 export function heatmap4w(by) {
   const now = new Date(); now.setHours(0, 0, 0, 0); const dow = (now.getDay() + 6) % 7, start = new Date(now - (dow + 21) * 864e5);
   const lvl = m => !m ? 0 : m < 5 ? 1 : m < 10 ? 2 : m < 20 ? 3 : 4, C4 = ['var(--surface-2)', '#CDEBD9', '#8FD3AE', '#22C55E', '#15803D'];
@@ -332,6 +333,8 @@ export function onboarding() {
   const self = (() => { try { return sessionStorage.getItem('bp_self'); } catch (e) { return null; } })();
   // новый дизайн (Apple Matte): старый экран «тест для себя» открывается только по приглашению клиента или в старом дизайне
   // (галочка «Новый дизайн» в «Администрировании»)
+  // прошел быстрый тест с сайта и вернулся (иконка на экране, обычная ссылка): сразу в свой кабинет, а не на лендинг для специалистов
+  if (!INV() && q.get('for') !== 'me' && quickLog().length && localStorage.getItem('bp_acc') !== 'pro' && !tests().length) return clientHome();
   if (!INV() && q.get('for') !== 'me' && (isMatte() || (!tests().length && !localStorage.getItem('bp_acc') && !self)))
     return import('./landing.js').then(m => m.landing({ onTry: () => openPro(), onLogin: () => openPro(), onSelf: () => { try { sessionStorage.setItem('bp_self', '1'); } catch (e) {} onboarding(); } }));
   go(`<div class="scr welcome fade">
@@ -340,7 +343,7 @@ export function onboarding() {
     <div class="pad welcome-txt"><div class="welcome-kicker">Паспорт вашего тела</div><h1>Проверьте, как вы двигаетесь, за&nbsp;4&nbsp;минуты</h1>
       <p>Камера телефона посмотрит на осанку и движения и подскажет, с чего начать. Видео не записывается и не покидает телефон.</p>
       ${INV() ? '' : `<div class="row" style="margin-top:18px;gap:10px"><img src="img/rifat.jpg" alt="Рифат Аюпов" width="36" height="36" style="border-radius:50%;object-fit:cover;flex:none;border:1.5px solid rgba(255,255,255,.4)"><div style="font-size:13px;line-height:1.35"><b style="font-weight:600;display:block">Методика Рифата Аюпова</b><span style="opacity:.7">кинезиотерапевт, биомеханик</span></div></div>`}</div>
-    <div class="dock dark-dock"><button class="btn white" id="next">Начать тест ${ic('arrow-right', 's')}</button><button class="btn ghost on-dark" id="mycab"${myReports().length || tests().length ? '' : ' hidden'}>${ic('user', 's')}Мой кабинет</button><button class="btn ghost on-dark" id="pro2">${ic('users', 's')}Кабинет специалиста</button></div></div>`);
+    <div class="dock dark-dock"><button class="btn white" id="next">Начать тест ${ic('arrow-right', 's')}</button><button class="btn ghost on-dark" id="mycab"${myReports().length || tests().length || quickLog().length ? '' : ' hidden'}>${ic('user', 's')}Мой кабинет</button><button class="btn ghost on-dark" id="pro2">${ic('users', 's')}Кабинет специалиста</button></div></div>`);
   // уже есть кабинет: вошедший специалист идет в свой кабинет, клиент с аккаунтом или тестами в свой
   // вход проверяем заново: запомненный ответ мог быть «не вошел» из-за сбоя сети при запуске
   $('#mycab').onclick = clientHome;
@@ -1879,7 +1882,8 @@ function askSheet(rep) {
     if (href) localStorage.setItem('bp_ask', href); else localStorage.removeItem('bp_ask'); inviteWelcome(); };
 }
 export function clientHome() {
-  track('client_home'); const all = tests(), last = all.at(-1), reps = myReports(), rep = reps.at(-1), inv = INV();
+  // ql: тесты осанки по фото (быстрый тест с сайта, js/quicklog.js): фигура, изменения и пары упражнений в этом же кабинете
+  track('client_home'); const ql = quickLog(), all = tests(), last = all.at(-1), reps = myReports(), rep = reps.at(-1), inv = INV();
   const fmtD = t => new Date(t).toLocaleDateString('ru', { day: 'numeric', month: 'long' });
   const spec = (rep && rep.author) || (inv && inv.s) || '', next = (rep && rep.next > Date.now() - 864e5 && rep.next) || (inv && inv.d) || 0;
   // упражнения: назначенные специалистом, иначе подобранные по последнему тесту
@@ -1916,9 +1920,9 @@ export function clientHome() {
     ? `<div class="row" style="gap:12px"><span style="flex:none;width:40px;height:40px;border-radius:50%;background:var(--ok-s);color:var(--ok-t);display:grid;place-items:center">${ic('check', 's')}</span><div><b style="font-size:17px">Занятие сделано</b><div class="sub" style="font-size:14px">${spec ? esc(spec) + ' видит отметку. ' : ''}Завтра продолжим${sk > 1 ? ` · ${sk} ${plural(sk, 'день', 'дня', 'дней')} подряд` : ''}</div></div></div>`
     : `<b style="font-size:18px">Занятие на сегодня · ${totalMin(exIds.map(ex))} мин</b>${ps ? `<div style="font-size:14px;font-weight:600">${weekLine(ps)}</div>` : ''}<div class="sub" style="font-size:14px;line-height:1.4">${exRowsN(exIds)} упр. Встаньте рядом с телефоном, голос подскажет, что делать${sk ? ` · ${sk} ${plural(sk, 'день', 'дня', 'дней')} подряд, не прерывайте` : ''}</div><button class="btn" id="ctoday">${ic('play', 's')}Начать занятие</button>`}</div>` : '';
   go(`<div class="scr fade" style="padding-bottom:110px"><div class="top-bar">${all.length ? `<button class="round" id="back" aria-label="Назад">${ic('chevron-left')}</button>` : ''}<span style="flex:1"></span><button class="round" id="cset" aria-label="Настройки">${ic('settings')}</button></div>
-   <div class="pad" style="padding-top:4px">${PROFILE() && PROFILE().name ? `<div class="eyebrow">${esc(PROFILE().name)}</div>` : ''}<h1 style="margin-top:6px">${rep && nameFirst(rep.name) ? esc(nameFirst(rep.name)) + ', ваш кабинет' : 'Мой прогресс'}</h1></div>
+   <div class="pad" style="padding-top:4px">${PROFILE() && PROFILE().name ? `<div class="eyebrow">${esc(PROFILE().name)}</div>` : ''}<h1 style="margin-top:6px">${rep && nameFirst(rep.name) ? esc(nameFirst(rep.name)) + ', ваш кабинет' : (ql.length && !all.length ? 'Мой кабинет' : 'Мой прогресс')}</h1></div>
    <div class="pad" style="display:flex;flex-direction:column;gap:var(--s3);margin-top:var(--s3)">
-    ${stepsCard}${todayCard}${planCard}${showSteps ? '' : clientInstallCard()}
+    ${stepsCard}${todayCard}${ql.length ? '<div id="qcab" style="display:flex;flex-direction:column;gap:var(--s3)"></div>' : ''}${planCard}${showSteps ? '' : clientInstallCard()}
     ${spec || next ? card('Мой специалист', `${spec ? `<div class="row" style="gap:12px"><span class="avatar">${esc(spec.slice(0, 1).toUpperCase())}</span><div style="flex:1;min-width:0"><b style="font-size:17px">${esc(spec)}</b>${rep && rep.contact ? `<div class="sub" style="font-size:14px;user-select:text">${esc(rep.contact)}</div>` : ''}</div></div>` : ''}
       ${next && !ps ? `<div class="row" style="gap:10px;font-size:15px">${ic('calendar', 's')}<span style="flex:1">Повторный тест</span><b>${fmtD(next)}</b></div>` : ''}
       ${rep && rep.focus.length ? `<div style="font-size:15px;line-height:1.45"><div class="sub" style="font-size:13px;margin-bottom:4px">Над чем работаем</div>${rep.focus.map(x => `<div>• ${esc(x)}</div>`).join('')}</div>` : ''}
@@ -1928,11 +1932,11 @@ export function clientHome() {
       ${assigned ? `<p class="sub" style="font-size:13px;line-height:1.45">Упражнения подобрал ваш специалист. Больно или сомневаетесь, можно ли вам упражнение, хотите добавить своё: не угадывайте, спросите его. Отметки занятий и боль до и после уходят только ему, зашифрованными.</p>${contactHref(rep.contact) || rep.box ? `<button class="btn line" id="cask">${ic('message-square', 's')}Написать специалисту</button>` : ''}` : ''}`) : ''}
     ${card('Занятия за 4 недели', `${heatmap4w(doneMinutes(JSON.parse(localStorage.getItem(K('bp_done')) || '[]')))}
       <div class="row" style="font-size:15px;gap:16px;flex-wrap:wrap"><span><b class="num">${st.activeDays || 0}</b> <span class="sub">дн. из 30</span></span>${st.avgPre != null && st.avgPost != null ? `<span><span class="sub">боль</span> <b class="num">${(+st.avgPre).toFixed(1)} → ${(+st.avgPost).toFixed(1)}</b></span>` : ''}</div>`)}
-    ${card('Мои изменения', `${delta ? `${baPeriods(all)}<div id="bahw">${baBlock('bah')}</div><div style="display:flex;flex-direction:column;gap:8px"><div class="sub" style="font-size:13px">Первый тест → последний</div>${delta}</div>` : ''}
+    ${all.length || !ql.length ? card('Мои изменения', `${delta ? `${baPeriods(all)}<div id="bahw">${baBlock('bah')}</div><div style="display:flex;flex-direction:column;gap:8px"><div class="sub" style="font-size:13px">Первый тест → последний</div>${delta}</div>` : ''}
       ${all.length ? `<div class="group">${all.slice().reverse().slice(0, 8).map(t => `<button class="row-link ctest" data-d="${t.date}"><span style="flex:1;text-align:left"><b style="font-weight:600">${fmtD(t.date)} · ${testLabel(t)}</b><small class="sub" style="display:block;font-size:13px">${zonesOf(t) ? zonesOf(t) + ' ' + plural3(zonesOf(t), 'зона требует', 'зоны требуют', 'зон требуют') + ' внимания' : 'без выраженных перекосов'}</small></span>${ic('chevron-right', 's chev')}</button>`).join('')}</div>` : '<p class="sub">Тестов пока нет.</p>'}
-      ${all.length === 1 ? '<p class="sub" style="font-size:14px">Пройдите тест еще раз через 3–4 недели, и здесь появится сравнение.</p>' : ''}`)}
+      ${all.length === 1 ? '<p class="sub" style="font-size:14px">Пройдите тест еще раз через 3–4 недели, и здесь появится сравнение.</p>' : ''}`) : ''}
     ${reps.length ? card('Отчеты специалиста', `<div class="group">${reps.slice().reverse().map(r => `<button class="row-link crep" data-c="${esc(r.code)}">${ic('file-text', 's')}<span style="flex:1;text-align:left">${esc(r.date || fmtD(r.at))}<small class="sub" style="display:block;font-size:13px">${esc(r.author)}</small></span>${ic('chevron-right', 's chev')}</button>`).join('')}</div>`) : ''}
-   </div><div class="dock"${assigned && !all.length ? ' style="display:none"' : ''}><button class="btn${exIds.length ? ' line' : ''}" id="ctest">${ic('rotate-ccw', 's')}Пройти тест${all.length ? ' снова' : ''}</button>${all.length ? clientNav('cab') : ''}</div></div>`);
+   </div><div class="dock"${assigned && !all.length ? ' style="display:none"' : ''}><button class="btn${exIds.length ? ' line' : ''}" id="ctest">${ic('rotate-ccw', 's')}${!all.length && ql.length ? 'Пройти тест осанки снова' : 'Пройти тест' + (all.length ? ' снова' : '')}</button>${all.length ? clientNav('cab') : ''}</div></div>`);
   if ($('#back')) $('#back').onclick = map; $('#cset').onclick = settings;
   const repLink = rep ? location.origin + '/#rep=' + rep.code : location.origin;
   app.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { const st = b.dataset.step; track('client_step', { c: st }, false);
@@ -1946,7 +1950,8 @@ export function clientHome() {
   app.querySelectorAll('.cex').forEach(b => b.onclick = () => workout([b.dataset.id]));
   app.querySelectorAll('.ctest').forEach(b => b.onclick = () => { SHOW_T = +b.dataset.d; map(); });
   app.querySelectorAll('.crep').forEach(b => b.onclick = () => reportView(b.dataset.c));
-  $('#ctest').onclick = () => { SHOW_T = null; again(); }; bindClientInstall(location.origin + (rep ? '/#rep=' + rep.code : '/'), clientHome); bindClientNav();
+  $('#ctest').onclick = () => { SHOW_T = null; if (!all.length && ql.length) return import('./quick.js').then(m => m.publicTest()).catch(e => toast('Не открылось: ' + e.message)); again(); };
+  if (ql.length) import('./quick.js').then(m => m.mountQuickCab($('#qcab'), ql)).catch(() => { const b = $('#qcab'); if (b) b.remove(); }); bindClientInstall(location.origin + (rep ? '/#rep=' + rep.code : '/'), clientHome); bindClientNav();
   if (delta && $('#bah')) { bindBa('bah', all[0], last);
     // период сравнения: после последнего комплекса (прошлый тест), неделя, месяц, все время
     app.querySelectorAll('.bap button').forEach(b => b.onclick = () => { const base = periodBase(all, b.dataset.p); if (!base) return;
