@@ -144,7 +144,8 @@ export async function playPairs(sess, n = 0) {
     const nx = box.querySelector('[data-next]'); if (nx) nx.onclick = () => next(false);
     const pv = box.querySelector('[data-prev]'); if (pv) pv.onclick = prev;
     const d3 = box.querySelector('[data-3d]'); if (d3) d3.onclick = () => { const was = paused; if (!was) pause(true); track('move3d', { c: items[i].id }, false);
-      import('./move3d.js').then(m => m.openMove3d(items[i].id, items[i].card, () => { if (!was && !finished && box.isConnected) pause(false); })).catch(() => {}); };
+      const back = () => { if (!was && !finished && box.isConnected) pause(false); };
+      import('./move3d.js').then(m => m.openMove3d(items[i].id, items[i].card, back)).catch(() => { back(); note('3D не открылось: проверьте интернет.'); }); };
     const pa = box.querySelector('[data-pause]'); if (pa) pa.onclick = () => pause();
   }
   document.addEventListener('keydown', keys);

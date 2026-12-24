@@ -229,7 +229,7 @@ export function wireVideos(host) {
   // 3D-просмотр грузится только по нажатию (js/move3d.js), ролики на это время ставим на паузу
   host.addEventListener('click', e => { const b = e.target.closest('[data-m3]'); if (!b || !T) return; const id = b.dataset.m3;
     host.querySelectorAll('.bp-v video').forEach(v => v.pause()); import('./track.js').then(m => m.track('move3d', { c: id }, false)).catch(() => {});
-    import('./move3d.js').then(m => m.openMove3d(id, T.cards[id], () => host.querySelectorAll('.bp-v video').forEach(v => { const r = v.getBoundingClientRect(); if (v.dataset.on && !v.dataset.user && r.bottom > 0 && r.top < innerHeight) v.play().catch(() => {}); }))).catch(() => {}); });
+    import('./move3d.js').then(m => m.openMove3d(id, T.cards[id], () => host.querySelectorAll('.bp-v video').forEach(v => { const r = v.getBoundingClientRect(); if (v.dataset.on && !v.dataset.user && r.bottom > 0 && r.top < innerHeight) v.play().catch(() => {}); }))).catch(() => { b.textContent = '3D не открылось: проверьте интернет'; setTimeout(() => { b.textContent = 'Рассмотреть в 3D'; }, 4000); }); });
   const vids = [...host.querySelectorAll('.bp-v video[data-src]')];
   const mark = (id, txt) => host.querySelectorAll(`[data-vfile="${id}"] span`).forEach(s => { s.textContent = txt; });
   const start = v => { if (v.dataset.on) return v.paused && !v.dataset.user && v.play().catch(() => {}); v.dataset.on = '1';
