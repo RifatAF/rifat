@@ -113,3 +113,21 @@ test('блок тренировки: кнопка занятия с голосо
   const raw = html.match(/data-plan="([^"]+)"/)[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&');
   const plan = JSON.parse(raw); assert.ok(plan[0].ids.length >= 2); assert.ok(plan[0].ids.every(id => T.cards[id]));
 });
+
+test('слабая сторона в занятии: голос и время по ней, смена стороны после слабой', async () => {
+  const { voiceDose, cardSec, switchAt, voiceIntro, pairPhrases } = await import('../js/pairs.js');
+  assert.equal(voiceDose(T.cards.ball_quad, 'LEFT'), 'Слева 60 секунд, справа 30 секунд.');
+  assert.equal(voiceDose(T.cards.pec_wall_stretch, 'RIGHT'), 'Справа 2 раза по 30 секунд, слева 1 раз, 30 секунд.');
+  assert.equal(voiceDose(T.cards.ball_quad), '60 секунд на сторону.');
+  assert.equal(cardSec(T.cards.ball_quad, 'LEFT'), 60 + 30 + 20); assert.equal(switchAt(T.cards.ball_quad, 'LEFT'), 80);
+  assert.equal(switchAt(T.cards.glute_bridge, 'LEFT'), 0);
+  const ph = pairPhrases(T); for (const sd of ['LEFT', 'RIGHT']) assert.ok(voiceIntro(T.cards.clamshell, 1, 2, sd).slice(1).every(x => ph.includes(x)), sd);
+});
+
+test('отметки дня привязаны к аккаунту', async () => {
+  const mem = new Map(); globalThis.localStorage = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
+  const { usePairsKey, dayState, saveDayState } = await import('../js/pairs.js');
+  usePairsKey(k => k + ':a'); saveDayState({ done: ['ball_quad'] });
+  usePairsKey(k => k + ':b'); assert.deepEqual(dayState().done, []);
+  usePairsKey(k => k + ':a'); assert.deepEqual(dayState().done, ['ball_quad']); usePairsKey(k => k);
+});

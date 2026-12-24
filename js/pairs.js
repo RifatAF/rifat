@@ -163,13 +163,13 @@ export function pairsSection(list, { day = 0, t = T } = {}) {
     <h2 style="font-size:24px;line-height:1.2;margin-top:6px">Сначала расслабляем, потом укрепляем</h2>
     <p class="sub" style="font-size:15px;line-height:1.45;margin-top:6px">Понадобится: ${esc(r.equipment || 'пол, стена, теннисный мяч, полотенце')}.</p>
     <div class="bp-pr-prog" aria-live="polite"><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600"><span data-prog>Сделано 0 из ${n}</span><span class="sub" data-prog-hint>Нажимайте «Сделано» после упражнения</span></div><div class="bp-pr-bar"><i></i></div></div>
-    <button type="button" class="bp-pr-go" data-play="0">▶ Начать занятие с голосом · ${Math.max(1, Math.round(pairIds(today[0]).reduce((a, id) => a + cardSec(t.cards[id]), 0) / 60))} мин</button>
+    <button type="button" class="bp-pr-go" data-play="0">▶ Начать занятие с голосом · ${Math.max(1, Math.round(pairIds(today[0]).reduce((a, id) => a + cardSec(t.cards[id], today[0].side), 0) / 60))} мин</button>
     ${pairHtml(today[0], 0, t)}
     <div class="bp-pr-fb" data-fb hidden><div style="font-size:19px;font-weight:700">Готово, тренировка на сегодня сделана</div>
       <div class="bp-pr-row">Как было по нагрузке?</div><div class="bp-pr-opts" data-q="load">${['Легко', 'В самый раз', 'Тяжело'].map(x => `<button type="button" class="bp-pr-btn" aria-pressed="false" data-a="${x}">${x}</button>`).join('')}</div>
       <div class="bp-pr-row">Был дискомфорт или боль?</div><div class="bp-pr-opts" data-q="pain">${['Нет', 'Немного', 'Сильный'].map(x => `<button type="button" class="bp-pr-btn" aria-pressed="false" data-a="${x}">${x}</button>`).join('')}</div>
       <div class="bp-pr-row" data-fb-tip></div></div>
-    ${today[1] ? `<details class="bp-pr-more"><summary>Есть ещё 5 минут? Вторая пара: ${esc(today[1].zone.title.toLowerCase())}</summary><button type="button" class="bp-pr-go" data-play="1">▶ Вторая пара с голосом · ${Math.max(1, Math.round(pairIds(today[1]).reduce((a, id) => a + cardSec(t.cards[id]), 0) / 60))} мин</button>${pairHtml(today[1], 0, t)}</details>` : ''}</div>`;
+    ${today[1] ? `<details class="bp-pr-more"><summary>Есть ещё 5 минут? Вторая пара: ${esc(today[1].zone.title.toLowerCase())}</summary><button type="button" class="bp-pr-go" data-play="1">▶ Вторая пара с голосом · ${Math.max(1, Math.round(pairIds(today[1]).reduce((a, id) => a + cardSec(t.cards[id], today[1].side), 0) / 60))} мин</button>${pairHtml(today[1], 0, t)}</details>` : ''}</div>`;
 }
 /** Совет после ответов: сильная боль важнее нагрузки. */
 export function feedbackTip(load, pain) {
@@ -179,7 +179,9 @@ export function feedbackTip(load, pain) {
   if (load) return 'Хорошая нагрузка. Завтра повторите эту же пару.';
   return '';
 }
-const dayKey = () => { const d = new Date(); return `bp_pairs_${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+// ключ дня с id аккаунта (app.js передает свой K() через usePairsKey): на общем телефоне у каждого свои отметки
+let KEY = k => k; export const usePairsKey = fn => { KEY = fn; };
+const dayKey = () => { const d = new Date(); return KEY(`bp_pairs_${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`); };
 const load = () => { try { return JSON.parse(localStorage.getItem(dayKey()) || '{}'); } catch (e) { return {}; } };
 const save = v => { try { localStorage.setItem(dayKey(), JSON.stringify(v)); } catch (e) {} };
 /** Состояние тренировки за сегодня ({ done, load, pain }): общее для списка карточек и занятия по экранам (js/pairplayer.js). */
@@ -243,7 +245,8 @@ export function quickChanges(a, b) {
     return { k, n, from: fmtN(x.v, x.unit), to: fmtN(y.v, y.unit), trend: d < -e ? 'better' : d > e ? 'worse' : 'same' }; }).filter(Boolean);
 }
 /** Примерная длительность упражнения в секундах по дозировке (подходы, повторы, удержания, обе стороны) плюс 20 с на подготовку. */
-export function cardSec(card) {
+export function cardSec(card, side = null) {
+  if (asym(card, side)) return Math.max(45, Math.min(300, Math.round(shortSec(card.weakDose) + shortSec(card.otherDose) + 20)));
   const d = String((card && card.dose) || '').toLowerCase(), both = /на сторону/.test(d) ? 2 : 1, cl = x => Math.max(45, Math.min(300, Math.round(x)));
   let m = d.match(/(\d+)\s*подход\S*\s*по\s*(\d+)\s*раз/); if (m) return cl(+m[1] * +m[2] * 3 * both + 30 * (+m[1] - 1) + 20);
   m = d.match(/(\d+)\s*раз\S*\s*по\s*(\d+)\s*сек/); if (m) return cl(+m[1] * (+m[2] + 5) * both + 20);
@@ -251,14 +254,31 @@ export function cardSec(card) {
   m = d.match(/(\d+)\s*сек/); if (m) return cl(+m[1] * both + 20);
   return 120;
 }
+// короткая дозировка слабой и другой стороны: «60 с», «2 × 30 с», «2 × 15» (подходы по 15 раз)
+function shortSec(x) { const t = String(x || ''); let m = t.match(/(\d+)\s*×\s*(\d+)\s*с/); if (m) return +m[1] * +m[2];
+  m = t.match(/(\d+)\s*×\s*(\d+)/); if (m) return +m[1] * +m[2] * 3 + 30 * (+m[1] - 1); m = t.match(/(\d+)\s*с/); return m ? +m[1] : 30; }
 /** Упражнение на обе стороны: на середине времени голос просит сменить сторону. */
 export const twoSides = card => /на сторону|слева и справа/i.test(String((card && card.dose) || ''));
+function asym(card, side) { return !!(side && card && card.sided && card.weakDose && card.otherDose); }
+/** Через сколько секунд от начала голос просит сменить сторону: после слабой стороны, иначе на середине; 0 — не нужно. */
+export function switchAt(card, side = null) { if (asym(card, side)) return 20 + shortSec(card.weakDose); return twoSides(card) ? Math.floor(cardSec(card) / 2) : 0; }
+const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? b : c;
+/** «2 × 30 с» → «2 раза по 30 секунд», «60 с» → «60 секунд», «1 × 15» → «1 подход, 15 раз»: так дозировку читает голос. */
+export function spokenDose(x) { const t = String(x || ''), sec = n => `${n} ${plural(+n, 'секунда', 'секунды', 'секунд')}`;
+  let m = t.match(/(\d+)\s*×\s*(\d+)\s*с/); if (m) return +m[1] === 1 ? `1 раз, ${sec(m[2])}` : `${m[1]} ${plural(+m[1], 'раз', 'раза', 'раз')} по ${sec(m[2])}`;
+  m = t.match(/(\d+)\s*×\s*(\d+)/); if (m) return +m[1] === 1 ? `1 подход, ${m[2]} раз` : `${m[1]} ${plural(+m[1], 'подход', 'подхода', 'подходов')} по ${m[2]} раз`;
+  m = t.match(/(\d+)\s*с/); return m ? sec(m[1]) : t; }
+const SIDE_LOW = { RIGHT: 'справа', LEFT: 'слева' };
+/** Дозировка для голоса: со слабой стороны больше («Справа 2 раза по 30 секунд, слева 1 раз, 30 секунд.»). */
+export function voiceDose(card, side = null) { if (!asym(card, side)) return dot(card.dose); const other = side === 'RIGHT' ? 'LEFT' : 'RIGHT';
+  return `${SIDE_RU[side]} ${spokenDose(card.weakDose)}, ${SIDE_LOW[other]} ${spokenDose(card.otherDose)}.`; }
 // Фразы голосового помощника. Записи делает сборка (scripts/fetch-assets.mjs, голос DmitryNeural): строки здесь и при озвучке
 // должны совпадать символ в символ. Ни одна фраза не содержит «дальше» и «далее»: эти слова слушает голосовое управление.
 export const VOICE = {
   num: (n, m) => `Упражнение ${n} из ${m}.`,
   pace: 'Делайте спокойно, в своём темпе. Я подскажу, когда закончить.',
   side: 'Половина времени. Смените сторону.',
+  swap: 'Смените сторону.',
   ten: 'Ещё десять секунд.',
   next: 'Хорошо. Переходим к следующему упражнению.',
   end: 'Занятие закончено. Отметьте, как было по нагрузке.',
@@ -267,12 +287,12 @@ export const VOICE = {
 };
 const dot = x => { const t = String(x || '').trim(); return !t ? '' : /[.!?…]$/.test(t) ? t : t + '.'; };
 /** Что голос говорит в начале упражнения: номер, название, дозировка, шаги, темп. */
-export function voiceIntro(card, n, m) { return [VOICE.num(n, m), dot(card.title), dot(card.dose), ...(card.steps || []).slice(0, 3).map(dot), VOICE.pace].filter(Boolean); }
+export function voiceIntro(card, n, m, side = null) { return [VOICE.num(n, m), dot(card.title), voiceDose(card, side), ...(card.steps || []).slice(0, 3).map(dot), VOICE.pace].filter(Boolean); }
 /** Все фразы помощника для озвучки при сборке. */
 export function pairPhrases(t = T) {
   if (!t) return []; const out = new Set(Object.values(VOICE).filter(x => typeof x === 'string'));
   for (let m = 1; m <= 6; m++) for (let n = 1; n <= m; n++) out.add(VOICE.num(n, m));
-  for (const c of Object.values(t.cards || {})) voiceIntro(c, 1, 1).slice(1).forEach(x => out.add(x));
+  for (const c of Object.values(t.cards || {})) for (const sd of [null, 'RIGHT', 'LEFT']) voiceIntro(c, 1, 1, sd).slice(1).forEach(x => out.add(x));
   return [...out];
 }
 

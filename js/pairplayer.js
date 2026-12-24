@@ -1,7 +1,7 @@
 // Занятие по экранам: одно упражнение на экран, голос ведет по шагам в спокойном темпе, по времени упражнения экран
 // сам переходит к следующему. «Далее» на экране или слово «дальше» вслух (где браузер умеет распознавать речь).
 // Состояние дня общее со списком карточек (js/pairs.js): отметки «Сделано» и ответы после занятия видны и там.
-import { loadPairs, cardSec, twoSides, voiceIntro, VOICE, doseText, videoSrc, posterSrc, feedbackTip, dayState, saveDayState } from './pairs.js';
+import { loadPairs, cardSec, switchAt, voiceIntro, VOICE, doseText, videoSrc, posterSrc, feedbackTip, dayState, saveDayState } from './pairs.js';
 import { voice } from './core.js';
 import { track } from './track.js';
 
@@ -59,7 +59,7 @@ export async function playPairs(sess, n = 0) {
     ${SR ? `<button class="bp-pp-ic" data-mic aria-pressed="${listen}" aria-label="Управление голосом: скажите «дальше»">🎤</button>` : ''}</div>`;
 
   function screen(lead = []) {
-    const { id, card, side } = items[i]; total = left = cardSec(card); halfSaid = tenSaid = false; paused = false;
+    const { id, card, side } = items[i]; total = left = cardSec(card, side); halfSaid = tenSaid = false; paused = false;
     box.innerHTML = `${top()}<div class="bp-pp-body">
       <div class="bp-pp-media">${card.noClip ? `<div class="nc">Видео этого упражнения скоро будет.<br>Слушайте подсказки и смотрите шаги ниже.</div>`
         : `<video src="${esc(videoSrc(id, card))}" poster="${esc(posterSrc(id, card))}" muted loop playsinline autoplay aria-hidden="true"></video>`}</div>
@@ -76,14 +76,15 @@ export async function playPairs(sess, n = 0) {
         <div class="bp-pp-mic" data-micnote>${listen ? 'Слушаю: скажите «дальше», «назад» или «пауза».' : ''}</div></div>`;
     wire();
     const v = box.querySelector('video'); if (v) v.play().catch(() => {});
-    const lis = [...box.querySelectorAll('.bp-pp-steps li')], lines = [...lead, ...voiceIntro(card, i + 1, M)];
+    const lis = [...box.querySelectorAll('.bp-pp-steps li')], lines = [...lead, ...voiceIntro(card, i + 1, M, side)];
     speakSeq(lines, k => { const s = k - 3 - lead.length; lis.forEach((li, j) => li.classList.toggle('now', j === s)); }).then(ok => { if (ok) lis.forEach(li => li.classList.remove('now')); });
     clearInterval(tick); tick = setInterval(step, 1000); paint();
   }
   function paint() { const l = box.querySelector('[data-left]'), b = box.querySelector('[data-bar]'); if (l) l.textContent = mmss(left); if (b) b.style.width = `${Math.round((1 - left / total) * 100)}%`; }
   function step() {
-    if (paused || finished) return; left--; paint(); const card = items[i].card;
-    if (!halfSaid && twoSides(card) && left <= Math.floor(total / 2)) { halfSaid = true; hush(); cue(VOICE.side); voice.say(VOICE.side); }
+    if (paused || finished) return; left--; paint(); const { card, side } = items[i], at = switchAt(card, side);
+    // смена стороны: после слабой стороны, если она ведущая, иначе на середине времени
+    if (!halfSaid && at && total - left >= at) { halfSaid = true; const ph = card.sided && side && card.weakDose ? VOICE.swap : VOICE.side; hush(); cue(ph); voice.say(ph); }
     if (!tenSaid && total > 40 && left === 10) { tenSaid = true; hush(); cue(VOICE.ten); voice.say(VOICE.ten); }
     if (left <= 0) next(true);
   }

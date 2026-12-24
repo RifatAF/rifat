@@ -1,6 +1,7 @@
 // BodyPassport web: тот же поток, тексты и дизайн, что в Android-версии.
 import { matte as isMatte } from './ds.js';
 import { quickLog, useKey } from './quicklog.js';
+import { usePairsKey } from './pairs.js';
 import { backupSoon, restoreIfEmpty, downloadBackup, pickRestore } from './backup.js';
 import { stateScores, cnsDelta } from './muscle-logic.js';
 import { P, F, G, Movement, sideView, levelled, analyze, fmt, standSnapshot, sideSnapshot, features } from './analysis.js';
@@ -55,9 +56,9 @@ const REF = localStorage.getItem('bp_ref') || 'direct';
 const inCamp = (q.get('utm_campaign') || '').replace(/[^\w.-]/g, '').slice(0, 40);
 if (inCamp && !localStorage.getItem('bp_camp')) localStorage.setItem('bp_camp', inCamp);
 // данные клиента разделены по аккаунтам: у каждого входа свои результаты на этом устройстве
-const K = k => { const u = meSync(); return u && u.id ? k + ':' + u.id : k; }; useKey(K);
+const K = k => { const u = meSync(); return u && u.id ? k + ':' + u.id : k; }; useKey(K); usePairsKey(K);
 function claimLegacy() { const u = meSync(); if (!u || localStorage.getItem('bp_legacy_client')) return; localStorage.setItem('bp_legacy_client', u.id);
-  for (const k of ['bp_tests', 'bp_profile', 'bp_done']) { const v = localStorage.getItem(k); if (v != null && localStorage.getItem(K(k)) == null) localStorage.setItem(K(k), v); localStorage.removeItem(k); } }
+  for (const k of ['bp_tests', 'bp_profile', 'bp_done', 'bp_quick', 'bp_pairs_fb']) { const v = localStorage.getItem(k); if (v != null && localStorage.getItem(K(k)) == null) localStorage.setItem(K(k), v); localStorage.removeItem(k); } }
 window.addEventListener('bp-login', () => claimLegacy());
 const tests = () => JSON.parse(localStorage.getItem(K('bp_tests')) || '[]');
 const saveTest = t => { const a = tests(); a.push(t); localStorage.setItem(K('bp_tests'), JSON.stringify(a.slice(-20))); backupSoon(); };
