@@ -1,5 +1,6 @@
 // BodyPassport web: тот же поток, тексты и дизайн, что в Android-версии.
 import { matte as isMatte } from './ds.js';
+import { quickLog, useKey } from './quicklog.js';
 import { backupSoon, restoreIfEmpty, downloadBackup, pickRestore } from './backup.js';
 import { stateScores, cnsDelta } from './muscle-logic.js';
 import { P, F, G, Movement, sideView, levelled, analyze, fmt, standSnapshot, sideSnapshot, features } from './analysis.js';
@@ -11,7 +12,7 @@ import { calibReport, reportCSV, caseLines, RES_NAMES, learnWeights } from './ca
 import { RULE_NAMES } from './evidence.js';
 import { applyRuleWeights } from './core.js';
 import { configSync, ensureLogin, linkConsent, linkConsentOk, safetyOk, safetyScreen, getMe, meSync, tgWebLogin, mailLinkLogin, logout, deleteAccount, betaUsers, providers, config, setAppMode, setCalibMode, calibOn } from './auth.js';
-import { exFigure, hasFigure } from './exfig.js';
+// рисованные фигуры упражнений (exfig.js) Рифат отверг 23.12.2026: в списках и плеере упражнений их больше нет
 import { testDemo } from './testdemo.js';
 import { coachPlan, coachSec, cuesOf, PH, REST_NEXT, REST_SIDE, exName } from './coach.js';
 import { painWord, PAIN_SCALE } from './vas.js';
@@ -54,7 +55,7 @@ const REF = localStorage.getItem('bp_ref') || 'direct';
 const inCamp = (q.get('utm_campaign') || '').replace(/[^\w.-]/g, '').slice(0, 40);
 if (inCamp && !localStorage.getItem('bp_camp')) localStorage.setItem('bp_camp', inCamp);
 // данные клиента разделены по аккаунтам: у каждого входа свои результаты на этом устройстве
-const K = k => { const u = meSync(); return u && u.id ? k + ':' + u.id : k; };
+const K = k => { const u = meSync(); return u && u.id ? k + ':' + u.id : k; }; useKey(K);
 function claimLegacy() { const u = meSync(); if (!u || localStorage.getItem('bp_legacy_client')) return; localStorage.setItem('bp_legacy_client', u.id);
   for (const k of ['bp_tests', 'bp_profile', 'bp_done']) { const v = localStorage.getItem(k); if (v != null && localStorage.getItem(K(k)) == null) localStorage.setItem(K(k), v); localStorage.removeItem(k); } }
 window.addEventListener('bp-login', () => claimLegacy());
@@ -185,7 +186,7 @@ export function testKind(units) { const u = units || [], n = rowsOf(u).length;
   return (u.includes('thold') || u.includes('calf') ? 'Силовой' : u.includes('side') || u.includes('back') ? 'Полный' : 'Быстрый') + ' ' + n + '-фазный'; }
 export const testLabel = t => `${t.kind || testKind(t.protocol || Object.keys(t.moves || {}))} / ${new Date(t.started || t.date).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })}`;
 // ---------- 7.4.3. активность за 4 недели в виде сетки: столбцы — дни недели, строки — недели, цвет — минуты ----------
-export function doneMinutes(log) { const by = {}; for (const r of log) { const e = ex(r.id), d = new Date(r.t).toDateString(); by[d] = (by[d] || 0) + (e ? Math.max(10, e.durationSec) : 60) / 60; } return by; }
+export function doneMinutes(log) { const by = {}; for (const r of log) { const e = ex(r.id), d = new Date(r.t).toDateString(); by[d] = (by[d] || 0) + (e ? Math.max(10, e.durationSec) : /^pair:/.test(r.id) ? 120 : 60) / 60; } return by; }
 export function heatmap4w(by) {
   const now = new Date(); now.setHours(0, 0, 0, 0); const dow = (now.getDay() + 6) % 7, start = new Date(now - (dow + 21) * 864e5);
   const lvl = m => !m ? 0 : m < 5 ? 1 : m < 10 ? 2 : m < 20 ? 3 : 4, C4 = ['var(--surface-2)', '#CDEBD9', '#8FD3AE', '#22C55E', '#15803D'];
@@ -332,6 +333,8 @@ export function onboarding() {
   const self = (() => { try { return sessionStorage.getItem('bp_self'); } catch (e) { return null; } })();
   // новый дизайн (Apple Matte): старый экран «тест для себя» открывается только по приглашению клиента или в старом дизайне
   // (галочка «Новый дизайн» в «Администрировании»)
+  // прошел быстрый тест с сайта и вернулся (иконка на экране, обычная ссылка): сразу в свой кабинет, а не на лендинг для специалистов
+  if (!INV() && q.get('for') !== 'me' && quickLog().length && localStorage.getItem('bp_acc') !== 'pro' && !tests().length) return clientHome();
   if (!INV() && q.get('for') !== 'me' && (isMatte() || (!tests().length && !localStorage.getItem('bp_acc') && !self)))
     return import('./landing.js').then(m => m.landing({ onTry: () => openPro(), onLogin: () => openPro(), onSelf: () => { try { sessionStorage.setItem('bp_self', '1'); } catch (e) {} onboarding(); } }));
   go(`<div class="scr welcome fade">
@@ -340,7 +343,7 @@ export function onboarding() {
     <div class="pad welcome-txt"><div class="welcome-kicker">Паспорт вашего тела</div><h1>Проверьте, как вы двигаетесь, за&nbsp;4&nbsp;минуты</h1>
       <p>Камера телефона посмотрит на осанку и движения и подскажет, с чего начать. Видео не записывается и не покидает телефон.</p>
       ${INV() ? '' : `<div class="row" style="margin-top:18px;gap:10px"><img src="img/rifat.jpg" alt="Рифат Аюпов" width="36" height="36" style="border-radius:50%;object-fit:cover;flex:none;border:1.5px solid rgba(255,255,255,.4)"><div style="font-size:13px;line-height:1.35"><b style="font-weight:600;display:block">Методика Рифата Аюпова</b><span style="opacity:.7">кинезиотерапевт, биомеханик</span></div></div>`}</div>
-    <div class="dock dark-dock"><button class="btn white" id="next">Начать тест ${ic('arrow-right', 's')}</button><button class="btn ghost on-dark" id="mycab"${myReports().length || tests().length ? '' : ' hidden'}>${ic('user', 's')}Мой кабинет</button><button class="btn ghost on-dark" id="pro2">${ic('users', 's')}Кабинет специалиста</button></div></div>`);
+    <div class="dock dark-dock"><button class="btn white" id="next">Начать тест ${ic('arrow-right', 's')}</button><button class="btn ghost on-dark" id="mycab"${myReports().length || tests().length || quickLog().length ? '' : ' hidden'}>${ic('user', 's')}Мой кабинет</button><button class="btn ghost on-dark" id="pro2">${ic('users', 's')}Кабинет специалиста</button></div></div>`);
   // уже есть кабинет: вошедший специалист идет в свой кабинет, клиент с аккаунтом или тестами в свой
   // вход проверяем заново: запомненный ответ мог быть «не вошел» из-за сбоя сети при запуске
   $('#mycab').onclick = clientHome;
@@ -1252,7 +1255,7 @@ function taskCards(top) {
       <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:${TONE_TEXT_HEX[x.k]}">${TONE[x.k][4]}</div>
         <div style="font-size:18px;font-weight:700;line-height:1.25;margin-top:2px">${esc(x.what)}</div>
         <div style="font-size:13px;color:var(--sub);line-height:1.4;margin-top:4px">${VERB_WHY[x.k]}</div>
-        ${exs.length ? `<div style="display:flex;gap:8px;margin-top:10px">${exs.map(id => `<button class="tex" data-id="${id}" style="flex:0 0 calc(50% - 4px);min-width:0;border:0;background:var(--surface-2);border-radius:12px;padding:4px 4px 6px;font:inherit;color:inherit;cursor:pointer;text-align:center">${hasFigure(id) ? exFigure(id) : `<span class="round" style="margin:6px auto;background:var(--surface)">${ic('play', 's')}</span>`}<span style="display:block;font-size:12px;line-height:1.25;margin-top:2px">${esc(exLabel(ex(id)))}</span></button>`).join('')}</div>` : ''}</div></div>`; }).join('')}</div>`;
+        ${exs.length ? `<div style="display:flex;gap:8px;margin-top:10px">${exs.map(id => `<button class="tex" data-id="${id}" style="flex:0 0 calc(50% - 4px);min-width:0;border:0;background:var(--surface-2);border-radius:12px;padding:4px 4px 6px;font:inherit;color:inherit;cursor:pointer;text-align:center"><span class="round" style="margin:6px auto;background:var(--surface)">${ic('play', 's')}</span><span style="display:block;font-size:12px;line-height:1.25;margin-top:2px">${esc(exLabel(ex(id)))}</span></button>`).join('')}</div>` : ''}</div></div>`; }).join('')}</div>`;
 }
 function bindTaskCards(top, a, all) {
   const v = tasksOf(top);
@@ -1561,7 +1564,7 @@ export function muscle(key) {
     ${stages.map((st, i) => `<div class="row" style="margin-top:8px"><span class="step-n" style="font-size:14px">${String(i + 1).padStart(2, '0')}</span><b style="font-size:18px">${st[0]}</b></div>
       ${st[1] ? `<p class="sub" style="font-size:14px">${st[1]}</p>` : ''}
       ${st[2] ? `<div class="card"><b>Самомассаж</b>${m.tool ? ` <span class="pill" style="min-height:28px;font-size:12px">${m.tool}</span>` : ''}<p style="font-size:15px;line-height:1.45;margin-top:6px">${st[2]}</p></div>` : ''}
-      ${st[3].map(id => { const e = ex(id); n++; return `<div class="list-item exr" data-id="${id}">${hasFigure(id) ? `<span style="width:76px;flex:none;background:var(--surface-2);border-radius:12px;padding:2px">${exFigure(id)}</span>` : `<span class="round" style="background:var(--surface-2);flex:none">${ic('play', 's')}</span>`}<div style="flex:1"><b style="font-size:16px">${exLabel(e)}</b><div class="sub" style="font-size:13px">${[e.dose, e.durationSec + ' с'].filter(Boolean).join(' · ')}</div></div><span class="step-n">${n}</span></div>`; }).join('')}`).join('')}
+      ${st[3].map(id => { const e = ex(id); n++; return `<div class="list-item exr" data-id="${id}"><span class="round" style="background:var(--surface-2);flex:none">${ic('play', 's')}</span><div style="flex:1"><b style="font-size:16px">${exLabel(e)}</b><div class="sub" style="font-size:13px">${[e.dose, e.durationSec + ' с'].filter(Boolean).join(' · ')}</div></div><span class="step-n">${n}</span></div>`; }).join('')}`).join('')}
     ${INV() ? '' : `<a class="row-link" href="${CONSULT_URL}" target="_blank" rel="noopener" data-consult="plan" style="color:var(--focus);font-weight:600"><span>Разобрать вместе с автором методики · $9</span>${ic('chevron-right', 's')}</a>`}
    </div>${all.length ? `<div class="dock"><button class="btn" id="go">${ic('play', 's')}Начать комплекс · ${totalMin(all.map(ex))} мин</button></div>` : ''}</div>`);
   const rs = Object.fromEntries(all.map(id => [id, reason]));
@@ -1608,10 +1611,10 @@ export async function workout(ids, reasons = {}) {
       <h1 style="color:#fff;margin-top:8px">${e.title.split(' (')[0]}</h1>
       ${exSide(e) ? `<div style="display:inline-block;align-self:flex-start;width:fit-content;margin-top:8px;padding:6px 12px;border-radius:999px;background:var(--signal);color:var(--cam-bg,#0B1B3B);font-weight:700;font-size:15px">${exSide(e) === 'слева' ? 'Левая сторона' : 'Правая сторона'}</div>` : ''}
       <div class="row" style="gap:6px;margin-top:12px;flex-wrap:wrap">${[planText(e), e.feel].filter(Boolean).map(x => `<span class="pill" style="background:rgba(255,255,255,.12);color:#fff">${x}</span>`).join('')}</div>
-      ${hasFigure(e.id) ? `<div style="margin-top:16px;background:#F5F6FA;border-radius:var(--r-lg);padding:10px 12px 8px">${exFigure(e.id)}<div style="text-align:center;font-size:13px;color:#4A5A63;margin-top:2px">Повторяйте за фигурой · <span style="color:#C77D12">светится</span> рабочая зона</div></div>` : ''}
+      
       ${rk ? `<div id="cambox" style="margin-top:12px">${camHtml()}</div>` : ''}
-      <div class="row" style="gap:14px;margin-top:14px;align-items:center"><div style="position:relative;width:${hasFigure(e.id) ? 72 : 200}px;height:${hasFigure(e.id) ? 72 : 200}px;flex:none;margin:${hasFigure(e.id) ? '0' : '8px auto 0'}"><svg viewBox="0 0 100 100" style="width:100%;height:100%;transform:rotate(-90deg)"><circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6"/><circle id="arc" cx="50" cy="50" r="45" fill="none" stroke="#D4F25A" stroke-width="6" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/></svg>
-        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><b id="tm" class="num" style="font-size:${hasFigure(e.id) ? 20 : 56}px;font-weight:600;letter-spacing:-.02em;opacity:.45">${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}</b></div></div><span id="tml" style="font-size:14px;color:var(--cam-sub)">старт после подсказки</span><b id="ccue" style="flex:1;font-size:20px;line-height:1.25;color:var(--signal)"></b></div>
+      <div class="row" style="gap:14px;margin-top:14px;align-items:center"><div style="position:relative;width:200px;height:200px;flex:none;margin:8px auto 0"><svg viewBox="0 0 100 100" style="width:100%;height:100%;transform:rotate(-90deg)"><circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6"/><circle id="arc" cx="50" cy="50" r="45" fill="none" stroke="#D4F25A" stroke-width="6" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/></svg>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><b id="tm" class="num" style="font-size:56px;font-weight:600;letter-spacing:-.02em;opacity:.45">${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}</b></div></div><span id="tml" style="font-size:14px;color:var(--cam-sub)">старт после подсказки</span><b id="ccue" style="flex:1;font-size:20px;line-height:1.25;color:var(--signal)"></b></div>
       <div style="flex:1;margin-top:20px;display:flex;flex-direction:column;gap:12px">${e.steps.slice(0, 3).map((s, k) => `<div class="row st" style="opacity:.45;align-items:flex-start"><span class="step-n" style="color:var(--signal);width:22px;padding-top:2px">${String(k + 1).padStart(2, '0')}</span><span style="font-size:16px;line-height:1.35;flex:1">${s}</span></div>`).join('')}
         ${e.check ? `<div class="row" style="background:rgba(255,255,255,.08);border-radius:var(--r-md);padding:12px;align-items:flex-start;gap:10px"><span style="color:var(--signal)">${ic('info', 's')}</span><span style="font-size:14px;line-height:1.4">${e.check}</span></div>` : ''}
         ${e.progress ? `<div class="row" style="align-items:flex-start;gap:10px;padding:0 12px"><span style="color:var(--signal)">${ic('plus', 's')}</span><span style="font-size:13px;line-height:1.4;opacity:.8">${e.progress}</span></div>` : ''}
@@ -1879,7 +1882,8 @@ function askSheet(rep) {
     if (href) localStorage.setItem('bp_ask', href); else localStorage.removeItem('bp_ask'); inviteWelcome(); };
 }
 export function clientHome() {
-  track('client_home'); const all = tests(), last = all.at(-1), reps = myReports(), rep = reps.at(-1), inv = INV();
+  // ql: тесты осанки по фото (быстрый тест с сайта, js/quicklog.js): фигура, изменения и пары упражнений в этом же кабинете
+  track('client_home'); const ql = quickLog(), all = tests(), last = all.at(-1), reps = myReports(), rep = reps.at(-1), inv = INV();
   const fmtD = t => new Date(t).toLocaleDateString('ru', { day: 'numeric', month: 'long' });
   const spec = (rep && rep.author) || (inv && inv.s) || '', next = (rep && rep.next > Date.now() - 864e5 && rep.next) || (inv && inv.d) || 0;
   // упражнения: назначенные специалистом, иначе подобранные по последнему тесту
@@ -1916,23 +1920,23 @@ export function clientHome() {
     ? `<div class="row" style="gap:12px"><span style="flex:none;width:40px;height:40px;border-radius:50%;background:var(--ok-s);color:var(--ok-t);display:grid;place-items:center">${ic('check', 's')}</span><div><b style="font-size:17px">Занятие сделано</b><div class="sub" style="font-size:14px">${spec ? esc(spec) + ' видит отметку. ' : ''}Завтра продолжим${sk > 1 ? ` · ${sk} ${plural(sk, 'день', 'дня', 'дней')} подряд` : ''}</div></div></div>`
     : `<b style="font-size:18px">Занятие на сегодня · ${totalMin(exIds.map(ex))} мин</b>${ps ? `<div style="font-size:14px;font-weight:600">${weekLine(ps)}</div>` : ''}<div class="sub" style="font-size:14px;line-height:1.4">${exRowsN(exIds)} упр. Встаньте рядом с телефоном, голос подскажет, что делать${sk ? ` · ${sk} ${plural(sk, 'день', 'дня', 'дней')} подряд, не прерывайте` : ''}</div><button class="btn" id="ctoday">${ic('play', 's')}Начать занятие</button>`}</div>` : '';
   go(`<div class="scr fade" style="padding-bottom:110px"><div class="top-bar">${all.length ? `<button class="round" id="back" aria-label="Назад">${ic('chevron-left')}</button>` : ''}<span style="flex:1"></span><button class="round" id="cset" aria-label="Настройки">${ic('settings')}</button></div>
-   <div class="pad" style="padding-top:4px">${PROFILE() && PROFILE().name ? `<div class="eyebrow">${esc(PROFILE().name)}</div>` : ''}<h1 style="margin-top:6px">${rep && nameFirst(rep.name) ? esc(nameFirst(rep.name)) + ', ваш кабинет' : 'Мой прогресс'}</h1></div>
+   <div class="pad" style="padding-top:4px">${PROFILE() && PROFILE().name ? `<div class="eyebrow">${esc(PROFILE().name)}</div>` : ''}<h1 style="margin-top:6px">${rep && nameFirst(rep.name) ? esc(nameFirst(rep.name)) + ', ваш кабинет' : (ql.length && !all.length ? 'Мой кабинет' : 'Мой прогресс')}</h1></div>
    <div class="pad" style="display:flex;flex-direction:column;gap:var(--s3);margin-top:var(--s3)">
-    ${stepsCard}${todayCard}${planCard}${showSteps ? '' : clientInstallCard()}
+    ${stepsCard}${todayCard}${ql.length ? '<div id="qcab" style="display:flex;flex-direction:column;gap:var(--s3)"></div>' : ''}${planCard}${showSteps ? '' : clientInstallCard()}
     ${spec || next ? card('Мой специалист', `${spec ? `<div class="row" style="gap:12px"><span class="avatar">${esc(spec.slice(0, 1).toUpperCase())}</span><div style="flex:1;min-width:0"><b style="font-size:17px">${esc(spec)}</b>${rep && rep.contact ? `<div class="sub" style="font-size:14px;user-select:text">${esc(rep.contact)}</div>` : ''}</div></div>` : ''}
       ${next && !ps ? `<div class="row" style="gap:10px;font-size:15px">${ic('calendar', 's')}<span style="flex:1">Повторный тест</span><b>${fmtD(next)}</b></div>` : ''}
       ${rep && rep.focus.length ? `<div style="font-size:15px;line-height:1.45"><div class="sub" style="font-size:13px;margin-bottom:4px">Над чем работаем</div>${rep.focus.map(x => `<div>• ${esc(x)}</div>`).join('')}</div>` : ''}
       ${rep && rep.note ? `<p style="font-size:15px;line-height:1.45;background:var(--surface-2);border-radius:12px;padding:10px 12px">${esc(rep.note)}</p>` : ''}`) : ''}
-    ${exIds.length ? card(assigned ? `Упражнения от специалиста${lsGet('bp_hw_new') ? ' <span class="pill" style="background:var(--brand);color:#fff;font-size:11px;padding:2px 8px;min-height:0;margin-left:6px">Обновлено</span>' : ''}` : 'Упражнения по вашему тесту', `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${exIds.slice(0, 6).map(id => `<button class="cex" data-id="${id}" style="border:0;background:var(--surface-2);border-radius:14px;padding:4px 4px 8px;text-align:center;cursor:pointer;font:inherit;color:inherit">${exFigure(id)}<span style="display:block;font-size:12px;line-height:1.25;margin-top:2px">${esc(exLabel(ex(id)))}</span></button>`).join('')}</div>
+    ${exIds.length ? card(assigned ? `Упражнения от специалиста${lsGet('bp_hw_new') ? ' <span class="pill" style="background:var(--brand);color:#fff;font-size:11px;padding:2px 8px;min-height:0;margin-left:6px">Обновлено</span>' : ''}` : 'Упражнения по вашему тесту', `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${exIds.slice(0, 6).map(id => `<button class="cex" data-id="${id}" style="border:0;background:var(--surface-2);border-radius:14px;padding:4px 4px 8px;text-align:center;cursor:pointer;font:inherit;color:inherit"><span class="round" style="margin:6px auto;background:var(--surface)">${ic('play', 's')}</span><span style="display:block;font-size:12px;line-height:1.25;margin-top:2px">${esc(exLabel(ex(id)))}</span></button>`).join('')}</div>
       <button class="btn" id="cgo">${ic('play', 's')}Начать комплекс · ${totalMin(exIds.map(ex))} мин</button>
       ${assigned ? `<p class="sub" style="font-size:13px;line-height:1.45">Упражнения подобрал ваш специалист. Больно или сомневаетесь, можно ли вам упражнение, хотите добавить своё: не угадывайте, спросите его. Отметки занятий и боль до и после уходят только ему, зашифрованными.</p>${contactHref(rep.contact) || rep.box ? `<button class="btn line" id="cask">${ic('message-square', 's')}Написать специалисту</button>` : ''}` : ''}`) : ''}
     ${card('Занятия за 4 недели', `${heatmap4w(doneMinutes(JSON.parse(localStorage.getItem(K('bp_done')) || '[]')))}
       <div class="row" style="font-size:15px;gap:16px;flex-wrap:wrap"><span><b class="num">${st.activeDays || 0}</b> <span class="sub">дн. из 30</span></span>${st.avgPre != null && st.avgPost != null ? `<span><span class="sub">боль</span> <b class="num">${(+st.avgPre).toFixed(1)} → ${(+st.avgPost).toFixed(1)}</b></span>` : ''}</div>`)}
-    ${card('Мои изменения', `${delta ? `${baPeriods(all)}<div id="bahw">${baBlock('bah')}</div><div style="display:flex;flex-direction:column;gap:8px"><div class="sub" style="font-size:13px">Первый тест → последний</div>${delta}</div>` : ''}
+    ${all.length || !ql.length ? card('Мои изменения', `${delta ? `${baPeriods(all)}<div id="bahw">${baBlock('bah')}</div><div style="display:flex;flex-direction:column;gap:8px"><div class="sub" style="font-size:13px">Первый тест → последний</div>${delta}</div>` : ''}
       ${all.length ? `<div class="group">${all.slice().reverse().slice(0, 8).map(t => `<button class="row-link ctest" data-d="${t.date}"><span style="flex:1;text-align:left"><b style="font-weight:600">${fmtD(t.date)} · ${testLabel(t)}</b><small class="sub" style="display:block;font-size:13px">${zonesOf(t) ? zonesOf(t) + ' ' + plural3(zonesOf(t), 'зона требует', 'зоны требуют', 'зон требуют') + ' внимания' : 'без выраженных перекосов'}</small></span>${ic('chevron-right', 's chev')}</button>`).join('')}</div>` : '<p class="sub">Тестов пока нет.</p>'}
-      ${all.length === 1 ? '<p class="sub" style="font-size:14px">Пройдите тест еще раз через 3–4 недели, и здесь появится сравнение.</p>' : ''}`)}
+      ${all.length === 1 ? '<p class="sub" style="font-size:14px">Пройдите тест еще раз через 3–4 недели, и здесь появится сравнение.</p>' : ''}`) : ''}
     ${reps.length ? card('Отчеты специалиста', `<div class="group">${reps.slice().reverse().map(r => `<button class="row-link crep" data-c="${esc(r.code)}">${ic('file-text', 's')}<span style="flex:1;text-align:left">${esc(r.date || fmtD(r.at))}<small class="sub" style="display:block;font-size:13px">${esc(r.author)}</small></span>${ic('chevron-right', 's chev')}</button>`).join('')}</div>`) : ''}
-   </div><div class="dock"${assigned && !all.length ? ' style="display:none"' : ''}><button class="btn${exIds.length ? ' line' : ''}" id="ctest">${ic('rotate-ccw', 's')}Пройти тест${all.length ? ' снова' : ''}</button>${all.length ? clientNav('cab') : ''}</div></div>`);
+   </div><div class="dock"${assigned && !all.length ? ' style="display:none"' : ''}><button class="btn${exIds.length ? ' line' : ''}" id="ctest">${ic('rotate-ccw', 's')}${!all.length && ql.length ? 'Пройти тест осанки снова' : 'Пройти тест' + (all.length ? ' снова' : '')}</button>${all.length ? clientNav('cab') : ''}</div></div>`);
   if ($('#back')) $('#back').onclick = map; $('#cset').onclick = settings;
   const repLink = rep ? location.origin + '/#rep=' + rep.code : location.origin;
   app.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { const st = b.dataset.step; track('client_step', { c: st }, false);
@@ -1946,7 +1950,8 @@ export function clientHome() {
   app.querySelectorAll('.cex').forEach(b => b.onclick = () => workout([b.dataset.id]));
   app.querySelectorAll('.ctest').forEach(b => b.onclick = () => { SHOW_T = +b.dataset.d; map(); });
   app.querySelectorAll('.crep').forEach(b => b.onclick = () => reportView(b.dataset.c));
-  $('#ctest').onclick = () => { SHOW_T = null; again(); }; bindClientInstall(location.origin + (rep ? '/#rep=' + rep.code : '/'), clientHome); bindClientNav();
+  $('#ctest').onclick = () => { SHOW_T = null; if (!all.length && ql.length) return import('./quick.js').then(m => m.publicTest()).catch(e => toast('Не открылось: ' + e.message)); again(); };
+  if (ql.length) import('./quick.js').then(m => m.mountQuickCab($('#qcab'), ql)).catch(() => { const b = $('#qcab'); if (b) b.remove(); }); bindClientInstall(location.origin + (rep ? '/#rep=' + rep.code : '/'), clientHome); bindClientNav();
   if (delta && $('#bah')) { bindBa('bah', all[0], last);
     // период сравнения: после последнего комплекса (прошлый тест), неделя, месяц, все время
     app.querySelectorAll('.bap button').forEach(b => b.onclick = () => { const base = periodBase(all, b.dataset.p); if (!base) return;
@@ -2369,6 +2374,8 @@ startPassive(); // фоновый сбор касаний и ритма набо
     try { role = await tgWebLogin(data); claimLegacy(); } catch (e) { toast('Не получилось войти через Telegram: ' + e.message); }
     return role === 'specialist' ? openPro() : INV() ? inviteWelcome() : prep(); }
   if (location.hash.startsWith('#rep=')) return reportView(location.hash.slice(5));
+  // каталог пар упражнений для проверки и съемки видео (?pairs=all): только по прямой ссылке
+  if (q.get('pairs')) return import('./pairs-page.js').then(m => m.pairsCatalog(q.get('pairs'))).catch(e => toast('Не открылось: ' + e.message));
   setTimeout(() => backfillCns().catch(() => {}), 5000);
   if (location.hash.startsWith('#r=')) { try { SHARED = cleanResult(await unpackResult(location.hash.slice(3))); } catch (e) { SHARED = null; } }
   if (location.hash.startsWith('#join=')) { try { const inv = { ...cleanInv(seal.unpack(location.hash.slice(6))), join: true }; localStorage.setItem('bp_inv', JSON.stringify(inv)); localStorage.setItem('bp_mode', 'client'); history.replaceState(null, '', location.pathname); return inviteWelcome(); } catch (e) {} }

@@ -1,7 +1,7 @@
 // «Быстрый тест» (ТЗ v4): клиент → согласие → 4 фото → точки с правкой → замер → отчет.
 // Фото, точки, выводы и имя клиента хранятся на телефоне специалиста (IndexedDB кабинета). Наружу только отчет по ссылке, зашифрованный на телефоне.
 import { _pro, proHome, clientCard, homeworkLink, pullResults } from './pro.js';
-import { go, esc, ic, toast, spots, topOf, asClient } from './app.js';
+import { go, esc, ic, toast, spots, topOf, asClient, clientHome } from './app.js';
 import { C, cam, startCamera, stopCamera, detectStill, initPose, startMotion, phone, cameraBlocked, openInBrowserSheet, posedFigure, body3D, seal } from './core.js';
 import { poseOf } from './pose-figure.js';
 import { VIEWS as REQ, ALL_VIEWS as VIEWS, EDIT_POINTS, POINT_NAMES, quickMetrics, summaryOf, ALGO, viewMetrics, observations, frameIssue, ERR as QERR, isOut, LIMIT } from './quick-metrics.js';
@@ -13,6 +13,8 @@ import qrcode from './qr.js';
 import { releaseFor } from './biomechanics-engine.js';
 import { PZ, PZN, MID, mergeComplaints, painSpots, painLabel, painCompat, painPlan } from './complaints.js';
 import { PHASES, RULES, PER_WEEK, planState } from './homeplan.js';
+import { loadPairs, pickPairs, pairsSection, wireVideos, quickChanges } from './pairs.js';
+import { quickLog, saveQuick, markPair, savePairsFeedback, pairsFeedback } from './quicklog.js';
 
 const $ = s => document.querySelector(s);
 const CONSENT_VER = '2026-10-v4-draft';
@@ -196,6 +198,7 @@ export async function publicTest() {
 function pubIntro() {
   const tip = t => `<div class="row" style="gap:10px;align-items:flex-start"><span style="color:var(--brand);font-weight:800">•</span><span style="font-size:15px;line-height:1.4">${t}</span></div>`;
   go(`<div class="scr fade" style="padding-bottom:40px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 16px)"><div class="eyebrow">Быстрый тест осанки · 5 минут</div>
+    ${quickLog().length ? `<button class="card row" id="pmycab" style="width:100%;border:0;font:inherit;color:inherit;text-align:left;margin-top:12px;gap:12px">${ic('user', 's')}<span style="flex:1"><b>Мой кабинет</b><small class="sub" style="display:block;font-size:13px">Фигура, упражнения и прогресс</small></span>${ic('chevron-right', 's chev')}</button>` : ''}
     <h1 style="margin-top:8px">Посмотрим, как вы стоите</h1>
     <p class="sub" style="margin-top:8px;font-size:15px;line-height:1.45">4 фото в полный рост: спереди, справа, сзади, слева. Ещё один необязательный снимок в полуприседе. Снимки сделаются сами через 5 секунд. В конце вы сразу увидите краткий отчёт.</p>
     <div class="card" style="margin-top:14px;display:flex;flex-direction:column;gap:10px"><b style="font-size:17px">Как подготовиться</b>
@@ -208,6 +211,7 @@ function pubIntro() {
     <p class="sub" style="font-size:12px;margin-top:8px">Это наблюдение за положением тела, не медицинское обследование и не диагноз.</p>
     <label class="row" style="gap:12px;margin-top:16px;font-size:16px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="sok" style="width:24px;height:24px;flex:none;accent-color:var(--ink)"><span>Понимаю, что это не диагноз и не замена врачу</span></label>
     <button class="btn" id="sgo" style="margin-top:16px" disabled>${ic('camera', 's')}Начать съёмку</button></div></div>`);
+  if ($('#pmycab')) $('#pmycab').onclick = () => { track('pub_open_cab', { c: 'intro' }, false); clientHome(); };
   $('#sok').onchange = e => { $('#sgo').disabled = !e.target.checked; };
   $('#sgo').onclick = () => { const h = +String($('#shgt').value).replace(',', '.'); if (h >= 100 && h <= 230) Q.client.height = String(Math.round(h));
     Q.consent = { at: Date.now(), ver: CONSENT_VER, local: 1 }; Q.wasBack = cam.back; cam.back = false; startMotion(); track('pub_quick_start', null, false); beep(660);
@@ -229,15 +233,21 @@ function pubCheck() {
 /** Краткий отчет сразу после теста: что увидела камера простыми словами, фигура в 3D и одно действие дальше: запись к автору. */
 function pubResult() {
   const h = heightCm(), q = quickMetrics(Q.views, h), zones = zonesOf(q), obs = plainObs(q.by, 3), n = observations(q.by, 99).length;
-  const st = { by: q.by, zones, gain: REPORT_GAIN, h: h || 170 };
+  const st = { by: q.by, zones, gain: REPORT_GAIN, h: h || 170, noEx: true };
   track('pub_quick_result', { c: n }, false);
+  // кабинет на этом телефоне: замеры и зоны без фото, чтобы видеть фигуру, делать упражнения и сравнить со следующим тестом
+  const saved = saveQuick({ t: Q.date, by: q.by, zones, h });
   const cta = (where) => `<a class="btn" data-consult="${where}" href="${BOOK_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center;color:#fff!important">Выбрать день и час · $9</a>`;
   go(`<div class="scr fade" style="padding-bottom:200px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 16px)"><div class="eyebrow">Быстрый тест · готово</div>
     <h1 style="margin-top:8px">${obs.length ? 'Вот что увидела камера' : 'Заметных перекосов камера не нашла'}</h1>
     ${obs.length ? `<p class="sub" style="margin-top:6px;font-size:15px">Отклонений за пределами погрешности: ${n}. Главные ниже.</p>
       <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">${obs.map((t, i) => `<div class="card row" style="align-items:flex-start;gap:12px"><span class="step-n" style="font-size:14px">${String(i + 1).padStart(2, '0')}</span><b style="font-size:17px;line-height:1.35;flex:1">${t}</b></div>`).join('')}</div>`
       : '<p class="sub" style="margin-top:8px;font-size:15px;line-height:1.45">Это хороший знак, но по фото видно не всё: как вы двигаетесь и где что-то зажато, видно только вживую.</p>'}
-    <button class="btn line" id="p3d" style="margin-top:16px">${ic('maximize', 's')}Показать мою фигуру в 3D и что делать</button>
+    <button class="btn line" id="p3d" style="margin-top:16px">${ic('maximize', 's')}Показать мою фигуру в 3D</button>
+    <div id="ppairs"></div>
+    <div class="card row" style="margin-top:16px;gap:12px;align-items:flex-start">${ic('user', 's')}<div style="flex:1;min-width:0"><b style="font-size:17px">Мой кабинет</b>
+     <p class="sub" style="font-size:14px;line-height:1.45;margin-top:4px">${saved.length > 1 ? `Тестов в кабинете: ${saved.length}. Там видно, что изменилось с первого.` : 'Результат сохранен только на этом телефоне. В кабинете ваша фигура, упражнения на каждый день и сравнение со следующим тестом.'}</p>
+     <button class="btn line" id="pcab" style="margin-top:10px">Открыть мой кабинет</button></div></div>
     <div class="card" style="margin-top:16px"><b style="font-size:17px">Что камера не видит</b>
      <p class="sub" style="font-size:15px;line-height:1.45;margin-top:6px">Точки на фото поставила камера, она может ошибаться на 1–3 градуса. Я проверю их вручную, объясню, как эти места связаны между собой, и составлю план на 4 недели под вас.</p>
      <p class="sub" style="font-size:15px;line-height:1.45;margin-top:8px">30 минут, онлайн или очно в Буэнос-Айресе. Если не станет понятнее, что делать, верну $9.</p>
@@ -246,7 +256,54 @@ function pubResult() {
     <button class="btn ghost" id="pagain" style="margin-top:8px;border:0">Пройти тест заново</button></div>
     <div class="dock">${cta('result_dock')}</div></div>`);
   $('#p3d').onclick = () => showClient(st, '');
+  // пары «расслабить антагонист → укрепить слабое» по найденным зонам (js/pairs.js, data/pairs.json)
+  loadPairs().then(t => { const host = $('#ppairs'); if (!host) return; const list = pickPairs(zones, q.by, t);
+    host.innerHTML = pairsSection(list, { t }); wireVideos(host); pairsStore(host, 'pub'); track('pub_pairs', { n: list.length, z: list.slice(0, 2).map(p => p.zone.id).join(',') }, false); }).catch(() => {});
+  $('#pcab').onclick = () => { track('pub_open_cab', null, false); clientHome(); };
   $('#pagain').onclick = () => { Q = { self: { pub: 1, s: '' }, pub: 1, client: { id: 'self', name: '', height: Q.client.height || '' }, views: {}, date: Date.now() }; pubIntro(); };
+}
+/** Отметки «Сделано» и ответы после тренировки идут в журнал кабинета (js/quicklog.js), а не только в состояние дня. */
+function pairsStore(host, where) {
+  host.addEventListener('bp-pairs-done', e => markPair(e.detail.id, e.detail.on));
+  host.addEventListener('bp-pairs-feedback', e => { savePairsFeedback(e.detail); track(where + '_pairs_feedback', e.detail, false); });
+}
+const plural3 = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? b : c;
+/** Блоки кабинета по тестам осанки: фигура (было → стало), что изменилось, упражнения на сегодня, как шли занятия. */
+export function mountQuickCab(host, log = quickLog()) {
+  if (!host || !log.length) return;
+  const last = log.at(-1), first = log[0], two = log.length > 1, fmtD = t => new Date(t).toLocaleDateString('ru', { day: 'numeric', month: 'long' });
+  const groups = clientGroups(last.zones), obs = plainObs(last.by, 3), ch = two ? quickChanges(first, last) : [];
+  const nz = r => (r.zones || []).length, retest = last.t + 28 * 864e5, due = Date.now() >= retest;
+  const fb = pairsFeedback().filter(r => r.t > Date.now() - 14 * 864e5), hard = fb.filter(r => r.pain === 'Сильный').at(-1);
+  const col = { better: 'var(--ok-t)', worse: 'var(--over-t)', same: 'var(--text)' }, w = 'flex:1;max-width:160px;text-align:center';
+  const card = (h, body) => `<div class="card" style="display:flex;flex-direction:column;gap:12px"><div class="eyebrow">${h}</div>${body}</div>`;
+  host.innerHTML = card(`Моя фигура · ${fmtD(last.t)}`, `
+      <div class="row" id="qfig" style="gap:10px;justify-content:center;align-items:flex-end;min-height:220px"><div data-f="0" style="${w}"></div><div data-f="1" style="${w}"></div></div>
+      <div class="row sub" style="gap:10px;justify-content:center;font-size:13px">${two ? `<span style="${w}">Было, ${fmtD(first.t)}</span><span style="${w}"><b style="color:var(--text)">Сейчас</b></span>` : `<span style="${w}">Спереди</span><span style="${w}">Сбоку</span>`}</div>
+      ${groups.length ? `<div style="display:flex;flex-direction:column;gap:8px">${groups.map(g => `<div style="font-size:15px;line-height:1.4"><b style="color:${TCOL[g.k]}">${g.t}:</b> ${esc(g.list.join(', '))}</div>`).join('')}</div>`
+        : obs.length ? obs.map(t => `<div style="font-size:15px;line-height:1.4">• ${t}</div>`).join('') : '<p class="sub" style="font-size:15px">Заметных перекосов камера не нашла.</p>'}
+      <button class="btn line" id="q3dbtn">${ic('maximize', 's')}Покрутить фигуру в 3D</button>
+      <p class="sub" style="font-size:12px;line-height:1.4">Типовая фигура в вашей позе по фото, перекосы усилены ×${REPORT_GAIN}. Не диагноз.</p>`)
+    + (two ? card('Что изменилось', `<div class="sub" style="font-size:13px">${fmtD(first.t)} → ${fmtD(last.t)} · тестов: ${log.length}</div>
+      <div class="row" style="font-size:15px"><span style="flex:1">Зоны, где нужна работа</span><b class="num" style="color:${nz(last) < nz(first) ? col.better : nz(last) > nz(first) ? col.worse : col.same}">${nz(first)} → ${nz(last)}</b></div>
+      ${ch.map(r => `<div class="row" style="font-size:15px"><span style="flex:1">${r.n}</span><span class="num sub">${r.from}</span><span style="margin:0 8px;color:var(--faint)">→</span><b class="num" style="color:${col[r.trend]}">${r.to}</b></div>`).join('')}
+      <p class="sub" style="font-size:12px;line-height:1.4">Зелёным то, что стало ближе к норме больше чем на погрешность камеры.</p>`)
+      : card('Повторный тест', `<div class="row" style="gap:10px;font-size:15px">${ic('calendar', 's')}<span style="flex:1">${due ? 'Пора пройти тест снова' : 'Через 3–4 недели занятий'}</span><b>${fmtD(retest)}</b></div>
+      <p class="sub" style="font-size:14px;line-height:1.4">Здесь появится фигура «было → стало» и цифры по каждой зоне.</p>`))
+    + card('Упражнения на сегодня', '<div id="qcp"><div class="skel" style="height:120px;border-radius:16px"></div></div>')
+    + (fb.length ? card('Как шли занятия · 2 недели', `<div class="row" style="font-size:15px;gap:16px;flex-wrap:wrap"><span><b class="num">${fb.length}</b> <span class="sub">${plural3(fb.length, 'тренировка', 'тренировки', 'тренировок')}</span></span><span><span class="sub">тяжело</span> <b class="num">${fb.filter(r => r.load === 'Тяжело').length}</b></span><span><span class="sub">с дискомфортом</span> <b class="num">${fb.filter(r => r.pain && r.pain !== 'Нет').length}</b></span></div>
+      ${hard ? `<p style="font-size:15px;line-height:1.45;background:var(--surface-2);border-radius:12px;padding:10px 12px"><b>${fmtD(hard.t)} была сильная боль.</b> Пропускайте упражнение, которое её дало, и покажите результаты специалисту.</p><a class="btn" href="${BOOK_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center;color:#fff!important">Разбор с Рифатом · $9</a>` : ''}`) : '');
+  // фигуры: первый и последний тест спереди, или один тест спереди и сбоку
+  const figs = two ? [[first, 'front'], [last, 'front']] : [[last, 'front'], [last, 'right']];
+  (async () => { let any = false; for (const [i, [r, view]] of figs.entries()) { const slot = host.querySelector(`[data-f="${i}"]`); if (!slot || !slot.isConnected) return;
+      const im = await asClient(() => posedFigure(zSpots(r.zones), poseOf({ by: r.by, h: r.h || 170 }, REPORT_GAIN), view, 320, 700)).catch(() => null); if (!im) continue;
+      im.style.cssText = 'width:100%;height:auto;display:block;border-radius:16px;background:var(--surface-2)'; im.setAttribute('role', 'img'); im.setAttribute('aria-label', 'Фигура в вашей позе'); slot.appendChild(im); any = true; }
+    // без WebGL фигуры нет: убираем пустое место, остаются зоны и 3D-кнопка
+    if (!any) { const f = host.querySelector('#qfig'); if (f) { f.nextElementSibling.remove(); f.remove(); } } })();
+  host.querySelector('#q3dbtn').onclick = () => { track('cab_3d', null, false); showClient({ by: last.by, zones: last.zones, gain: REPORT_GAIN, h: last.h || 170, noEx: true }, ''); };
+  loadPairs().then(t => { const box = host.querySelector('#qcp'); if (!box) return; const list = pickPairs(last.zones, last.by, t);
+    box.innerHTML = pairsSection(list, { t }); wireVideos(box); pairsStore(box, 'cab'); track('cab_pairs', { n: list.length }, false); })
+    .catch(() => { const box = host.querySelector('#qcp'); if (box) box.innerHTML = '<p class="sub">Упражнения не загрузились. Проверьте интернет.</p>'; });
 }
 /** Результат теста по ссылке пришел в кабинет: только ожидаемые поля и типы, иначе отказ (данные с чужого телефона). */
 export function cleanSelfQuick(r) {
@@ -1008,7 +1065,7 @@ function addZone(onAdd) {
 }
 /** «Показать клиенту»: полный экран, крутящаяся фигура с зонами в цветах задач, 2–3 коротких фразы и задачи. Без кнопок специалиста. */
 function showClient(st, name) {
-  const d = document.createElement('div'), obs = plainObs(st.by), groups = clientGroups(st.zones), exs = exRows(chainEx(st.zones, 8, st.pains || null, { ban: bansOf(st.by) }).ids).slice(0, 6), kno = kneeOutNote(st.by);
+  const d = document.createElement('div'), obs = plainObs(st.by), groups = clientGroups(st.zones), exs = st.noEx ? [] : exRows(chainEx(st.zones, 8, st.pains || null, { ban: bansOf(st.by) }).ids).slice(0, 6), kno = kneeOutNote(st.by);
   d.style.cssText = 'position:fixed;inset:0;z-index:60;background:' + (matte() ? '#161617' : '#080C13') + ';color:#fff;overflow:auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 24px)';
   d.innerHTML = `<button id="scx" aria-label="Закрыть" style="position:absolute;z-index:2;right:16px;top:calc(env(safe-area-inset-top) + 12px);width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px">✕</button>
     <div style="font-size:15px;opacity:.7;min-height:18px">${esc(name || '')}</div><div style="font-size:28px;font-weight:800;line-height:1.1;margin-top:4px;padding-right:56px">Ваше положение тела</div>
@@ -1019,6 +1076,7 @@ function showClient(st, name) {
       ${groups.map(g => `<div style="margin-top:14px"><div style="font-size:14px;font-weight:800;letter-spacing:.04em;color:${TCOL[g.k]}">${g.t.toUpperCase()}</div><div style="font-size:20px;font-weight:600;line-height:1.35;margin-top:2px">${esc(g.list.join(', '))}</div></div>`).join('')}`
       : obs.length ? `<div style="font-size:14px;opacity:.7;margin-top:18px">Что видно на фото</div>${obs.map(t => `<div style="font-size:20px;font-weight:700;line-height:1.3;margin-top:6px">${t}</div>`).join('')}` : ''}
     ${exs.length ? `<div style="font-size:14px;font-weight:800;letter-spacing:.04em;opacity:.7;margin-top:20px">УПРАЖНЕНИЯ</div>${exs.map((x, n) => `<div style="font-size:18px;line-height:1.35;margin-top:8px"><b>${n + 1}. ${esc(x.title.split(' (')[0])}</b>${x.dose ? `<span style="opacity:.7"> · ${esc(x.dose)}</span>` : ''}</div>`).join('')}` : ''}
+    ${st.noEx ? '<div style="font-size:16px;line-height:1.4;margin-top:18px;opacity:.85">Упражнения на сегодня с видео ждут под отчетом: закройте это окно.</div>' : ''}
     ${kno ? `<div style="font-size:16px;line-height:1.4;margin-top:14px;opacity:.85">${esc(kno)}</div>` : ''}
     <div style="font-size:13px;opacity:.55;margin-top:22px">Типовая фигура в вашей позе по фото. Не диагноз.</div>`;
   document.body.appendChild(d); let v3 = null; d.querySelector('#scx').onclick = () => { if (v3) v3.dispose(); d.remove(); };
