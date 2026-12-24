@@ -1,7 +1,7 @@
 // «Быстрый тест» ТЗ v4: показатели по точкам фото, сторона, погрешность, проверка кадра.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { viewMetrics, quickMetrics, observations, frameIssue, VIEWS } from '../js/quick-metrics.js';
+import { viewMetrics, quickMetrics, observations, frameIssue, turnIssue, mirrored, VIEWS } from '../js/quick-metrics.js';
 
 // человек ростом ~1000 px на фото 800×1200, вид спереди (задняя камера: правая сторона клиента слева на фото)
 function front({ rShDrop = 0, rHipDrop = 0 } = {}) {
@@ -60,4 +60,11 @@ test('проверка кадра', () => {
   const far = front().map(l => ({ ...l, y: 500 + (l.y - 600) * .3 })); assert.match(frameIssue('front', far, 800, 1200), /ближе/);
   assert.match(frameIssue('front', null, 800, 1200), /не найден/);
   assert.equal(VIEWS.length, 4);
+});
+
+test('съемка себя: спереди, сзади и бока не путаются, зеркальная камера тоже', () => {
+  const p = (nose, earL, earR, shL, shR) => { const a = Array.from({ length: 33 }, () => ({ x: 0, y: 0 })); a[0].x = nose; a[7].x = earL; a[8].x = earR; a[11].x = shL; a[12].x = shR; return a; };
+  const V = { front: p(274, 301, 254, 350, 215), right: p(327, 300, 295, 282, 272), back: p(272, 255, 285, 204, 333), left: p(215, 246, 234, 268, 254) }, flip = l => l.map(q => ({ ...q, x: 541 - q.x }));
+  for (const f of [x => x, flip]) { const mir = mirrored(f(V.front)); for (const id of ['right', 'back', 'left']) assert.equal(turnIssue(id, f(V[id]), mir), '', id);
+    assert.match(turnIssue('back', f(V.front), mir), /спиной/); assert.match(turnIssue('right', f(V.left), mir), /правым/); assert.match(turnIssue('left', f(V.right), mir), /левым/); }
 });

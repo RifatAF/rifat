@@ -4,7 +4,7 @@ import { _pro, proHome, clientCard, homeworkLink, pullResults } from './pro.js';
 import { go, esc, ic, toast, spots, topOf, asClient, clientHome } from './app.js';
 import { C, cam, startCamera, stopCamera, detectStill, initPose, startMotion, phone, cameraBlocked, openInBrowserSheet, posedFigure, body3D, seal } from './core.js';
 import { poseOf } from './pose-figure.js';
-import { VIEWS as REQ, ALL_VIEWS as VIEWS, EDIT_POINTS, POINT_NAMES, quickMetrics, summaryOf, ALGO, viewMetrics, observations, frameIssue, ERR as QERR, isOut, LIMIT } from './quick-metrics.js';
+import { VIEWS as REQ, ALL_VIEWS as VIEWS, EDIT_POINTS, POINT_NAMES, quickMetrics, summaryOf, ALGO, viewMetrics, observations, frameIssue, turnIssue, mirrored, ERR as QERR, isOut, LIMIT } from './quick-metrics.js';
 import { P, analyze, levelled } from './analysis.js';
 import { track, bookLink } from './track.js';
 import { noteTest } from './auth.js';
@@ -113,14 +113,15 @@ function camMatte(i, v) {
       <div style="flex:1;display:flex;justify-content:center"><div class="mt-inc mt-glass"><span>Инклинометр</span><b id="qinc">0,0°</b><i><em id="qbub"></em></i></div></div>
       <div class="mt-chip mt-glass" id="qlight" style="min-width:44px">Свет<br>…</div></div>
     <div id="qlevel" style="position:absolute;left:50%;top:50%;width:120px;height:3px;margin-left:-60px;border-radius:2px;background:rgba(255,255,255,.7);transition:transform .1s;pointer-events:none"></div>
-    <div class="mt-glass" style="margin:auto 10px calc(env(safe-area-inset-bottom) + 10px);position:relative;border-radius:30px;padding:12px">
+    ${Q.self ? '<div style="margin:auto 10px 8px;position:relative;text-align:center"><span id="qhint" aria-live="polite" style="display:inline-block;font:700 24px/1.2 Inter,system-ui;padding:10px 16px;border-radius:18px;background:rgba(0,0,0,.72)"></span></div>' : ''}
+    <div class="mt-glass" style="margin:${Q.self ? '0' : 'auto'} 10px calc(env(safe-area-inset-bottom) + 10px);position:relative;border-radius:30px;padding:12px">
       <!-- инструкция внизу, а не поверх головы человека в кадре -->
-      <div style="padding:2px 6px 12px"><div class="row" style="gap:8px;justify-content:space-between"><span style="font:600 12px 'JetBrains Mono',monospace;color:#0EA5E9;letter-spacing:.04em">${v.opt ? 'ДОП. СНИМОК · НЕОБЯЗАТЕЛЬНО' : `${i + 1} / 4 · ${v.name.toUpperCase()}`}</span><span id="qhint" style="font:600 12px Inter,system-ui;padding:4px 10px;border-radius:9999px;background:rgba(255,255,255,.08)"></span></div>
+      <div style="padding:2px 6px 12px"><div class="row" style="gap:8px;justify-content:space-between"><span style="font:600 12px 'JetBrains Mono',monospace;color:#0EA5E9;letter-spacing:.04em">${v.opt ? 'ДОП. СНИМОК · НЕОБЯЗАТЕЛЬНО' : `${i + 1} / 4 · ${v.name.toUpperCase()}`}</span>${Q.self ? '' : '<span id="qhint" style="font:600 12px Inter,system-ui;padding:4px 10px;border-radius:9999px;background:rgba(255,255,255,.08)"></span>'}</div>
         <div style="font:700 19px Inter,system-ui;line-height:1.25;margin-top:6px;letter-spacing:-.02em">«${sayOf(v)}»</div>${v.opt ? OPT_NOTE : ''}</div>
-      <div class="mt-steps">${VIEWS.map((w, k) => `<div class="${k === i ? 'on' : Q.views[w.id] ? 'ok' : ''}${w.opt ? ' opt' : ''}">${Q.views[w.id] && k !== i ? '<svg viewBox="0 0 24 24" fill="none" stroke="#30D158" stroke-width="2.4" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : STEP_IC[w.id]}${w.short || w.name}${w.opt ? '<span style="font-size:9.5px;margin-top:-3px;opacity:.8">доп.</span>' : ''}</div>`).join('')}</div>
+      ${Q.pub ? '' : `<div class="mt-steps">${VIEWS.map((w, k) => `<div class="${k === i ? 'on' : Q.views[w.id] ? 'ok' : ''}${w.opt ? ' opt' : ''}">${Q.views[w.id] && k !== i ? '<svg viewBox="0 0 24 24" fill="none" stroke="#30D158" stroke-width="2.4" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : STEP_IC[w.id]}${w.short || w.name}${w.opt ? '<span style="font-size:9.5px;margin-top:-3px;opacity:.8">доп.</span>' : ''}</div>`).join('')}</div>`}
       <div style="display:flex;align-items:center;gap:10px;margin-top:12px">${Q.self && !Q.pub ? '' : `<label class="mt-glass" style="height:56px;padding:0 16px;border-radius:9999px;display:grid;place-items:center;font:500 15px Inter,system-ui;cursor:pointer">Загрузить<input type="file" id="qfile" accept="image/*" style="display:none"></label>`}
         <button id="qshot" class="mt-shot" aria-label="Сделать снимок">${ic('camera', 's')}${Q.self ? 'Снять через 5 секунд' : 'Сделать снимок'}</button></div>${Q.self ? '<div style="text-align:center;font:500 13px Inter,system-ui;color:#C7C7CC;margin-top:8px">Встаньте в контур: снимок сделается сам через 3 секунды</div>' : ''}${v.opt ? '<button id="qskip" class="mt-glass" style="width:100%;height:48px;margin-top:8px;border-radius:9999px;color:#fff;font:600 15px Inter,system-ui;cursor:pointer">Пропустить и проверить точки</button>' : ''}
-      <div style="text-align:center;font:400 11.5px Inter,system-ui;color:#98989D;margin-top:8px">Снимок с поправкой на крен телефона</div></div>
+      ${Q.pub ? '' : '<div style="text-align:center;font:400 11.5px Inter,system-ui;color:#98989D;margin-top:8px">Снимок с поправкой на крен телефона</div>'}</div>
     <div id="qflash" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s"></div></div>`;
 }
 // ---------- 3а. по ссылке: клиент снимает себя сам (онлайн-работа) ----------
@@ -221,7 +222,7 @@ function laterTest() {
   toast('Сохраните событие в календаре. Адрес: bodypassport.app/test');
 }
 function pubPrep() {
-  const tip = (i, t) => `<div class="row" style="gap:12px;align-items:flex-start">${ic(i, 's')}<span style="flex:1;font-size:16px;line-height:1.4">${t}</span></div>`, back = quickLog().length;
+  const tip = (i, t) => `<div class="row" style="gap:12px;align-items:flex-start">${ic(i, 's')}<span style="flex:1;font-size:16px;line-height:1.4">${t}</span></div>`, back = quickLog().filter(r => r.t !== Q.replace).length;
   go(`<div class="scr fade" style="padding-bottom:40px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 12px)"><button class="round" id="pback" aria-label="Назад">${ic('chevron-left')}</button>
     <h1 style="margin-top:10px">${back ? 'Повторный тест' : 'Подготовьтесь к съёмке'}</h1>${back ? '<p class="sub" style="margin-top:8px;font-size:16px;line-height:1.45">Встаньте так же, как в прошлый раз: та же одежда, то же место. Так сравнение будет точнее.</p>' : ''}
     <div class="card" style="margin-top:14px;display:flex;flex-direction:column;gap:14px">
@@ -235,7 +236,7 @@ function pubPrep() {
     <label class="row" style="gap:12px;margin-top:14px;min-height:48px;font-size:16px;align-items:center;cursor:pointer"><input type="checkbox" id="sok" style="width:26px;height:26px;flex:none;accent-color:var(--ink)"><span>Понимаю, что это не диагноз и не замена врачу</span></label>
     <button class="btn" id="sgo" style="margin-top:14px" disabled>${ic('camera', 's')}Включить камеру</button></div></div>`);
   track('pub_prep', null, false);
-  $('#pback').onclick = () => back ? clientHome() : pubIntro();
+  $('#pback').onclick = () => quickLog().length ? clientHome() : pubIntro();
   $('#sok').onchange = e => { $('#sgo').disabled = !e.target.checked; };
   $('#sgo').onclick = () => { if (cameraBlocked()) return openInBrowserSheet(); const h = +String($('#shgt').value).replace(',', '.'); Q.client.height = h >= 100 && h <= 230 ? String(Math.round(h)) : '';
     Q.consent = { at: Date.now(), ver: CONSENT_VER, local: 1 }; Q.wasBack = cam.back; cam.back = false; startMotion(); track('pub_quick_start', null, false); beep(660);
@@ -259,6 +260,8 @@ function pubResult() {
   const h = heightCm(), q = quickMetrics(Q.views, h), zones = zonesOf(q), obs = plainObs(q.by, 3), rec = { t: Q.date, by: q.by, zones, h };
   track('pub_quick_result', null, false);
   // кабинет на этом телефоне: замеры и зоны без фото, чтобы видеть фигуру, делать упражнения и сравнить со следующим тестом
+  // «Переснять»: прошлый результат заменяем только теперь, когда новый готов. Бросил на полпути, старый остается
+  if (Q.replace) { dropQuick(Q.replace); Q.replace = 0; }
   const saved = saveQuick(rec), again = saved.length > 1;
   go(`<div class="scr fade" style="padding-bottom:200px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 18px)"><h1>${obs.length ? 'Вот что увидела камера' : 'Заметных перекосов камера не нашла'}</h1>
     ${obs.length ? `<div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">${obs.map(t => `<div class="row" style="align-items:flex-start;gap:12px"><span style="flex:none;width:10px;height:10px;border-radius:50%;background:var(--brand);margin-top:8px"></span><b style="font-size:18px;line-height:1.35;flex:1">${t}</b></div>`).join('')}</div>`
@@ -277,7 +280,7 @@ function pubResult() {
     host.innerHTML = `<div class="eyebrow">Ваше первое занятие · ${m.planMinutes(a, t)} минут</div><b style="font-size:20px;line-height:1.25">${esc(a.zone.title)}</b><p class="sub" style="font-size:16px;line-height:1.45">${f}${esc(a.zone.plan)}</p><div style="display:flex;flex-direction:column;gap:12px">${m.planRows(a, t)}</div>`;
     track('pub_pairs', null, false); $('#pstart').onclick = () => m.startSession(plan, () => home('session')); }).catch(() => { const x = $('#pplan'); if (x) x.innerHTML = '<p class="sub">Упражнения не загрузились. Проверьте интернет и откройте кабинет.</p>'; });
   $('#pcab').onclick = () => home('result');
-  $('#pagain').onclick = () => { dropQuick(rec.t); Q = { self: { pub: 1, s: '' }, pub: 1, client: { id: 'self', name: '', height: Q.client.height || '' }, views: {}, date: Date.now() }; pubPrep(); };
+  $('#pagain').onclick = () => { Q = { replace: rec.t, self: { pub: 1, s: '' }, pub: 1, client: { id: 'self', name: '', height: Q.client.height || '' }, views: {}, date: Date.now() }; pubPrep(); };
 }
 /** Отметки «Сделано» и ответы после тренировки идут в журнал кабинета (js/quicklog.js), а не только в состояние дня. */
 function pairsStore(host, where) {
@@ -391,17 +394,19 @@ function shoot(i, single = false) {
     lv.style.transform = `rotate(${-roll}deg)`; lv.style.background = Math.abs(roll) <= 2 ? '#34D399' : 'rgba(255,255,255,.7)';
     const now = performance.now(); if (now - lumT > 900) { lumT = now; try { const x = lumCv.getContext('2d', { willReadFrequently: true }); x.drawImage(video, 0, 0, 24, 24); const d = x.getImageData(0, 0, 24, 24).data; let s = 0; for (let k = 0; k < d.length; k += 4) s += d[k] * .3 + d[k + 1] * .59 + d[k + 2] * .11; lum = s / 576; } catch (e) {} }
     // телефон на полу клиент обычно откидывает назад: снизу под углом корпус в кадре искажается, поэтому просим поставить стоймя (до 15°)
-    const h = selfText(Math.abs(roll) > 2.5 && phone.ok ? 'Выровняйте телефон: полоска станет зеленой' : Q.self && phone.ok && Math.abs(phone.pitch) > 15 ? 'Телефон наклонен назад. Поставьте его стоймя, прислоните к опоре' : lum < 45 ? 'Мало света: включите свет или повернитесь к окну' : f.pose ? frameIssue(v.id, f.pose, f.w, f.h) : 'Клиент целиком в контуре');
+    const h = selfText(Math.abs(roll) > 2.5 && phone.ok ? 'Выровняйте телефон: полоска станет зеленой' : Q.self && phone.ok && Math.abs(phone.pitch) > 15 ? 'Телефон наклонен назад. Поставьте его стоймя, прислоните к опоре' : lum < 45 ? 'Мало света: включите свет или повернитесь к окну' : f.pose ? frameIssue(v.id, f.pose, f.w, f.h) || (Q.self ? turnIssue(v.id, f.pose, Q.mir) : '') : 'Клиент целиком в контуре');
     $('#qhint').textContent = h; $('#qhint').style.color = h ? '#FDE68A' : '#86EFAC'; if (!h) $('#qhint').textContent = 'Можно снимать';
+    // человек стоит в трех метрах и экрана не видит: причину, почему нет снимка, говорим вслух (держится 2,5 с, повтор не чаще 7 с)
+    if (Q.self && !busy) { if (h !== why) { why = h; whyAt = now; } if (h && now - whyAt > 2500 && now - saidAt > 7000) { saidAt = now; sayIt(h); } }
     // клиент снимает себя сам: кадр в порядке 1,2 с подряд, и запускается отсчет 3 секунды; вышел из контура, отсчет сбрасывается
     if (Q.self && !busy) { if (h) { okSince = 0; if (count && count.auto) stopCount(); } else if (!count) { okSince = okSince || now; if (now - okSince > 1200) startCount(3, true); } }
     if ($('#qinc')) { const r = phone.ok ? roll : 0, ok = Math.abs(r) <= 2; $('#qinc').textContent = (r < 0 ? '−' : '') + Math.abs(r).toFixed(1).replace('.', ',') + '°'; $('#qinc').style.color = ok ? '#30D158' : '#FF9F0A';
       $('#qbub').style.transform = `translateX(${Math.max(-48, Math.min(48, r * 4))}px)`; $('#qbub').style.background = ok ? '#30D158' : '#FF9F0A';
       $('#qlight').innerHTML = `Свет<br>${lum < 45 ? '<span style="color:#FF9F0A">мало</span>' : 'норм'}`; }
   };
-  let okSince = 0, count = null;
+  let okSince = 0, count = null, why = '', whyAt = 0, saidAt = performance.now();
   const tick = () => { const el = $('#qcount'); if (!count || !el) return; const left = Math.ceil((count.end - performance.now()) / 1000);
-    if (left <= 0) { stopCount(); if (video.readyState >= 2) done(video, video.videoWidth, video.videoHeight, (cam.back ? -1 : 1) * (phone.ok ? phone.roll : 0)); return; }
+    if (left <= 0) { stopCount(); if (Q.self && v.id === 'front' && cam.frame && cam.frame.pose) Q.mir = mirrored(cam.frame.pose); if (video.readyState >= 2) done(video, video.videoWidth, video.videoHeight, (cam.back ? -1 : 1) * (phone.ok ? phone.roll : 0)); return; }
     if (left !== count.shown) { count.shown = left; el.textContent = left; beep(left === 1 ? 880 : 660); } count.raf = requestAnimationFrame(tick); };
   const startCount = (sec, auto) => { stopCount(); count = { end: performance.now() + sec * 1000, auto, shown: 0 };
     const el = document.createElement('div'); el.id = 'qcount'; el.setAttribute('aria-live', 'assertive');

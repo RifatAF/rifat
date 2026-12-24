@@ -97,6 +97,15 @@ export function observations(by, max = 6) {
   return out.sort((a, b) => b.score - a.score).slice(0, max).map(({ v, m }) => `${v.name}: ${m.name.toLowerCase()} ${m.dir}, ${String(Math.abs(m.v)).replace('.', ',')}${m.unit}`);
 }
 
+/** Зеркально ли камера отдает кадр: в обычном кадре у человека лицом к камере левое плечо правее правого. Берем из первого снимка «Спереди». */
+export const mirrored = pts => !!pts && pts[P.L_SHOULDER].x < pts[P.R_SHOULDER].x;
+/** Человек снимает себя сам: лицом или спиной он стоит и каким боком. Иначе на место «Сзади» попадал снимок лицом. Только для живой камеры. */
+export function turnIssue(id, pts, mir = false) {
+  if (!pts || id === 'front' || id === 'squat') return ''; const s = mir ? -1 : 1;
+  if (id === 'back') return (pts[P.L_SHOULDER].x - pts[P.R_SHOULDER].x) * s > 0 ? 'Повернитесь к телефону спиной' : '';
+  const ear = (pts[P.L_EAR].x + pts[P.R_EAR].x) / 2, face = (pts[P.NOSE].x - ear) * s;
+  return id === 'right' && face < 0 ? 'Повернитесь другим боком, правым к телефону' : id === 'left' && face > 0 ? 'Повернитесь другим боком, левым к телефону' : '';
+}
 /** Проверка кадра после съемки: тело целиком, нужный ракурс. Возвращает текст проблемы или ''. */
 export function frameIssue(id, pts, w, h) {
   if (!pts) return 'Человек не найден на фото. Переснимите: тело целиком, от макушки до стоп';
