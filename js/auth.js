@@ -168,7 +168,7 @@ const scripts = {};
 function loadScript(src) { return scripts[src] || (scripts[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); })); }
 
 // ---------- противопоказания перед тестом: приседания и стойка на одной ноге ----------
-const FLAGS = [
+export const FLAGS = [
   ['urgent', 'Онемение в паху или проблемы с контролем мочеиспускания'],
   ['night', 'Сильная боль в покое или ночью, боль усиливается с каждым днем'],
   ['neuro', 'Онемение, покалывание или слабость в руке или ноге'],

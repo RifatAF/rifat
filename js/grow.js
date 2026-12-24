@@ -159,7 +159,7 @@ const DOTS_ICO = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentC
  *  (у Safari и установленного приложения на iPhone раздельная память, у встроенных браузеров Telegram и WhatsApp тоже). */
 // ссылка, с которой клиент вернется в свой кабинет в другом браузере или в установленном приложении на iPhone
 const repLink = () => { try { const r = JSON.parse(localStorage.getItem('bp_reports') || '[]').at(-1); return r && r.code ? location.origin + '/#rep=' + r.code : ''; } catch (e) { return ''; } };
-export function installGuide({ link, client } = {}) {
+export function installGuide({ link, client, person } = {}) {
   if (!link) link = repLink() || location.origin; if (client == null) client = !!repLink();
   const pf = platform(); track('install_guide', { c: pf }, false);
   const step = (n, t) => `<div class="row" style="gap:12px;align-items:center;margin-top:12px;font-size:15px;line-height:1.4"><b style="flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center">${n}</b><span>${t}</span></div>`;
@@ -173,7 +173,7 @@ export function installGuide({ link, client } = {}) {
     'ios-inapp': `<p style="font-size:15px;margin-top:10px;line-height:1.45">Страница открыта внутри мессенджера, отсюда приложение не ставится. Откройте её в Safari:</p>${step(1, `Нажмите ${MORE_ICO} или значок компаса → «Открыть в Safari». Не получилось: скопируйте ссылку и вставьте в Safari`)}${step(2, `В Safari: ${SHARE_ICO} «Поделиться» → ${ADD_ICO} «На экран Домой»`)}${copy}`,
     desktop: `<p style="font-size:15px;margin-top:10px;line-height:1.45">Приложение ставится на телефон. Откройте эту ссылку на телефоне в Chrome (Android) или Safari (iPhone).</p>${copy}`,
     installed: `<p style="font-size:15px;margin-top:10px">Приложение уже установлено.</p>` }[pf];
-  const d = sheet(`<h2 style="font-size:22px">Установить приложение</h2>${client ? '<p class="sub" style="font-size:14px;margin-top:6px;line-height:1.45">Иконка на экране телефона: домашка и тренер всегда под рукой, новые упражнения от специалиста подтянутся сами.</p>' : ''}${body}<button class="btn ghost" id="igx" style="margin-top:8px;border:0">Закрыть</button>`);
+  const d = sheet(`<h2 style="font-size:22px">Установить приложение</h2>${client ? '<p class="sub" style="font-size:14px;margin-top:6px;line-height:1.45">' + (person ? 'Кабинет откроется с главного экрана, как обычное приложение.' : 'Иконка на экране телефона: домашка и тренер всегда под рукой, новые упражнения от специалиста подтянутся сами.') + '</p>' : ''}${body}<button class="btn ghost" id="igx" style="margin-top:8px;border:0">Закрыть</button>`);
   d.querySelector('#igx').onclick = () => d.remove();
   if (d.querySelector('#igp')) d.querySelector('#igp').onclick = async () => { deferred.prompt(); const r = await deferred.userChoice.catch(() => null); deferred = null; if (r && r.outcome === 'accepted') { LS.set('bp_inst', 'done'); d.remove(); } };
   if (d.querySelector('#igc')) d.querySelector('#igc').onclick = async () => { track('install_copy', { c: pf }, false); try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована'); } catch (e) { prompt('Скопируйте ссылку', link); } };
@@ -316,5 +316,5 @@ export function mountBetaBar() {
   // вернулся после работы (2+ минуты) больше чем через 20 минут: один раз в день спрашиваем про прошлую сессию
   try { const s = JSON.parse(localStorage.getItem('bp_sess') || 'null'), lastAsk = +(LS.get('bp_exit_at') || 0);
     if (s && s.end - s.start > 120e3 && Date.now() - s.end > 20 * 60e3 && LS.get('bp_sess_rated') !== String(s.start) && Date.now() - lastAsk > 20 * 3600e3)
-      setTimeout(() => { if (document.querySelector('.sheet') || document.querySelector('.cam')) return; if (role() !== 'pro') exitSurvey('return'); else if (proSurveyDue()) proSurvey('return'); }, 2500); } catch (e) {}
+      setTimeout(() => { if (document.body.classList.contains('person') || document.querySelector('.sheet') || document.querySelector('.cam')) return; if (role() !== 'pro') exitSurvey('return'); else if (proSurveyDue()) proSurvey('return'); }, 2500); } catch (e) {}
 }

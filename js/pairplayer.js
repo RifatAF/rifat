@@ -103,7 +103,7 @@ export async function playPairs(sess, n = 0) {
     finished = true; clearInterval(tick); hush(); voice.say(VOICE.end); track('pairs_play_done', { n: M }, false);
     const s = st(), more = n === 0 && plan[1];
     box.innerHTML = `${top()}<div class="bp-pp-body"><div style="font-size:44px;margin-top:18px" aria-hidden="true">✓</div>
-      <h2 class="bp-pp-t">Занятие сделано</h2><p class="sub" style="font-size:16px;line-height:1.45;margin-top:8px">Два коротких вопроса, чтобы завтра подобрать нагрузку.</p>
+      <h2 class="bp-pp-t">Занятие сделано</h2><p class="sub" style="font-size:16px;line-height:1.45;margin-top:8px">Два коротких вопроса, чтобы подобрать нагрузку на следующий раз.</p>
       <div style="font-size:17px;font-weight:600;margin-top:18px">Как было по нагрузке?</div><div class="bp-pp-opts" data-q="load">${['Легко', 'В самый раз', 'Тяжело'].map(x => `<button class="bp-pp-b" aria-pressed="${s.load === x}" data-a="${x}">${x}</button>`).join('')}</div>
       <div style="font-size:17px;font-weight:600;margin-top:16px">Был дискомфорт или боль?</div><div class="bp-pp-opts" data-q="pain">${['Нет', 'Немного', 'Сильный'].map(x => `<button class="bp-pp-b" aria-pressed="${s.pain === x}" data-a="${x}">${x}</button>`).join('')}</div>
       <p style="font-size:16px;line-height:1.45;margin-top:14px" data-tip>${esc(feedbackTip(s.load, s.pain))}</p></div>
@@ -112,11 +112,11 @@ export async function playPairs(sess, n = 0) {
     box.querySelectorAll('[data-q] [data-a]').forEach(b => b.onclick = () => { const q = b.closest('[data-q]').dataset.q, s2 = st(); s2[q] = b.dataset.a; saveDayState(s2);
       b.parentElement.querySelectorAll('[data-a]').forEach(x => x.setAttribute('aria-pressed', x === b)); box.querySelector('[data-tip]').textContent = feedbackTip(s2.load, s2.pain);
       if (s2.load && s2.pain) sess.dispatchEvent(new CustomEvent('bp-pairs-feedback', { bubbles: true, detail: { load: s2.load, pain: s2.pain, done: s2.done.length } })); });
-    if (box.querySelector('[data-more]')) box.querySelector('[data-more]').onclick = () => { close(); playPairs(sess, 1); };
+    if (box.querySelector('[data-more]')) box.querySelector('[data-more]').onclick = () => { const cb = sess._closed; sess._closed = null; close(); sess._closed = cb; playPairs(sess, 1); };
   }
   function close() {
-    finished = true; clearInterval(tick); hush(); micOff(); try { lock && lock.release(); } catch (e) {} voice.release();
-    box.querySelectorAll('video').forEach(v => v.pause()); box.remove(); document.documentElement.style.overflow = ''; if (sess._sync) sess._sync();
+    const finishedAll = finished; finished = true; clearInterval(tick); hush(); micOff(); try { lock && lock.release(); } catch (e) {} voice.release();
+    box.querySelectorAll('video').forEach(v => v.pause()); box.remove(); document.documentElement.style.overflow = ''; if (sess._sync) sess._sync(); if (sess._closed) sess._closed(finishedAll);
     document.removeEventListener('keydown', keys);
   }
   // голосовое управление: распознавание речи браузера (Chrome на Android, Safari с включенной Siri), язык русский

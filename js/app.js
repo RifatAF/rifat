@@ -332,7 +332,8 @@ async function resultLink() { return location.origin + location.pathname + '#r='
 export function onboarding() {
   setSession(MODES.SELF);
   // ссылка с сайта автора (?for=me): сразу быстрый тест (4 фото + полуприсед) и краткий отчет с записью на разбор; один раз за открытие страницы
-  if (q.get('for') === 'me' && !INV() && !window.__pubOnce) { window.__pubOnce = 1; return import('./quick.js').then(m => m.publicTest()).catch(e => toast('Не открылось: ' + e.message)); }
+  if (q.get('for') === 'me' && !INV() && !window.__pubOnce) { window.__pubOnce = 1; if (quickLog().length && !tests().length) return clientHome(); // набрал адрес из ролика снова: сразу кабинет
+    return import('./quick.js').then(m => m.publicTest()).catch(e => toast('Не открылось: ' + e.message)); }
   // лендинг для специалистов (ТЗ v4, п. 8): новым посетителям без приглашения и без своих тестов; тест для себя по ссылке внизу
   // «тест для себя» помнится только до закрытия вкладки: раньше флаг жил навсегда, и лендинг больше не открывался
   try { localStorage.removeItem('bp_self'); } catch (e) {}
@@ -1889,7 +1890,9 @@ function askSheet(rep) {
     localStorage.setItem('bp_inv', JSON.stringify({ i: rep.box.i, k: rep.box.k, s: String(rep.author || 'Специалист').slice(0, 80), p: ASK_UNITS })); localStorage.removeItem('bp_sent');
     if (href) localStorage.setItem('bp_ask', href); else localStorage.removeItem('bp_ask'); inviteWelcome(); };
 }
-export function clientHome() {
+export function clientHome(plain = false) {
+  // человек пришел сам (ролик, сайт) и прошел быстрый тест: свой кабинет «что делать сегодня» (js/person.js)
+  if (plain !== true && quickLog().length && !tests().length && !myReports().length && !INV()) return import('./person.js').then(m => m.personHome()).catch(e => { console.warn('person', e); clientHome(true); });
   // ql: тесты осанки по фото (быстрый тест с сайта, js/quicklog.js): фигура, изменения и пары упражнений в этом же кабинете
   track('client_home'); const ql = quickLog(), all = tests(), last = all.at(-1), reps = myReports(), rep = reps.at(-1), inv = INV();
   const fmtD = t => new Date(t).toLocaleDateString('ru', { day: 'numeric', month: 'long' });
@@ -2391,6 +2394,8 @@ startPassive(); // фоновый сбор касаний и ритма набо
     history.replaceState(null, '', location.pathname); let role = 'client';
     try { role = await tgWebLogin(data); claimLegacy(); } catch (e) { toast('Не получилось войти через Telegram: ' + e.message); }
     return role === 'specialist' ? openPro() : INV() ? inviteWelcome() : prep(); }
+  // ссылка на свой кабинет: данные внутри ссылки, на сервер не уходят (js/personplan.js)
+  if (location.hash.startsWith('#me=')) { const code = location.hash.slice(4); history.replaceState(null, '', location.pathname); return import('./person.js').then(m => m.openCabinetLink(code)).then(() => clientHome()).catch(() => { toast('Ссылка на кабинет повреждена. Скопируйте её целиком'); onboarding(); }); }
   if (location.hash.startsWith('#rep=')) return reportView(location.hash.slice(5));
   // каталог пар упражнений для проверки и съемки видео (?pairs=all): только по прямой ссылке
   if (q.get('pairs')) return import('./pairs-page.js').then(m => m.pairsCatalog(q.get('pairs'))).catch(e => toast('Не открылось: ' + e.message));
@@ -2405,18 +2410,19 @@ startPassive(); // фоновый сбор касаний и ритма набо
   // Иначе гость, открывший соглашение и обновивший страницу, попадал в кабинет специалиста.
   if (localStorage.getItem('bp_mode') === 'pro' && !proLink && !(meSync() && meSync().role === 'specialist')) localStorage.setItem('bp_mode', 'client');
   if (!SHARED && localStorage.getItem('bp_mode') === 'pro') return openPro();
-  SHARED ? map() : myReports().length ? clientHome() : tests().length ? map() : platform() === 'installed' ? pasteLink() : onboarding();
+  SHARED ? map() : myReports().length || (quickLog().length && !tests().length) ? clientHome() : tests().length ? map() : platform() === 'installed' ? pasteLink() : onboarding();
 })();
 // установленное приложение открылось пустым (на iPhone у приложения своя память, отдельная от Safari): вставить ссылку от специалиста
 function pasteLink() {
   track('paste_link_view', {}, false);
   go(`<div class="scr pad fade" style="justify-content:center;gap:14px"><img src="icons/bp7-192.png" alt="" width="64" height="64" style="border-radius:16px">
-    <h1>Вставьте ссылку от специалиста</h1><p class="sub" style="line-height:1.45">На iPhone приложение не видит то, что было открыто в Safari. Вставьте ссылку, которую прислал специалист: откроются отчет, домашка и ваш кабинет.</p>
-    <button class="btn" id="plp">Вставить ссылку</button><input id="pli" class="field" placeholder="или вставьте сюда вручную" style="height:48px" aria-label="Ссылка от специалиста">
-    <p class="sub" id="plerr" style="font-size:13px;color:var(--over-t)" hidden>Это не ссылка BodyPassport с отчетом. Попросите специалиста прислать её снова.</p>
-    <button class="btn line" id="plt" style="margin-top:8px">Пройти тест самому</button><button class="link" id="pls" style="font-size:14px">Я специалист</button></div>`);
-  const open = t => { const m = String(t || '').match(/#rep=([A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43})/); if (!m) { $('#plerr').hidden = false; return; } track('paste_link_ok', {}, false); reportView(m[1]); };
+    <h1>Вставьте ссылку на кабинет</h1><p class="sub" style="line-height:1.45">На iPhone приложение не видит то, что было открыто в Safari. Вставьте ссылку, которую скопировали в кабинете или прислал специалист, и всё откроется здесь.</p>
+    <button class="btn" id="plp">Вставить ссылку</button><input id="pli" class="field" placeholder="или вставьте сюда вручную" style="height:48px" aria-label="Ссылка на кабинет или от специалиста">
+    <p class="sub" id="plerr" style="font-size:13px;color:var(--over-t)" hidden>Это не ссылка на кабинет BodyPassport. Скопируйте её ещё раз.</p>
+    <button class="btn line" id="plt" style="margin-top:8px">Пройти тест осанки</button><button class="link" id="pls" style="font-size:14px">Я специалист</button></div>`);
+  const open = t => { const c = String(t || '').match(/#me=([01][A-Za-z0-9_-]+)/); if (c) { import('./person.js').then(p => p.openCabinetLink(c[1])).then(() => clientHome()).catch(() => { $('#plerr').hidden = false; }); return; }
+    const m = String(t || '').match(/#rep=([A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43})/); if (!m) { $('#plerr').hidden = false; return; } track('paste_link_ok', {}, false); reportView(m[1]); };
   $('#plp').onclick = async () => { try { open(await navigator.clipboard.readText()); } catch (e) { $('#pli').focus(); } };
-  $('#pli').oninput = e => { if (e.target.value.includes('#rep=')) open(e.target.value); };
-  $('#plt').onclick = onboarding; $('#pls').onclick = () => { localStorage.setItem('bp_mode', 'pro'); openPro(); };
+  $('#pli').oninput = e => { if (/#(rep|me)=/.test(e.target.value)) open(e.target.value); };
+  $('#plt').onclick = () => import('./quick.js').then(m => m.publicTest()).catch(() => toast('Не открылось: проверьте интернет')); $('#pls').onclick = () => { localStorage.setItem('bp_mode', 'pro'); openPro(); };
 }
