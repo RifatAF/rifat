@@ -6,7 +6,7 @@ import { C, cam, startCamera, stopCamera, detectStill, initPose, startMotion, ph
 import { poseOf } from './pose-figure.js';
 import { VIEWS as REQ, ALL_VIEWS as VIEWS, EDIT_POINTS, POINT_NAMES, quickMetrics, summaryOf, ALGO, viewMetrics, observations, frameIssue, ERR as QERR, isOut, LIMIT } from './quick-metrics.js';
 import { P, analyze, levelled } from './analysis.js';
-import { track } from './track.js';
+import { track, bookLink } from './track.js';
 import { noteTest } from './auth.js';
 import { matte } from './ds.js';
 import qrcode from './qr.js';
@@ -189,11 +189,11 @@ async function selfSend() {
 // ---------- 3б. публичный быстрый тест: человек с сайта автора снимает себя сам и сразу получает краткий отчет ----------
 // Тот же тест, что специалист отправляет клиентам: 4 фото в полный рост и необязательный полуприсед. Фото и точки остаются на телефоне, никуда не уходят.
 // Точки ставит камера (специалист их не проверял), поэтому отчет предварительный; проверка вручную и план на 4 недели идут на приеме.
-const BOOK_URL = 'https://rifataiupov.com/?book=1&utm_source=bodypassport&utm_campaign=quick_result';
 export async function publicTest() {
-  if (cameraBlocked()) return openInBrowserSheet();
   Q = { self: { pub: 1, s: '' }, pub: 1, client: { id: 'self', name: '', height: '' }, views: {}, date: Date.now() };
   track('pub_quick_open', null, false); pubIntro();
+  // встроенный браузер Telegram или Instagram не дает камеру: подсказку показываем поверх описания теста, а не вместо него
+  if (cameraBlocked()) { track('pub_inapp'); openInBrowserSheet(); }
 }
 function pubIntro() {
   const tip = t => `<div class="row" style="gap:10px;align-items:flex-start"><span style="color:var(--brand);font-weight:800">•</span><span style="font-size:15px;line-height:1.4">${t}</span></div>`;
@@ -213,7 +213,7 @@ function pubIntro() {
     <button class="btn" id="sgo" style="margin-top:16px" disabled>${ic('camera', 's')}Начать съёмку</button></div></div>`);
   if ($('#pmycab')) $('#pmycab').onclick = () => { track('pub_open_cab', { c: 'intro' }, false); clientHome(); };
   $('#sok').onchange = e => { $('#sgo').disabled = !e.target.checked; };
-  $('#sgo').onclick = () => { const h = +String($('#shgt').value).replace(',', '.'); if (h >= 100 && h <= 230) Q.client.height = String(Math.round(h));
+  $('#sgo').onclick = () => { if (cameraBlocked()) return openInBrowserSheet(); const h = +String($('#shgt').value).replace(',', '.'); if (h >= 100 && h <= 230) Q.client.height = String(Math.round(h));
     Q.consent = { at: Date.now(), ver: CONSENT_VER, local: 1 }; Q.wasBack = cam.back; cam.back = false; startMotion(); track('pub_quick_start', null, false); beep(660);
     const nx = REQ.findIndex(w => !Q.views[w.id]); shoot(nx < 0 ? 0 : nx); };
 }
@@ -234,10 +234,10 @@ function pubCheck() {
 function pubResult() {
   const h = heightCm(), q = quickMetrics(Q.views, h), zones = zonesOf(q), obs = plainObs(q.by, 3), n = observations(q.by, 99).length;
   const st = { by: q.by, zones, gain: REPORT_GAIN, h: h || 170, noEx: true };
-  track('pub_quick_result', { c: n }, false);
+  track('pub_quick_result', null, false);
   // кабинет на этом телефоне: замеры и зоны без фото, чтобы видеть фигуру, делать упражнения и сравнить со следующим тестом
   const saved = saveQuick({ t: Q.date, by: q.by, zones, h });
-  const cta = (where) => `<a class="btn" data-consult="${where}" href="${BOOK_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center;color:#fff!important">Выбрать день и час · $9</a>`;
+  const cta = (where) => `<a class="btn" data-consult="${where}" href="${bookLink('quick_result')}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center;color:#fff!important">Выбрать день и час · $9</a>`;
   go(`<div class="scr fade" style="padding-bottom:200px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 16px)"><div class="eyebrow">Быстрый тест · готово</div>
     <h1 style="margin-top:8px">${obs.length ? 'Вот что увидела камера' : 'Заметных перекосов камера не нашла'}</h1>
     ${obs.length ? `<p class="sub" style="margin-top:6px;font-size:15px">Отклонений за пределами погрешности: ${n}. Главные ниже.</p>
@@ -258,7 +258,7 @@ function pubResult() {
   $('#p3d').onclick = () => showClient(st, '');
   // пары «расслабить антагонист → укрепить слабое» по найденным зонам (js/pairs.js, data/pairs.json)
   loadPairs().then(t => { const host = $('#ppairs'); if (!host) return; const list = pickPairs(zones, q.by, t);
-    host.innerHTML = pairsSection(list, { t }); wireVideos(host); pairsStore(host, 'pub'); track('pub_pairs', { n: list.length, z: list.slice(0, 2).map(p => p.zone.id).join(',') }, false); }).catch(() => {});
+    host.innerHTML = pairsSection(list, { t }); wireVideos(host); pairsStore(host, 'pub'); track('pub_pairs', null, false); }).catch(() => {});
   $('#pcab').onclick = () => { track('pub_open_cab', null, false); clientHome(); };
   $('#pagain').onclick = () => { Q = { self: { pub: 1, s: '' }, pub: 1, client: { id: 'self', name: '', height: Q.client.height || '' }, views: {}, date: Date.now() }; pubIntro(); };
 }
@@ -292,7 +292,7 @@ export function mountQuickCab(host, log = quickLog()) {
       <p class="sub" style="font-size:14px;line-height:1.4">Здесь появится фигура «было → стало» и цифры по каждой зоне.</p>`))
     + card('Упражнения на сегодня', '<div id="qcp"><div class="skel" style="height:120px;border-radius:16px"></div></div>')
     + (fb.length ? card('Как шли занятия · 2 недели', `<div class="row" style="font-size:15px;gap:16px;flex-wrap:wrap"><span><b class="num">${fb.length}</b> <span class="sub">${plural3(fb.length, 'тренировка', 'тренировки', 'тренировок')}</span></span><span><span class="sub">тяжело</span> <b class="num">${fb.filter(r => r.load === 'Тяжело').length}</b></span><span><span class="sub">с дискомфортом</span> <b class="num">${fb.filter(r => r.pain && r.pain !== 'Нет').length}</b></span></div>
-      ${hard ? `<p style="font-size:15px;line-height:1.45;background:var(--surface-2);border-radius:12px;padding:10px 12px"><b>${fmtD(hard.t)} была сильная боль.</b> Пропускайте упражнение, которое её дало, и покажите результаты специалисту.</p><a class="btn" href="${BOOK_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center;color:#fff!important">Разбор с Рифатом · $9</a>` : ''}`) : '');
+      ${hard ? `<p style="font-size:15px;line-height:1.45;background:var(--surface-2);border-radius:12px;padding:10px 12px"><b>${fmtD(hard.t)} была сильная боль.</b> Пропускайте упражнение, которое её дало, и покажите результаты специалисту.</p><a class="btn" href="${bookLink('quick_result')}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center;color:#fff!important">Разбор с Рифатом · $9</a>` : ''}`) : '');
   // фигуры: первый и последний тест спереди, или один тест спереди и сбоку
   const figs = two ? [[first, 'front'], [last, 'front']] : [[last, 'front'], [last, 'right']];
   (async () => { let any = false; for (const [i, [r, view]] of figs.entries()) { const slot = host.querySelector(`[data-f="${i}"]`); if (!slot || !slot.isConnected) return;
