@@ -67,10 +67,10 @@ test('на сегодня одна пара и вторая по желанию;
   assert.deepEqual(todayPairs(l.slice(0, 1)).map(p => p.zone.id), ['a']);
   assert.deepEqual(pickPairs([], {}), []); assert.equal(pairsSection([]), '');
 });
-test('карточка: место под видео с файлом video/, постер до видео, подпись о замене, текст экранирован', () => {
+test('карточка: место под видео с файлом video/, постер до видео, кнопка 3D, текст экранирован', () => {
   const h = cardHtml('ball_quad', T.cards.ball_quad, { fact: { text: 'плечи <впереди>' } });
   assert.match(h, /data-src="video\/ball_quad\.mp4"/); assert.match(h, /data-poster="video\/ball_quad\.jpg"/);
-  assert.match(h, /muted loop playsinline/); assert.doesNotMatch(h, /data-motion/); assert.match(h, /валик/); assert.match(h, /плечи &lt;впереди&gt;/);
+  assert.match(h, /muted loop playsinline/); assert.doesNotMatch(h, /data-motion/); assert.match(h, /data-m3="ball_quad"/); assert.match(h, /плечи &lt;впереди&gt;/);
   assert.match(h, /Стоп, если:/);
 });
 test('ролики: у каждой карточки есть video/<id>.mp4 и постер, рисованной анимации нет', () => {
@@ -100,9 +100,8 @@ test('занятие по экранам: длительность по дози
   assert.ok(twoSides(T.cards.ball_quad)); assert.ok(!twoSides(T.cards.glute_bridge));
   const ph = pairPhrases(T); assert.ok(ph.length > 50); assert.ok(ph.every(x => !/дальше|далее/i.test(x)), 'голос не должен произносить команду «дальше»');
   const intro = voiceIntro(T.cards.glute_bridge, 2, 3); assert.equal(intro[0], VOICE.num(2, 3)); assert.ok(intro.slice(1).every(x => ph.includes(x)), 'каждая фраза вступления озвучивается при сборке');
-  const nc = Object.entries(T.cards).filter(([, c]) => c.noClip).map(([id]) => id).sort();
-  assert.deepEqual(nc, ['ball_pec', 'ball_skull', 'butterfly', 'chin_nod_wall', 'clamshell', 'pec_wall_stretch', 'y_prone']);
-  const html = cardHtml('y_prone', T.cards.y_prone); assert.ok(!html.includes('<video'), 'вместо неверного ролика текст'); assert.ok(html.includes('скоро будет'));
+  for (const [id, c] of Object.entries(T.cards)) { assert.ok(!c.noClip && !c.videoNote, id + ': ролик показывает само упражнение, оговорок нет'); assert.ok(cardHtml(id, c).includes('<video')); }
+  assert.ok(cardHtml('y_prone', { ...T.cards.y_prone, noClip: true }).includes('скоро будет'), 'запасной вид без ролика жив');
   assert.ok(cardHtml('glute_bridge', T.cards.glute_bridge).includes('<video'));
 });
 

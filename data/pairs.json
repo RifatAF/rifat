@@ -1,5 +1,5 @@
 {
-  "version": "черновик 23.12.2026, Рифат проверяет",
+  "version": "24.12.2026, ролики и просмотр с 3D-моделью",
   "note": "Таблица пар «расслабить антагониста → укрепить слабое». Правится здесь, код не трогать. weak: мышцы слабой зоны (id из muscles.json), tight: антагонисты. Карточки: текст карточки (why + steps + feel + mistake + stop) до 34 слов, вместе с цифрой клиента до 40. Видео карточки: video/<id>.mp4 и постер video/<id>.jpg; новая версия ролика: video/<id>_v2.mp4 и поле \"video\" в карточке (docs/exercise_videos.md).",
   "rules": {
     "perDay": 1,
@@ -87,8 +87,6 @@
   ],
   "cards": {
     "ball_pec": {
-      "noClip": true,
-      "videoNote": "В ролике похожее: раскрытие груди, локти назад. Видео с мячом будет позже.",
       "title": "Мяч под ключицу",
       "type": "massage",
       "sided": true,
@@ -102,8 +100,6 @@
       "stop": "Покалывание или онемение руки."
     },
     "pec_wall_stretch": {
-      "noClip": true,
-      "videoNote": "В ролике похожее: растяжка груди руками в стороны. Видео у стены будет позже.",
       "title": "Растяжка груди у стены",
       "type": "stretch",
       "sided": true,
@@ -118,9 +114,7 @@
       "stop": "Боль в плече."
     },
     "y_prone": {
-      "noClip": true,
       "land": true,
-      "videoNote": "В ролике похожее: «Супермен» лёжа. У вас ноги остаются на полу, руки буквой Y.",
       "title": "«Буква Y» лёжа",
       "type": "strength",
       "sided": false,
@@ -132,9 +126,7 @@
       "stop": "Боль в плече."
     },
     "ball_skull": {
-      "noClip": true,
       "land": true,
-      "videoNote": "В ролике похожее: массаж затылка и шеи руками. Видео с мячом будет позже.",
       "title": "Мяч под затылок",
       "type": "massage",
       "sided": false,
@@ -160,8 +152,6 @@
       "stop": "Онемение руки."
     },
     "chin_nod_wall": {
-      "noClip": true,
-      "videoNote": "В ролике похожее: удержание головы руками. Видео кивка у стены будет позже.",
       "title": "Кивок к стене",
       "type": "strength",
       "sided": false,
@@ -174,7 +164,6 @@
     },
     "ball_quad": {
       "land": true,
-      "videoNote": "В ролике массажный валик, мячом так же.",
       "title": "Мяч на переднюю часть бедра",
       "type": "massage",
       "sided": true,
@@ -215,7 +204,6 @@
     },
     "ball_adductor": {
       "land": true,
-      "videoNote": "В ролике массажный валик, мячом так же.",
       "title": "Мяч на внутреннюю часть бедра",
       "type": "massage",
       "sided": true,
@@ -229,9 +217,7 @@
       "stop": "Острая боль."
     },
     "butterfly": {
-      "noClip": true,
       "land": true,
-      "videoNote": "В ролике «Бабочка» с наклоном, у вас спина у стены.",
       "title": "«Бабочка» у стены",
       "type": "stretch",
       "sided": false,
@@ -244,8 +230,6 @@
       "stop": "Боль в паху."
     },
     "clamshell": {
-      "noClip": true,
-      "videoNote": "В ролике похожее: отведение ноги стоя. Видео «Ракушки» лёжа будет позже.",
       "title": "«Ракушка»",
       "type": "strength",
       "sided": true,
@@ -260,7 +244,6 @@
     },
     "ball_low_back": {
       "land": true,
-      "videoNote": "В ролике массажный валик, мячом так же.",
       "title": "Мяч на поясницу",
       "type": "massage",
       "sided": false,
