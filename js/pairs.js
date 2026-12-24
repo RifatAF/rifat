@@ -101,6 +101,9 @@ const CSS = `.bp-pr-card{background:var(--surface,#fff);border-radius:20px;paddi
 .bp-pr-btn.run{background:#111827;color:#fff;font-variant-numeric:tabular-nums}
 .bp-pr-btn:focus-visible,.bp-pr-det>summary:focus-visible,.bp-v:focus-visible{outline:3px solid var(--accent,#2563EB);outline-offset:2px}
 .bp-pr-h{font:700 13px/1.3 var(--font,system-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--sub,#6B7280);margin-top:20px}
+.bp-pr-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:14px;border:0;border-radius:16px;background:var(--accent,#2563EB);color:#fff;font:700 17px/1.2 var(--font,system-ui);cursor:pointer}
+.bp-pr-go:focus-visible{outline:3px solid var(--accent,#2563EB);outline-offset:3px}
+.bp-v.noclip{cursor:default;background:var(--surface-2,#F1F2F6)}
 .bp-pr-prog{position:sticky;top:0;z-index:2;background:var(--bg,#F7F7F9);padding:10px 0 8px;margin-top:10px}
 .bp-pr-bar{height:8px;border-radius:4px;background:var(--surface-2,#E5E7EB);overflow:hidden;margin-top:6px}.bp-pr-bar>i{display:block;height:100%;width:0;background:#16A34A;transition:width .3s}
 .bp-pr-fb{background:var(--surface,#fff);border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 0 0 1px rgba(16,24,40,.06)}
@@ -119,6 +122,8 @@ export function holdSec(card, side) {
 }
 function slot(id, card, files) {
   const land = !!card.land;
+  // ролик не совпадает с упражнением (data/pairs.json: noClip): пока нет своего видео, только текст и голос
+  if (card.noClip && !files) return `<div class="bp-v noclip${land ? ' land' : ''}" aria-hidden="true"><div class="bp-ph"><b style="font-size:17px">${esc(card.title)}</b><small style="display:block">Видео этого упражнения скоро будет. Пока делайте по шагам ниже, в занятии с голосом подсказки звучат вслух.</small></div></div>`;
   return `<div class="bp-v${land ? ' land' : ''}" data-vid="${esc(id)}" role="button" tabindex="0" aria-label="Пауза или продолжить видео: ${esc(card.title)}"><div class="bp-ph"><img src="${esc(posterSrc(id, card))}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()"><small>Видео загружается</small></div>
     <video data-src="${esc(videoSrc(id, card))}" data-poster="${esc(posterSrc(id, card))}" muted loop playsinline preload="none" aria-hidden="true"></video><span class="bp-play" aria-hidden="true">▶ Продолжить</span></div>
     ${card.videoNote ? `<div class="bp-vnote">${esc(card.videoNote)}</div>` : ''}
@@ -154,16 +159,17 @@ const pairIds = p => [...p.relax, p.strengthen].filter(Boolean);
 export function pairsSection(list, { day = 0, t = T } = {}) {
   const today = todayPairs(list, day); if (!today.length || !t) return '';
   const r = t.rules || {}, n = pairIds(today[0]).length;
-  return `${style()}<div class="bp-pr-sess" data-total="${n}"><div class="eyebrow" style="margin-top:22px">Ваша тренировка на сегодня · около ${r.minutes || 10} минут</div>
+  return `${style()}<div class="bp-pr-sess" data-total="${n}" data-plan="${esc(JSON.stringify(today.map(p => ({ ids: pairIds(p), side: p.side || null, zone: p.zone.title }))))}"><div class="eyebrow" style="margin-top:22px">Ваша тренировка на сегодня · около ${r.minutes || 10} минут</div>
     <h2 style="font-size:24px;line-height:1.2;margin-top:6px">Сначала расслабляем, потом укрепляем</h2>
     <p class="sub" style="font-size:15px;line-height:1.45;margin-top:6px">Понадобится: ${esc(r.equipment || 'пол, стена, теннисный мяч, полотенце')}.</p>
     <div class="bp-pr-prog" aria-live="polite"><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600"><span data-prog>Сделано 0 из ${n}</span><span class="sub" data-prog-hint>Нажимайте «Сделано» после упражнения</span></div><div class="bp-pr-bar"><i></i></div></div>
+    <button type="button" class="bp-pr-go" data-play="0">▶ Начать занятие с голосом · ${Math.max(1, Math.round(pairIds(today[0]).reduce((a, id) => a + cardSec(t.cards[id]), 0) / 60))} мин</button>
     ${pairHtml(today[0], 0, t)}
     <div class="bp-pr-fb" data-fb hidden><div style="font-size:19px;font-weight:700">Готово, тренировка на сегодня сделана</div>
       <div class="bp-pr-row">Как было по нагрузке?</div><div class="bp-pr-opts" data-q="load">${['Легко', 'В самый раз', 'Тяжело'].map(x => `<button type="button" class="bp-pr-btn" aria-pressed="false" data-a="${x}">${x}</button>`).join('')}</div>
       <div class="bp-pr-row">Был дискомфорт или боль?</div><div class="bp-pr-opts" data-q="pain">${['Нет', 'Немного', 'Сильный'].map(x => `<button type="button" class="bp-pr-btn" aria-pressed="false" data-a="${x}">${x}</button>`).join('')}</div>
       <div class="bp-pr-row" data-fb-tip></div></div>
-    ${today[1] ? `<details class="bp-pr-more"><summary>Есть ещё 5 минут? Вторая пара: ${esc(today[1].zone.title.toLowerCase())}</summary>${pairHtml(today[1], 0, t)}</details>` : ''}</div>`;
+    ${today[1] ? `<details class="bp-pr-more"><summary>Есть ещё 5 минут? Вторая пара: ${esc(today[1].zone.title.toLowerCase())}</summary><button type="button" class="bp-pr-go" data-play="1">▶ Вторая пара с голосом · ${Math.max(1, Math.round(pairIds(today[1]).reduce((a, id) => a + cardSec(t.cards[id]), 0) / 60))} мин</button>${pairHtml(today[1], 0, t)}</details>` : ''}</div>`;
 }
 /** Совет после ответов: сильная боль важнее нагрузки. */
 export function feedbackTip(load, pain) {
@@ -176,13 +182,15 @@ export function feedbackTip(load, pain) {
 const dayKey = () => { const d = new Date(); return `bp_pairs_${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const load = () => { try { return JSON.parse(localStorage.getItem(dayKey()) || '{}'); } catch (e) { return {}; } };
 const save = v => { try { localStorage.setItem(dayKey(), JSON.stringify(v)); } catch (e) {} };
+/** Состояние тренировки за сегодня ({ done, load, pain }): общее для списка карточек и занятия по экранам (js/pairplayer.js). */
+export const dayState = () => { const v = load(); v.done = v.done || []; return v; }, saveDayState = save;
 const beep = () => { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .25); } catch (e) {} try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) {} };
 /** Кнопки сессии: «Сделано» (с прогрессом, хранится до конца дня), таймер удержания, вопросы в конце.
  *  Ответы уходят событием bp-pairs-feedback, страница сама решает, что с ним делать. */
 export function wireSession(host) {
   if (!host || typeof document === 'undefined') return;
   const sess = host.querySelector('.bp-pr-sess'); if (!sess) return;
-  const st = load(); st.done = st.done || [];
+  let st = load(); st.done = st.done || [];
   const total = +sess.dataset.total, firstIds = [...sess.querySelectorAll(':scope > div > .bp-pr-card')].map(c => c.dataset.card);
   const paint = () => { sess.querySelectorAll('[data-done]').forEach(b => { const on = st.done.includes(b.dataset.done); b.setAttribute('aria-pressed', on); b.textContent = on ? '✓ Сделано' : 'Сделано'; b.closest('.bp-pr-card').classList.toggle('done', on); });
     const n = Math.min(total, firstIds.filter(i => st.done.includes(i)).length);
@@ -191,7 +199,11 @@ export function wireSession(host) {
     const fb = sess.querySelector('[data-fb]'); fb.hidden = n < total;
     sess.querySelectorAll('[data-q]').forEach(q => q.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', st[q.dataset.q] === b.dataset.a)));
     sess.querySelector('[data-fb-tip]').textContent = feedbackTip(st.load, st.pain); };
+  // занятие по экранам меняет то же состояние дня: после него перечитываем и перерисовываем
+  sess._sync = () => { st = load(); st.done = st.done || []; paint(); };
   sess.addEventListener('click', e => {
+    const pl = e.target.closest('[data-play]');
+    if (pl) { import('./pairplayer.js').then(m => m.playPairs(sess, +pl.dataset.play)).catch(() => {}); return; }
     const d = e.target.closest('[data-done]');
     if (d) { const id = d.dataset.done, i = st.done.indexOf(id); if (i < 0) st.done.push(id); else st.done.splice(i, 1); save(st); sess.dispatchEvent(new CustomEvent('bp-pairs-done', { bubbles: true, detail: { id, on: i < 0 } })); const was = !sess.querySelector('[data-fb]').hidden; paint();
       if (!was && !sess.querySelector('[data-fb]').hidden) sess.querySelector('[data-fb]').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); return; }
@@ -230,3 +242,37 @@ export function quickChanges(a, b) {
     const e = Math.max(x.err, y.err, 0.5), d = Math.abs(y.v) - Math.abs(x.v);
     return { k, n, from: fmtN(x.v, x.unit), to: fmtN(y.v, y.unit), trend: d < -e ? 'better' : d > e ? 'worse' : 'same' }; }).filter(Boolean);
 }
+/** Примерная длительность упражнения в секундах по дозировке (подходы, повторы, удержания, обе стороны) плюс 20 с на подготовку. */
+export function cardSec(card) {
+  const d = String((card && card.dose) || '').toLowerCase(), both = /на сторону/.test(d) ? 2 : 1, cl = x => Math.max(45, Math.min(300, Math.round(x)));
+  let m = d.match(/(\d+)\s*подход\S*\s*по\s*(\d+)\s*раз/); if (m) return cl(+m[1] * +m[2] * 3 * both + 30 * (+m[1] - 1) + 20);
+  m = d.match(/(\d+)\s*раз\S*\s*по\s*(\d+)\s*сек/); if (m) return cl(+m[1] * (+m[2] + 5) * both + 20);
+  m = d.match(/(\d+)\s*(?:×|x)\s*(\d+)\s*с/); if (m) return cl(+m[1] * +m[2] * both + 20);
+  m = d.match(/(\d+)\s*сек/); if (m) return cl(+m[1] * both + 20);
+  return 120;
+}
+/** Упражнение на обе стороны: на середине времени голос просит сменить сторону. */
+export const twoSides = card => /на сторону|слева и справа/i.test(String((card && card.dose) || ''));
+// Фразы голосового помощника. Записи делает сборка (scripts/fetch-assets.mjs, голос DmitryNeural): строки здесь и при озвучке
+// должны совпадать символ в символ. Ни одна фраза не содержит «дальше» и «далее»: эти слова слушает голосовое управление.
+export const VOICE = {
+  num: (n, m) => `Упражнение ${n} из ${m}.`,
+  pace: 'Делайте спокойно, в своём темпе. Я подскажу, когда закончить.',
+  side: 'Половина времени. Смените сторону.',
+  ten: 'Ещё десять секунд.',
+  next: 'Хорошо. Переходим к следующему упражнению.',
+  end: 'Занятие закончено. Отметьте, как было по нагрузке.',
+  pause: 'Пауза. Нажмите «Продолжить», когда будете готовы.',
+  go: 'Продолжаем.',
+};
+const dot = x => { const t = String(x || '').trim(); return !t ? '' : /[.!?…]$/.test(t) ? t : t + '.'; };
+/** Что голос говорит в начале упражнения: номер, название, дозировка, шаги, темп. */
+export function voiceIntro(card, n, m) { return [VOICE.num(n, m), dot(card.title), dot(card.dose), ...(card.steps || []).slice(0, 3).map(dot), VOICE.pace].filter(Boolean); }
+/** Все фразы помощника для озвучки при сборке. */
+export function pairPhrases(t = T) {
+  if (!t) return []; const out = new Set(Object.values(VOICE).filter(x => typeof x === 'string'));
+  for (let m = 1; m <= 6; m++) for (let n = 1; n <= m; n++) out.add(VOICE.num(n, m));
+  for (const c of Object.values(t.cards || {})) voiceIntro(c, 1, 1).slice(1).forEach(x => out.add(x));
+  return [...out];
+}
+

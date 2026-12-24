@@ -63,7 +63,9 @@ try {
   const extra = JSON.parse(await readFile('data/voice-extra.json', 'utf8').catch(() => '[]'));
   const regen = process.env.VOICE_REGEN_ALL === '1', voiceName = process.env.VOICE_TTS || 'ru-RU-DmitryNeural';
   const { coachPhrases } = await import('../js/coach.js');
-  const need = [...new Set([...ex.map(sayText), ...extra, ...coachPhrases(ex), ...(regen ? Object.keys(idx) : [])])].filter(t => t && (regen || !idx[t]));
+  // фразы голосового помощника в занятии по экранам (js/pairplayer.js): названия, дозировки и шаги упражнений из data/pairs.json
+  const { setPairs, pairPhrases } = await import('../js/pairs.js'); const pairsT = setPairs(JSON.parse(await readFile('data/pairs.json', 'utf8')));
+  const need = [...new Set([...ex.map(sayText), ...extra, ...coachPhrases(ex), ...pairPhrases(pairsT), ...(regen ? Object.keys(idx) : [])])].filter(t => t && (regen || !idx[t]));
   if (need.length) {
     const { MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts');
     // 4 соединения параллельно, до 15 минут на сборку: после смены адреса сервиса Microsoft (msedge-tts 2.1) озвучиваются все новые фразы за одну сборку

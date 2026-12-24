@@ -68,9 +68,9 @@ test('на сегодня одна пара и вторая по желанию;
   assert.deepEqual(pickPairs([], {}), []); assert.equal(pairsSection([]), '');
 });
 test('карточка: место под видео с файлом video/, постер до видео, подпись о замене, текст экранирован', () => {
-  const h = cardHtml('y_prone', T.cards.y_prone, { fact: { text: 'плечи <впереди>' } });
-  assert.match(h, /data-src="video\/y_prone\.mp4"/); assert.match(h, /data-poster="video\/y_prone\.jpg"/);
-  assert.match(h, /muted loop playsinline/); assert.doesNotMatch(h, /data-motion/); assert.match(h, /Супермен/); assert.match(h, /плечи &lt;впереди&gt;/);
+  const h = cardHtml('ball_quad', T.cards.ball_quad, { fact: { text: 'плечи <впереди>' } });
+  assert.match(h, /data-src="video\/ball_quad\.mp4"/); assert.match(h, /data-poster="video\/ball_quad\.jpg"/);
+  assert.match(h, /muted loop playsinline/); assert.doesNotMatch(h, /data-motion/); assert.match(h, /валик/); assert.match(h, /плечи &lt;впереди&gt;/);
   assert.match(h, /Стоп, если:/);
 });
 test('ролики: у каждой карточки есть video/<id>.mp4 и постер, рисованной анимации нет', () => {
@@ -89,4 +89,27 @@ test('сессия: таймер берет секунды удержания, �
   assert.doesNotMatch(cardHtml('glute_bridge', T.cards.glute_bridge), /data-timer/);
   assert.match(feedbackTip('Легко', 'Сильный'), /специалисту/); assert.match(feedbackTip('Тяжело', 'Нет'), /меньше/);
   assert.match(feedbackTip('Легко', 'Нет'), /вторую пару/); assert.equal(feedbackTip(), '');
+});
+
+test('занятие по экранам: длительность по дозировке, фразы помощника без слов-команд, окно без неверного ролика', async () => {
+  const { cardSec, twoSides, pairPhrases, voiceIntro, VOICE } = await import('../js/pairs.js');
+  assert.equal(cardSec(T.cards.glute_bridge), 2 * 12 * 3 + 30 + 20);
+  assert.equal(cardSec(T.cards.ball_quad), 60 * 2 + 20);
+  assert.equal(cardSec({ dose: '' }), 120);
+  for (const c of Object.values(T.cards)) { const s = cardSec(c); assert.ok(s >= 45 && s <= 300, c.title); }
+  assert.ok(twoSides(T.cards.ball_quad)); assert.ok(!twoSides(T.cards.glute_bridge));
+  const ph = pairPhrases(T); assert.ok(ph.length > 50); assert.ok(ph.every(x => !/дальше|далее/i.test(x)), 'голос не должен произносить команду «дальше»');
+  const intro = voiceIntro(T.cards.glute_bridge, 2, 3); assert.equal(intro[0], VOICE.num(2, 3)); assert.ok(intro.slice(1).every(x => ph.includes(x)), 'каждая фраза вступления озвучивается при сборке');
+  const nc = Object.entries(T.cards).filter(([, c]) => c.noClip).map(([id]) => id).sort();
+  assert.deepEqual(nc, ['ball_pec', 'ball_skull', 'butterfly', 'chin_nod_wall', 'clamshell', 'pec_wall_stretch', 'y_prone']);
+  const html = cardHtml('y_prone', T.cards.y_prone); assert.ok(!html.includes('<video'), 'вместо неверного ролика текст'); assert.ok(html.includes('скоро будет'));
+  assert.ok(cardHtml('glute_bridge', T.cards.glute_bridge).includes('<video'));
+});
+
+test('блок тренировки: кнопка занятия с голосом и план пар для экранов', () => {
+  const by = { front: [m('pelvicTilt', 3, 1.5, '°')], back: [], right: [m('headForward', 30, 4, '°')], left: [] };
+  const list = pickPairs([{ id: 'pec_maj', side: 'RIGHT', k: 'SHORT' }, { id: 'glute_max', side: 'LEFT', k: 'WEAK' }], by, T);
+  const html = pairsSection(list, { t: T }); assert.ok(html.includes('data-play="0"')); assert.ok(/Начать занятие с голосом · \d+ мин/.test(html));
+  const raw = html.match(/data-plan="([^"]+)"/)[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+  const plan = JSON.parse(raw); assert.ok(plan[0].ids.length >= 2); assert.ok(plan[0].ids.every(id => T.cards[id]));
 });
