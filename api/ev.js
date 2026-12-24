@@ -24,14 +24,17 @@ const SITE_ORIGINS = new Set(['https://rifataiupov.com', 'https://www.rifataiupo
 export const cleanSrc = s => String(s || '').split('/').slice(0, 2).map(x => x.replace(/[^\w.-]/g, '').slice(0, 40)).filter(Boolean).map((x, i) => !i && /^r[0-9a-f]{8}$/.test(x) ? 'referral' : x).join('/') || 'direct';
 /** Отметка шага: пустой файл fn/<день>/<шаг>~<источник>~<вкладка>. Повтор шага в той же вкладке перезаписывает его, поэтому счет по списку имен, без чтения файлов. */
 export const mark = (step, src, id, now = Date.now()) => put(`fn/${day(now)}/${step}~${cleanSrc(src).replace('/', '+')}~${id}`, '1', { access: 'private', contentType: 'text/plain', addRandomSuffix: false, allowOverwrite: true });
+// проверка пути после выкладки (?ref=claude-check): отдельно от людей, в поле check
+const OWN_CHECK = /^claude-check(\/|$)/;
 export async function funnel(days) {
-  const total = {}, sources = Object.create(null), byDay = {}; // без прототипа: метка из ссылки может быть любой, даже __proto__
+  const total = {}, check = {}, sources = Object.create(null), byDay = {}; // без прототипа: метка из ссылки может быть любой, даже __proto__
   for (let i = days - 1; i >= 0; i--) { const d = day(Date.now() - i * 864e5); let cursor;
     do { const r = await list({ prefix: `fn/${d}/`, limit: 1000, cursor }); cursor = r.hasMore ? r.cursor : undefined;
       for (const b of r.blobs) { const [step, s] = b.pathname.split('/')[2].split('~'); if (!STEP.has(step)) continue; const src = (s || 'direct').replace('+', '/');
+        if (OWN_CHECK.test(src)) { check[step] = (check[step] || 0) + 1; continue; }
         total[step] = (total[step] || 0) + 1; const S = (sources[src] ||= {}); S[step] = (S[step] || 0) + 1; const D = (byDay[d] ||= {}); D[step] = (D[step] || 0) + 1; } } while (cursor); }
   const n = v => Math.max(v.pub_quick_open || 0, v.site_open || 0, v.visit_paid || 0);
-  return { days, steps: PATH, total, byDay, sources: Object.fromEntries(Object.entries(sources).sort((a, b) => n(b[1]) - n(a[1])).slice(0, 40)) };
+  return { days, steps: PATH, total, byDay, check, sources: Object.fromEntries(Object.entries(sources).sort((a, b) => n(b[1]) - n(a[1])).slice(0, 40)) };
 }
 const KEYS = new Set(['m', 'f', 'l', 'n', 'c', 'r', 'd', 's', 'q']); // ошибка, файл, строка, число, категория, источник, секунды, оценка, качество
 // события, у которых в сводке видна разбивка по категории (c) и медиана чисел (d, n, q)

@@ -456,9 +456,11 @@ test('путь: шаги теста и записи считаются по ис
   assert.equal((await post({ s: 'site02', src: 'ann@mail.ru/<b>~x', e: 'site_open' }, { a: 'site' }, site)).code, 204);
   assert.equal((await post({ s: 'site03', src: 'r1234abcd/x', e: 'site_open' }, { a: 'site' }, site)).code, 204);
   assert.equal((await post({ s: 'site04', src: '__proto__', e: 'site_open' }, { a: 'site' }, site)).code, 204);
+  assert.equal((await post({ s: 'check01', src: 'claude-check/path', e: 'site_pay' }, { a: 'site' }, site)).code, 204);
   assert.equal((await call(ev, { query: { a: 'funnel' }, headers: { cookie: cookie('t_2') } })).code, 403, 'только администратору');
   const f = (await call(ev, { query: { a: 'funnel', days: 1 }, headers: { cookie: cookie('t_1') } })).j;
   assert.deepEqual(f.sources['youtube/profile'], { pub_quick_open: 1, pub_quick_start: 1, pub_quick_result: 1, consult_click: 1, site_order: 1 });
+  assert.equal(f.total.site_pay, undefined, 'проверка не попадает в счет людей'); assert.deepEqual(f.check, { site_pay: 1 }); assert.ok(!f.sources['claude-check/path']);
   assert.equal({}.site_open, undefined, 'чужая метка не портит объекты');
   assert.ok(f.sources['referral/x'], 'личный код приглашения не виден'); assert.ok(!JSON.stringify(f).includes('@'));
   const fs = await import('node:fs'), tr = fs.readFileSync(new URL('../js/track.js', import.meta.url), 'utf8');
