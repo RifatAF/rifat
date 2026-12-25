@@ -71,3 +71,10 @@ test('программа от специалиста: 4 недели с дня �
   assert.equal(personState({ log: c.q }).due, false, 'старый скрининг не требует сразу повторить тест'); assert.equal(personState({ log: [{ ...q[0], s: 0 }] }).due, true);
   const bad = cleanCabinet({ v: 1, q, a: '<img onerror=1>', b: { i: '../x', k: 'k' } }); assert.ok(!('a' in bad) && !('b' in bad));
 });
+
+test('разметка снимка: стоящий человек проходит, улетевшие точки нет', async () => {
+  let plausible; try { ({ plausible } = await import('../js/core.js')); } catch (e) { const s = (await import('node:fs')).readFileSync(new URL('../js/core.js', import.meta.url), 'utf8'), m = /export (function plausible[\s\S]*? })\n/.exec(s); plausible = new Function('return ' + m[1])(); }
+  const L = o => { const l = Array.from({ length: 33 }, () => ({ x: .5, y: .5 })); for (const [k, v] of Object.entries(o)) l[k] = { x: v[0], y: v[1] }; return l; };
+  const ok = { 7: [.5, .15], 8: [.5, .15], 11: [.47, .25], 12: [.47, .25], 23: [.5, .49], 24: [.5, .49], 27: [.5, .85], 28: [.5, .85] };
+  assert.equal(plausible(L(ok)), true); assert.equal(plausible(L({ ...ok, 7: [.67, .46], 8: [.67, .46], 11: [.51, .35], 12: [.51, .35], 23: [-.3, .2], 24: [-.3, .2] })), false, 'как на снимке Рифата'); assert.equal(plausible(null), false);
+});

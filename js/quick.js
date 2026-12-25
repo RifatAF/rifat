@@ -441,7 +441,9 @@ function shoot(i, single = false) {
     // по ссылке фото уходят специалисту через сервер: 1280 px по длинной стороне хватает точкам и держит отправку в пределах 3,5 МБ
     const k = Math.min(1, (Q.self ? 1280 : MAX_SIDE) / Math.max(w, h)), cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
     cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
-    let pts = null; try { pts = await detectStill(cv); } catch (e) {}
+    // точки ставятся до нескольких секунд: видно, что приложение работает, а не зависло
+    const wait = document.createElement('div'); wait.className = 'cam-confirm'; wait.setAttribute('role', 'status'); wait.innerHTML = '<div style="width:100%;text-align:center;font-size:18px;font-weight:700;padding:10px 0">Ставлю точки…</div>'; ($('.qcam') || document.body).appendChild(wait); await new Promise(r => setTimeout(r, 60));
+    let pts = null; try { pts = await detectStill(cv); } catch (e) {} wait.remove();
     if (!video.isConnected) return; // человек закрыл съёмку, пока ставились точки
     if (Q.self && v.id === 'front' && pts) Q.mir = mirrored(pts);
     const issue = selfText(frameIssue(v.id, pts, cv.width, cv.height) || (Q.self ? turnIssue(v.id, pts, Q.mir) : ''));
@@ -493,7 +495,7 @@ function editor(i) {
     <div id="qbox" style="position:relative;margin-top:10px;touch-action:pan-y;user-select:none;-webkit-user-select:none"><canvas id="qcv" style="width:100%;display:block;border-radius:14px;background:#111"></canvas><canvas id="qloupe" width="240" height="240" style="position:absolute;top:8px;left:8px;width:120px;height:120px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 18px rgba(0,0,0,.4);display:none;pointer-events:none;z-index:3"></canvas>
       <button class="pill" id="qnextv" style="position:absolute;right:10px;top:10px;height:40px;font-weight:600;background:rgba(22,22,23,.78);color:#fff;border-color:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)">${nx > i ? 'Следующий снимок' : 'К первому снимку'} ${ic('chevron-right', 's')}</button></div>
     <p class="sub" style="font-size:13px;margin-top:6px">Проверьте точки. Неточную перетащите пальцем: лупа покажет место. ${v.opt ? 'Дополнительный снимок: проверьте точки таза, коленей и лодыжек.' : v.id === 'front' || v.id === 'back' ? 'Две точки у головы: на ушах, у козелка (хрящ перед слуховым проходом); сзади там же, по краю головы.' : 'Точка у головы: на ухе, у козелка (хрящ перед слуховым проходом).'}</p>
-    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="pill tog${showGrid ? ' on' : ''}" id="qgrid" aria-pressed="${showGrid}">Сетка</button><button class="pill tog${showPlumb ? ' on' : ''}" id="qplumb" aria-pressed="${showPlumb}">Отвес</button>${Q.editId ? '' : `<button class="pill" id="qretake">${ic('camera', 's')} Переснять</button>${v.opt ? `<button class="pill" id="qdrop">${ic('x', 's')} Убрать снимок</button>` : ''}`}</div>
+    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="pill tog${showGrid ? ' on' : ''}" id="qgrid" aria-pressed="${showGrid}">Сетка</button><button class="pill tog${showPlumb ? ' on' : ''}" id="qplumb" aria-pressed="${showPlumb}">Отвес</button><button class="pill" id="qauto">${ic('rotate-ccw', 's')} Найти точки заново</button>${Q.editId ? '' : `<button class="pill" id="qretake">${ic('camera', 's')} Переснять</button>${v.opt ? `<button class="pill" id="qdrop">${ic('x', 's')} Убрать снимок</button>` : ''}`}</div>
     <div id="qm" style="margin-top:12px"></div>
    </div>
    <div class="dock"><button class="btn" id="qok">${ic('check', 's')}Все точки верны · ${VIEWS.filter(w => Q.views[w.id]).length} фото</button></div></div>`);
@@ -539,6 +541,10 @@ function editor(i) {
   document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => editor(+b.dataset.v));
   $('#qgrid').onclick = () => { showGrid = !showGrid; localStorage.setItem('bp_q_grid', showGrid ? '1' : '0'); $('#qgrid').classList.toggle('on', showGrid); $('#qgrid').setAttribute('aria-pressed', showGrid); draw(); };
   $('#qplumb').onclick = () => { showPlumb = !showPlumb; localStorage.setItem('bp_q_plumb', showPlumb ? '1' : '0'); $('#qplumb').classList.toggle('on', showPlumb); $('#qplumb').setAttribute('aria-pressed', showPlumb); draw(); };
+  // точки стоят мимо тела (такое было у загруженных фото до 25.12.2026): ставим заново по тому же снимку, переснимать не нужно
+  $('#qauto').onclick = async () => { const b = $('#qauto'); if (x.edited && !confirm('Ваши правки точек на этом снимке заменятся. Продолжить?')) return; b.disabled = true; b.textContent = 'Ставлю точки…'; await new Promise(r => setTimeout(r, 60));
+    let p = null; try { p = await detectStill(img); } catch (e) {} if (!b.isConnected) return; if (!p) { toast('Человека на снимке не видно. Поправьте точки или загрузите другое фото'); return editor(i); }
+    x.pts = p; x.auto = p.map(o => ({ ...o })); x.edited = false; x.ok = false; x.issue = frameIssue(v.id, p, x.w, x.h) || ''; if (x.rollSrc !== 'sensor') { try { x.roll = estimateRoll(img, x.w, x.h, p); } catch (e) { x.roll = 0; } x.rollSrc = x.roll ? 'image' : 'none'; } toast('Точки поставлены заново'); editor(i); };
   if ($('#qretake')) $('#qretake').onclick = () => { Q.wasBack = cam.back; cam.back = true; shoot(i, true); };
   $('#back').onclick = () => { if (Q.editId) { if (confirm('Выйти без сохранения правок?')) { const id = Q.client.id; Q = null; clientCard(id); } return; }
     if (confirm('Выйти без сохранения? Фото этого теста удалятся.')) { Q = null; proHome(); } };
