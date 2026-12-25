@@ -249,7 +249,7 @@ details>summary{cursor:pointer;list-style:none;min-height:var(--tap);display:fle
 @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){.cam::after{content:'Поверните телефон вертикально: так в кадр поместится все тело';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.78);color:#fff;padding:14px 18px;border-radius:14px;font:600 16px var(--font);text-align:center;max-width:80%;z-index:30;pointer-events:none}}
 input,select,textarea{font-size:max(16px,1em)} /* iOS не увеличивает страницу при вводе */
 body.beta #app{padding-top:calc(30px + env(safe-area-inset-top))}body.beta .scr{min-height:calc(100dvh - 30px - env(safe-area-inset-top))}
-body.person #betabar{display:none}body.person.beta #app{padding-top:0}body:has(.cam) #betabar{display:none}body.beta:has(.cam) #app{padding-top:0}
+body.person #betabar{display:none}body.person .pill,body.person .sheet button,body.person .link{min-height:44px;min-width:44px}body.person .link{color:#4338CA}@media (max-height:560px){body.person .dock{position:static}}body.person.beta #app{padding-top:0}body:has(.cam) #betabar{display:none}body.beta:has(.cam) #app{padding-top:0}
 #bugtab{position:fixed;right:0;top:46%;z-index:15;writing-mode:vertical-rl;transform:rotate(180deg);background:var(--ink);color:#fff;border:0;border-radius:0 10px 10px 0;padding:10px 5px;font:600 11px Manrope;letter-spacing:.04em;opacity:.55;cursor:pointer}
 #bugtab:hover,#bugtab:focus-visible{opacity:1}
 body:has(.cam) #bugtab,body:has(.sheet) #bugtab{display:none}

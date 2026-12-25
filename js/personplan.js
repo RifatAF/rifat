@@ -18,7 +18,7 @@ export function personState({ log = [], done = [], fb = [], now = Date.now() } =
   return { last, first: log[0], week: Math.min(week, WEEKS - 1), weekRaw: week, weeks, inWeek: mine.filter(d => d >= +w0).length, perWeek: PER_WEEK, sessions: mine.length, total: PER_WEEK * WEEKS, allDays: days.length,
     doneToday, yesterday: lastDay && Math.round((today - lastDay) / DAY) === 1, gap: lastDay ? Math.round((today - lastDay) / DAY) : 0, next: +next, retestAt: +retestAt, due: !!last && today >= +retestAt,
     // очередь пар сдвигается от занятия к занятию: сегодня после отметок пара не меняется
-    turn: days.filter(d => d < today).length, fb: fb.filter(r => sod(r.t) < today).at(-1) || null, fbToday: fb.find(r => sod(r.t) === today) || null };
+    turn: mine.filter(d => d < today).length, fb: fb.filter(r => sod(r.t) < today).at(-1) || null, fbToday: fb.find(r => sod(r.t) === today) || null };
 }
 /** Пары по тесту: первой идет область, которую выбрал сам человек (мы обещаем это до теста), дальше найденное камерой.
  *  Перекосов нет: поддерживающие пары, чтобы человек не остался без занятия. Растяжку длинной мышцы убираем, как в pickPairs. */
@@ -33,13 +33,13 @@ export function personPairs(rec, goal, t) {
   return list;
 }
 /** Упражнения занятия: без мяча убираем самомассаж, если после этого что-то остается. */
-export function sessionIds(pair, t, noBall = false) {
-  const all = [...pair.relax, pair.strengthen].filter(id => id && t.cards[id]), l = noBall ? all.filter(id => t.cards[id].type !== 'massage') : all; return l.length ? l : all; }
+export function sessionIds(pair, t, noBall = false, skip = []) {
+  const all = [...pair.relax, pair.strengthen].filter(id => id && t.cards[id] && !skip.includes(id)), l = noBall ? all.filter(id => t.cards[id].type !== 'massage') : all; return l.length ? l : all; }
 /** Подсказка на сегодня по ответам прошлого занятия. */
 export function dayAdvice(fb) { if (!fb) return '';
-  if (fb.pain === 'Сильный') return 'В прошлый раз был сильный дискомфорт. Упражнение, которое его дало, сегодня пропустите и покажите результат специалисту.';
+  if (fb.pain === 'Сильный') return 'В прошлый раз был сильный дискомфорт. Если он не прошёл, сегодня не занимайтесь и обратитесь к врачу. Прошёл, начните медленно и пропустите всё, что неприятно.';
   if (fb.load === 'Тяжело' || fb.pain === 'Немного') return 'В прошлый раз было непросто. Сегодня сделайте на один подход меньше и двигайтесь медленнее.';
-  if (fb.load === 'Легко') return 'В прошлый раз было легко. Сегодня можно сделать два занятия подряд.'; return ''; }
+  if (fb.load === 'Легко') return 'В прошлый раз было легко. Сегодня делайте столько же, но медленнее.'; return ''; }
 
 // ---------- ссылка на кабинет (#me=…): вся информация внутри самой ссылки, после «#», на сервер она не уходит ----------
 const VIEWS = new Set(['front', 'right', 'back', 'left', 'squat']), MK = /^[A-Za-z]{2,24}$/, ZK = /^[a-z_]{2,30}$/, TXT = /^[\p{L}\d\s.,–\-%°()]{0,60}$/u, UNITS = new Set(['', '°', '% роста', ' см', ' % роста']);
@@ -53,8 +53,10 @@ export function cleanCabinet(o) {
     return { t: r.t, by, h: num(r.h, 100, 230) ? r.h : 0, zones: r.zones.slice(0, 40).filter(z => z && ZK.test(z.id || '') && ['RIGHT', 'LEFT'].includes(z.side) && ['WEAK', 'SHORT', 'HYPER'].includes(z.k)).map(z => ({ id: z.id, side: z.side, k: z.k, ...(num(z.d, 0, 3) ? { d: z.d } : {}), ...(z.c ? { c: 1 } : {}), ...(MK.test(z.key || '') ? { key: z.key } : {}) })) }; });
   if (!q.length) throw new Error('no tests');
   const d = (Array.isArray(o.d) ? o.d : []).slice(-200).filter(r => isPair(r) && /^pair:[a-z_]{2,30}$/.test(r.id) && when(r.t)).map(r => ({ id: r.id, t: r.t }));
-  const f = (Array.isArray(o.f) ? o.f : []).slice(-60).filter(r => r && when(r.t) && ['Легко', 'В самый раз', 'Тяжело'].includes(r.load) && ['Нет', 'Немного', 'Сильный'].includes(r.pain)).map(r => ({ t: r.t, load: r.load, pain: r.pain, done: num(r.done, 0, 20) ? r.done : 0 }));
-  return { v: 1, q, d, f, g: GOALS.some(x => x[0] === o.g) ? o.g : '' };
+  const f = (Array.isArray(o.f) ? o.f : []).slice(-60).filter(r => r && when(r.t) && ['Легко', 'В самый раз', 'Тяжело'].includes(r.load) && ['Нет', 'Немного', 'Сильный'].includes(r.pain)).map(r => ({ t: r.t, load: r.load, pain: r.pain, done: num(r.done, 0, 20) ? r.done : 0, ...(GOALS.some(g => g[0] === r.z) ? { z: r.z } : {}) }));
+  // убранные после боли упражнения и отметка «сначала к врачу» переезжают вместе с программой
+  const n = [...new Set((Array.isArray(o.n) ? o.n : []).filter(x => typeof x === 'string' && ZK.test(x)))].slice(0, 20), x = ['1', 'urgent'].includes(o.x) ? o.x : '';
+  return { v: 1, q, d, f, n, x, g: GOALS.some(x => x[0] === o.g) ? o.g : '' };
 }
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const un64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
@@ -77,4 +79,4 @@ export function reminderPlan({ hour, doneToday, retestAt, now = Date.now() }) {
 }
 export function reminderIcs(pl, url) { const ev = (uid, a, b, sum, rule) => ['BEGIN:VEVENT', 'UID:' + uid + '@bodypassport.app', 'DTSTAMP:' + stamp(new Date()), 'DTSTART:' + a, 'DTEND:' + b, ...(rule ? ['RRULE:' + rule] : []), 'SUMMARY:' + sum, 'DESCRIPTION:' + url, 'URL:' + url, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', 'DESCRIPTION:' + sum, 'END:VALARM', 'END:VEVENT'];
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BodyPassport//RU', ...ev('bp-train', pl.startS, pl.endS, 'Занятие BodyPassport\\, до 10 минут', pl.rule), ...ev('bp-retest', pl.retestS, pl.retestE, 'Повторный тест осанки'), 'END:VCALENDAR'].join('\r\n'); }
-export const googleCal = (pl, url, tz) => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: 'Занятие BodyPassport, до 10 минут', details: url, dates: pl.startS + '/' + pl.endS, recur: 'RRULE:' + pl.rule, ...(tz ? { ctz: tz } : {}) });
+export const googleCal = (pl, url, tz) => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: 'Занятие BodyPassport, до 10 минут', details: 'Повторный тест: ' + pl.retestS.slice(6, 8) + '.' + pl.retestS.slice(4, 6) + '\n' + url, dates: pl.startS + '/' + pl.endS, recur: 'RRULE:' + pl.rule, ...(tz ? { ctz: tz } : {}) });

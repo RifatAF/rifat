@@ -7,6 +7,7 @@ import { put, get, del } from './_store.js';
 import { currentUser, isAdmin, allUsers, noStats, effectivePlan, loadUser, saveUser, saveApp, loadApp, APP } from './_session.js';
 import ev from './ev.js';
 import feedback from './feedback.js';
+import { progressSummary } from './progress.js';
 
 const KEY = 'manager/key.json', CAB = 'manager/cabinet.json', CMD = 'manager/commands.json', MAX_CAB = 3_000_000;
 // команды кабинету (выполняет кабинет администратора, когда открыт): см. runCommand в js/pro.js
@@ -93,6 +94,7 @@ export default async function handler(req, res) {
     if (a === 'users') return res.status(200).json({ users: await users() });
     if (a === 'stats') return res.status(200).json(await inner(ev, { a: 'stats', days: String(days) }, u));
     if (a === 'funnel') return res.status(200).json(await inner(ev, { a: 'funnel', days: String(days) }, u)); // путь: ссылка → тест → запись → оплата, легкий запрос
+    if (a === 'progress') return res.status(200).json(await progressSummary()); // как идут занятия у тех, кто согласился делиться: только суммы
     if (a === 'feedback') return res.status(200).json(await inner(feedback, { days: String(+req.query.days || 30) }, u));
     if (a === 'cabinet') { const c = await load(CAB); return c ? res.status(200).json(c) : res.status(404).json({ error: 'кабинет ещё не отправлял сводку' }); }
     if (a === 'summary' || a === '') {
@@ -102,7 +104,7 @@ export default async function handler(req, res) {
       const counts = { users: real.length, specialists: real.filter(x => x.role === 'specialist').length, pro: real.filter(x => x.plan === 'pro').length,
         paidEver: real.filter(x => x.paidEver).length, trial: real.filter(x => x.trialUntil > now).length, new7d: real.filter(x => x.created > now - 7 * 864e5).length,
         active7d: real.filter(x => x.lastLogin > now - 7 * 864e5).length };
-      return res.status(200).json({ at: now, site: 'bodypassport.app', counts, users: us, cabinet: cab, more: ['?a=funnel&days=14', '?a=stats&days=14', '?a=feedback&days=30'] });
+      return res.status(200).json({ at: now, site: 'bodypassport.app', counts, users: us, cabinet: cab, more: ['?a=funnel&days=14', '?a=stats&days=14', '?a=progress', '?a=feedback&days=30'] });
     }
     return res.status(400).json({ error: 'неизвестный запрос', a: ['summary', 'users', 'funnel', 'stats', 'feedback', 'cabinet', 'commands'] });
   } catch (e) { console.error('manager', e); return res.status(500).json({ error: 'server' }); }

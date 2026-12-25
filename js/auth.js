@@ -194,7 +194,7 @@ export function safetyScreen(cont, back, booking) {
     document.getElementById('sok').textContent = sel.size ? 'Дальше' : 'Ничего из этого нет'; });
   document.getElementById('sok').onclick = () => {
     if (!sel.size) { track('safety_ok'); localStorage.setItem('bp_rf', String(Date.now())); return cont(); }
-    track('safety_stop');
+
     const urgent = sel.has('urgent');
     show(`<div class="scr fade"><div class="empty" style="flex:1;justify-content:center">${ic('info')}
       <h1>${urgent ? 'Нужен врач сегодня' : 'Сначала к врачу'}</h1>

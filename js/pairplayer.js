@@ -12,27 +12,27 @@ const mmss = s => `${Math.floor(s / 60)}:${String(Math.max(0, s % 60)).padStart(
 const CSS = `.bp-pp{position:fixed;inset:0;z-index:80;background:var(--bg,#F7F7F9);color:var(--text,#111);display:flex;flex-direction:column;overflow:hidden}
 .bp-pp-top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
 .bp-pp-ic{flex:none;min-width:44px;height:44px;border-radius:22px;border:0;background:var(--surface-2,#ECEDF1);color:inherit;font:600 15px/1 var(--font,system-ui);cursor:pointer;padding:0 12px}
-.bp-pp-ic[aria-pressed="true"]{background:var(--accent,#2563EB);color:#fff}
-.bp-pp-seg{flex:1;display:flex;gap:4px}.bp-pp-seg i{flex:1;height:6px;border-radius:3px;background:var(--surface-2,#E5E7EB)}.bp-pp-seg i.on{background:var(--accent,#2563EB)}.bp-pp-seg i.ok{background:#16A34A}
+.bp-pp-ic[aria-pressed="true"]{background:var(--bp-act,#1D4ED8);color:#fff}
+.bp-pp-seg{flex:1;display:flex;gap:4px}.bp-pp-seg i{flex:1;height:6px;border-radius:3px;background:var(--surface-2,#E5E7EB)}.bp-pp-seg i.on{background:var(--bp-act,#1D4ED8)}.bp-pp-seg i.ok{background:#16A34A}
 .bp-pp-body{flex:1;overflow:auto;padding:0 18px 16px;-webkit-overflow-scrolling:touch}
-.bp-pp-media{position:relative;width:100%;aspect-ratio:4/3;max-height:36vh;border-radius:20px;overflow:hidden;background:var(--surface-2,#ECEDF1);margin-top:4px}
+.bp-pp-media{position:relative;width:100%;aspect-ratio:4/3;max-height:min(36vh,calc(100dvh - 520px));min-height:120px;border-radius:20px;overflow:hidden;background:var(--surface-2,#ECEDF1);margin-top:4px}
 .bp-pp-media video,.bp-pp-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#4273c0}
 .bp-pp-3d{position:absolute;right:10px;bottom:10px;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:rgba(0,0,0,.65);color:#fff;font:600 15px/1 var(--font,system-ui);cursor:pointer}
 .bp-pp-media .nc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;font-size:15px;line-height:1.4;color:var(--sub,#6B7280)}
-.bp-pp-kind{font:700 13px/1 var(--font,system-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--sub,#6B7280);margin-top:16px}
-.bp-pp-t{font-size:26px;line-height:1.15;font-weight:800;margin-top:6px}
+.bp-pp-kind{font:700 13px/1 var(--font,system-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--sub,#6B7280);margin-top:12px}
+.bp-pp-t{font-size:24px;line-height:1.15;font-weight:800;margin-top:6px}
 .bp-pp-dose{display:inline-block;margin-top:10px;padding:6px 12px;border-radius:999px;background:var(--surface-2,#ECEDF1);font-weight:600;font-size:16px}
 .bp-pp-steps{margin:14px 0 0;padding-left:24px;font-size:18px;line-height:1.5}.bp-pp-steps li{margin-top:8px;transition:color .2s}.bp-pp-steps li.now{font-weight:700}
-.bp-pp-stop{font-size:15px;line-height:1.45;margin-top:14px;padding:10px 12px;border-radius:12px;background:#FEF2F2;color:#991B1B}
+.bp-pp-stop{font-size:15px;line-height:1.4;margin-top:10px;padding:8px 12px;border-radius:12px;background:#FEF2F2;color:#991B1B}
 .bp-pp-cue{min-height:22px;font-size:15px;line-height:1.4;color:var(--sub,#6B7280);margin-top:12px}
 .bp-pp-dock{padding:10px 16px calc(env(safe-area-inset-bottom) + 12px);background:var(--surface,#fff);box-shadow:0 -1px 0 rgba(16,24,40,.08)}
-.bp-pp-time{display:flex;align-items:baseline;justify-content:space-between;font-variant-numeric:tabular-nums}.bp-pp-time b{font-size:30px}
-.bp-pp-bar{height:8px;border-radius:4px;background:var(--surface-2,#E5E7EB);overflow:hidden;margin:6px 0 10px}.bp-pp-bar i{display:block;height:100%;width:0;background:var(--accent,#2563EB)}
-.bp-pp-row{display:flex;gap:10px}.bp-pp-b{flex:1;min-height:56px;border-radius:16px;border:0;font:700 17px/1.2 var(--font,system-ui);cursor:pointer;background:var(--surface-2,#ECEDF1);color:inherit}
-.bp-pp-b.main{flex:1.6;background:var(--accent,#2563EB);color:#fff}
-.bp-pp-b:focus-visible,.bp-pp-ic:focus-visible{outline:3px solid var(--accent,#2563EB);outline-offset:2px}
-.bp-pp-opts{display:flex;gap:8px;margin-top:8px}.bp-pp-opts .bp-pp-b{min-height:50px;font-size:16px}.bp-pp-opts .bp-pp-b[aria-pressed="true"]{background:var(--accent,#2563EB);color:#fff}
-.bp-pp-mic{font-size:13px;line-height:1.35;color:var(--sub,#6B7280);margin-top:8px;min-height:18px}
+.bp-pp-time{display:flex;align-items:baseline;justify-content:space-between;font-variant-numeric:tabular-nums}.bp-pp-time b{font-size:24px}
+.bp-pp-bar{height:8px;border-radius:4px;background:var(--surface-2,#E5E7EB);overflow:hidden;margin:6px 0 10px}.bp-pp-bar i{display:block;height:100%;width:0;background:var(--bp-act,#1D4ED8)}
+.bp-pp-row{display:flex;gap:10px}.bp-pp-b{flex:1;min-height:50px;border-radius:16px;border:0;font:700 17px/1.2 var(--font,system-ui);cursor:pointer;background:var(--surface-2,#ECEDF1);color:inherit}
+.bp-pp-b.main{flex:1.6;background:var(--bp-act,#1D4ED8);color:#fff}
+.bp-pp-b:focus-visible,.bp-pp-ic:focus-visible{outline:3px solid var(--bp-act,#1D4ED8);outline-offset:2px}
+.bp-pp-opts{display:flex;gap:8px;margin-top:8px}.bp-pp-opts .bp-pp-b{min-height:50px;font-size:16px}.bp-pp-opts .bp-pp-b[aria-pressed="true"]{background:var(--bp-act,#1D4ED8);color:#fff}
+.bp-pp-mic{font-size:13px;line-height:1.35;color:var(--sub,#6B7280);margin-top:8px}.bp-pp-mic:empty{display:none}
 @media (prefers-reduced-motion:reduce){.bp-pp-steps li{transition:none}}`;
 const style = () => { if (document.getElementById('bp-pp-css')) return; const el = document.createElement('style'); el.id = 'bp-pp-css'; el.textContent = CSS; document.head.appendChild(el); };
 
@@ -67,8 +67,8 @@ export async function playPairs(sess, n = 0) {
       <div class="bp-pp-kind">Упражнение ${i + 1} из ${M} · ${KIND[card.type] || ''}</div>
       <h2 class="bp-pp-t">${esc(card.title)}</h2>
       <span class="bp-pp-dose">${esc(doseText(card, side))}</span>
-      <ol class="bp-pp-steps">${(card.steps || []).slice(0, 3).map(x => `<li>${esc(x)}</li>`).join('')}</ol>
       <div class="bp-pp-stop"><b>Стоп, если:</b> ${esc(String(card.stop || '').replace(/\.$/, '').toLowerCase())}.</div>
+      <ol class="bp-pp-steps">${(card.steps || []).slice(0, 3).map(x => `<li>${esc(x)}</li>`).join('')}</ol>
       <div class="bp-pp-cue" data-cue aria-live="polite"></div></div>
       <div class="bp-pp-dock"><div class="bp-pp-time"><span class="sub" style="font-size:14px">${i + 1 < M ? 'Следующее само через' : 'До конца занятия'}</span><b data-left>${mmss(left)}</b></div>
         <div class="bp-pp-bar"><i data-bar></i></div>
@@ -106,12 +106,14 @@ export async function playPairs(sess, n = 0) {
       <h2 class="bp-pp-t">Занятие сделано</h2><p class="sub" style="font-size:16px;line-height:1.45;margin-top:8px">Два коротких вопроса, чтобы подобрать нагрузку на следующий раз.</p>
       <div style="font-size:17px;font-weight:600;margin-top:18px">Как было по нагрузке?</div><div class="bp-pp-opts" data-q="load">${['Легко', 'В самый раз', 'Тяжело'].map(x => `<button class="bp-pp-b" aria-pressed="${s.load === x}" data-a="${x}">${x}</button>`).join('')}</div>
       <div style="font-size:17px;font-weight:600;margin-top:16px">Был дискомфорт или боль?</div><div class="bp-pp-opts" data-q="pain">${['Нет', 'Немного', 'Сильный'].map(x => `<button class="bp-pp-b" aria-pressed="${s.pain === x}" data-a="${x}">${x}</button>`).join('')}</div>
-      <p style="font-size:16px;line-height:1.45;margin-top:14px" data-tip>${esc(feedbackTip(s.load, s.pain))}</p></div>
+      <div data-which hidden style="margin-top:16px"><div style="font-size:17px;font-weight:600">После какого упражнения? Уберём его из программы</div>${items.map(x => `<button class="bp-pp-b" data-w="${esc(x.id)}" aria-pressed="false" style="width:100%;margin-top:8px;text-align:left;padding:0 16px">${esc(x.card.title)}</button>`).join('')}<button class="bp-pp-b" data-w="*" aria-pressed="false" style="width:100%;margin-top:8px;text-align:left;padding:0 16px">Не знаю, убрать все эти</button></div>
+      <p style="font-size:16px;line-height:1.45;margin-top:14px" data-tip role="status">${esc(feedbackTip(s.load, s.pain))}</p></div>
       <div class="bp-pp-dock"><div class="bp-pp-row">${more ? `<button class="bp-pp-b" data-more>Ещё занятие</button>` : ''}<button class="bp-pp-b main" data-x>Готово</button></div></div>`;
     wire();
     box.querySelectorAll('[data-q] [data-a]').forEach(b => b.onclick = () => { const q = b.closest('[data-q]').dataset.q, s2 = st(); s2[q] = b.dataset.a; saveDayState(s2);
-      b.parentElement.querySelectorAll('[data-a]').forEach(x => x.setAttribute('aria-pressed', x === b)); box.querySelector('[data-tip]').textContent = feedbackTip(s2.load, s2.pain);
+      b.parentElement.querySelectorAll('[data-a]').forEach(x => x.setAttribute('aria-pressed', x === b)); box.querySelector('[data-tip]').textContent = feedbackTip(s2.load, s2.pain); const wh = box.querySelector('[data-which]'), more2 = box.querySelector('[data-more]'), bad = s2.pain === 'Сильный'; if (wh) wh.hidden = !sess._skip || !bad; if (more2) more2.hidden = bad; if (sess._skip && !bad) sess._skip([], items.map(x => x.id)); if (bad && wh && !wh.hidden) wh.scrollIntoView({ block: 'nearest' });
       if (s2.load && s2.pain) sess.dispatchEvent(new CustomEvent('bp-pairs-feedback', { bubbles: true, detail: { load: s2.load, pain: s2.pain, done: s2.done.length } })); });
+    box.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { box.querySelectorAll('[data-w]').forEach(x => { const on = x === b; x.setAttribute('aria-pressed', on); x.style.background = on ? 'var(--bp-act,#1D4ED8)' : ''; x.style.color = on ? '#fff' : ''; }); const all = items.map(x => x.id); sess._skip(b.dataset.w === '*' ? all : [b.dataset.w], all); });
     if (box.querySelector('[data-more]')) box.querySelector('[data-more]').onclick = () => { const cb = sess._closed; sess._closed = null; close(); sess._closed = cb; playPairs(sess, 1); };
   }
   function close() {
@@ -149,5 +151,5 @@ export async function playPairs(sess, n = 0) {
     const pa = box.querySelector('[data-pause]'); if (pa) pa.onclick = () => pause();
   }
   document.addEventListener('keydown', keys);
-  screen();
+  screen([VOICE.safe]);
 }

@@ -87,8 +87,8 @@ test('сессия: таймер берет секунды удержания, �
   const h = cardHtml('pec_wall_stretch', T.cards.pec_wall_stretch, { side: 'RIGHT' });
   assert.match(h, /data-timer="30"/); assert.match(h, /data-done="pec_wall_stretch"/); assert.match(h, /Стоп, если/);
   assert.doesNotMatch(cardHtml('glute_bridge', T.cards.glute_bridge), /data-timer/);
-  assert.match(feedbackTip('Легко', 'Сильный'), /специалисту/); assert.match(feedbackTip('Тяжело', 'Нет'), /меньше/);
-  assert.match(feedbackTip('Легко', 'Нет'), /два занятия подряд/); assert.equal(feedbackTip(), '');
+  assert.match(feedbackTip('Легко', 'Сильный'), /врачу/); assert.match(feedbackTip('Тяжело', 'Нет'), /меньше/);
+  assert.match(feedbackTip('Легко', 'Нет'), /медленнее/); assert.equal(feedbackTip(), '');
 });
 
 test('занятие по экранам: длительность по дозировке, фразы помощника без слов-команд, окно без неверного ролика', async () => {

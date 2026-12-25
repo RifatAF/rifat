@@ -24,12 +24,14 @@ export function markPair(id, on) {
   const l = read('bp_done').filter(r => !(r.id === 'pair:' + id && today(r.t))); if (on) l.push({ id: 'pair:' + id, t: Date.now() }); write('bp_done', l, 500);
 }
 /** Ответы после тренировки: нагрузка и дискомфорт. Последний ответ за день заменяет прежний. */
-export function savePairsFeedback({ load, pain, done }) {
-  const l = read('bp_pairs_fb').filter(r => !today(r.t)); l.push({ t: Date.now(), load, pain, done: done || 0 }); write('bp_pairs_fb', l, 200); return l;
+export function savePairsFeedback({ load, pain, done, z }) {
+  const l = read('bp_pairs_fb').filter(r => !today(r.t)); l.push({ t: Date.now(), load, pain, done: done || 0, ...(z ? { z } : {}) }); write('bp_pairs_fb', l, 200); return l;
 }
 export const doneLog = () => read('bp_done');
 /** Кабинет из ссылки (#me=, js/personplan.js cleanCabinet) добавляется к тому, что уже есть на телефоне. */
 export function mergeCabinet({ q, d, f }) {
   write('bp_quick', mergeRows(quickLog(), q, r => r.t), 20); write('bp_done', mergeRows(doneLog(), d, r => r.id + r.t), 500); write('bp_pairs_fb', mergeRows(pairsFeedback(), f, r => new Date(r.t).toDateString()), 200);
 }
+/** «Заменить мою»: убрать программу этого телефона перед открытием другой по ссылке. */
+export const clearCabinet = () => { for (const [k, m] of [['bp_quick', 20], ['bp_done', 500], ['bp_pairs_fb', 200]]) write(k, [], m); };
 export const pairsFeedback = () => read('bp_pairs_fb');

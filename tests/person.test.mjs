@@ -31,7 +31,7 @@ test('язык: русский и соседние без строки, оста
   assert.equal(guideLang(['en-US', 'ru-RU']), 'ru'); assert.equal(guideLang(['kk']), 'ru'); assert.equal(guideLang([]), 'ru');
   assert.equal(guideLang(['ja-JP', 'en']), 'ja'); assert.equal(guideLang(['en-US', 'ja']), 'en'); assert.equal(guideLang(['es-AR']), 'en');
 });
-test('подсказка на сегодня по прошлым ответам', () => { assert.equal(dayAdvice(null), ''); assert.match(dayAdvice({ load: 'Легко', pain: 'Сильный' }), /пропустите/); assert.match(dayAdvice({ load: 'Тяжело', pain: 'Нет' }), /меньше/); });
+test('подсказка на сегодня по прошлым ответам', () => { assert.equal(dayAdvice(null), ''); assert.match(dayAdvice({ load: 'Легко', pain: 'Сильный' }), /врачу/); assert.match(dayAdvice({ load: 'Тяжело', pain: 'Нет' }), /меньше/); });
 test('ссылка на кабинет: туда и обратно без потерь, чужое и опасное отбрасывается', async () => {
   const now = Date.now() - DAY, o = { v: 1, q: [rec(now)], d: [{ id: 'pair:ball_pec', t: now }], f: [{ t: now, load: 'Легко', pain: 'Нет', done: 3 }], g: 'neck' };
   const code = await packCabinet(o); assert.ok(code.length < 4000, 'длина ' + code.length); const r = await unpackCabinet(code);
@@ -49,4 +49,18 @@ test('напоминания: не сегодня, если уже занима�
 test('тексты кабинета: без тире, обещаний и состояний мышц; запасной путь камеры есть', () => {
   const s = rd('js/person.js'); for (const w of ['—', '–', 'вылеч', 'гарант', 'гипертонус', 'спазм']) assert.ok(!s.includes(w), w);
   assert.match(rd('js/quick.js'), /Q\.self && !Q\.pub \? '' : `<label class="mt-glass"/);
+});
+
+test('статистика: белый список, лишнее и чужое не проходит, суммы верные', async () => {
+  const { cleanProgress, totals, STATS_VER } = await import('../api/progress.js'), id = 'A'.repeat(22), ok = { v: STATS_VER, id, k: 'session', n: 1, w: 0, zone: 'neck', load: 'Легко', pain: 'Нет', done: 3 };
+  assert.deepEqual(cleanProgress({ ...ok, name: 'Иван', deg: 15 }).row, { k: 'session', n: 1, w: 0, zone: 'neck', load: 'Легко', pain: 'Нет', done: 3 });
+  for (const b of [null, { ...ok, id: '../x' }, { ...ok, v: 'old' }, { ...ok, pain: 'болит сильно тут' }, { ...ok, n: 1.5 }, { ...ok, k: 'zzz' }]) assert.equal(cleanProgress(b), null);
+  assert.deepEqual(cleanProgress({ v: STATS_VER, id, k: 'start', src: 'youtube/x', goal: 'x', found: ['neck', 'neck', 'evil'] }).row, { k: 'start', goal: null, found: ['neck'] });
+  const S = n => ({ k: 'session', n, w: n > 2 ? 1 : 0, zone: 'neck', load: 'Легко', pain: n === 3 ? 'Сильный' : 'Нет' }), P = n => new Map(Array.from({ length: n }, (_, i) => ['p' + i, i ? [S(1)] : [{ k: 'start', goal: 'neck', found: ['core'] }, S(1), S(2), S(3), { k: 'retest', n: 2, days: 28, sessions: 9, from: 5, to: 3, better: 2, same: 3, worse: 0 }]]));
+  assert.deepEqual(totals(P(9)), { people: 9, sessions: 11, small: true, need: 10 }, 'малую группу не раскрываем');
+  const t = totals(P(10)); assert.equal(t.sessions, 12); assert.deepEqual(t.did, { 1: 10, 3: 1, 6: 0, 12: 0 }); assert.deepEqual(t.weeks, [10, 1, 0, 0]); assert.equal(t.byZone.neck.strong, 1); assert.deepEqual(t.retest, { people: 1, small: true });
+  assert.match(rd('worker/index.js'), /norms, progress, relay/); assert.match(rd('privacy.html'), /id="stats"/);
+});
+test('убранное после боли упражнение не возвращается, даже если пара остается пустой', () => {
+  const p = personPairs({ by: {}, zones: [] }, 'core', T)[0]; assert.ok(!sessionIds(p, T, false, ['ball_low_back']).includes('ball_low_back')); assert.deepEqual(sessionIds(p, T, true, ['knees_to_chest', 'dead_bug', 'ball_low_back']), []);
 });

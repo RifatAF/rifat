@@ -167,7 +167,7 @@ document.addEventListener('click', e => { const a = e.target.closest && e.target
 // приложения и ставим ловушку снова. На главном экране (нет кнопки «‹») жест закрывает приложение как обычно.
 let backFn = null;
 export const setBack = fn => { backFn = fn; };
-const BACK_SEL = ['#x', '#back', '#lback', '#sback', '#sre'];
+const BACK_SEL = ['#x', '#back', '#lback', '#sback', '#sre', '#pback', '#qx'];
 // ловушек держим три: после жеста «назад» новую запись Chrome тоже считает созданной без касания и пропускает,
 // а во время теста человек экрана не касается. Запас из записей, поставленных по касанию, переживает несколько жестов подряд.
 const TRAPS = 3, trapLvl = () => (history.state && history.state.bpTrap) || 0;
@@ -176,13 +176,16 @@ function stepBack() {
   const m3 = document.querySelector('.m3-dlg'); if (m3) { m3._close(); return true; } // 3D-просмотр упражнения
   const sheet = [...document.querySelectorAll('.sheet')].pop();
   if (sheet) { sheet.remove(); return true; }
+  const pp = document.querySelector('.bp-pp'); if (pp) { const x = pp.querySelector('[data-x]'); if (x) x.click(); return true; } // занятие с голосом
   const dlg = app.querySelector('.cam-confirm'); if (dlg) { dlg.remove(); return true; } // повторный «назад» закрывает вопрос и продолжает тест
   if (backFn) { const f = backFn; backFn = null; f(); return true; }
   const b = BACK_SEL.map(s => app.querySelector(s)).find(x => x && x.offsetParent !== null);
   if (b) { b.click(); return true; }
   return false;
 }
-addEventListener('popstate', () => { if (stepBack()) { if (!trapLvl()) history.pushState({ bpTrap: 1 }, ''); } else history.back(); });
+/** Ссылка на свою программу (#me=…): из закладки, из чата, вставленная в уже открытую вкладку. */
+const openMe = () => { const code = location.hash.slice(4); history.replaceState(history.state, '', location.pathname); return import('./person.js').then(m => m.openCabinetLink(code)).then(() => clientHome()).catch(e => { if (e && e.message === 'cancel') return clientHome(); toast('Ссылка на программу повреждена. Скопируйте её целиком'); onboarding(); }); };
+addEventListener('popstate', () => { if (location.hash.startsWith('#me=')) return openMe(); if (stepBack()) { if (!trapLvl()) history.pushState({ bpTrap: 1 }, ''); } else history.back(); });
 // Chrome пропускает при жесте «назад» записи, добавленные до первого касания страницы, и сразу закрывает вкладку.
 // Поэтому ловушку ставим только по касанию: тогда запись считается созданной пользователем.
 addEventListener('pointerdown', armBack, true);
@@ -1994,7 +1997,8 @@ export function settings() {
   // одно удаление вместо двух: вошел — стираем аккаунт на сервере и данные на телефоне, не вошел — только телефон
   d.querySelector('#wipe').onclick = async () => { const acc = !!meSync();
     if (!confirm(acc ? 'Удалить аккаунт навсегда? Сотрутся аккаунт, все тесты и результаты на сервере и на этом телефоне. Вернуть нельзя.' : 'Удалить все мои данные на этом телефоне: тесты, занятия, анкету? Вернуть нельзя.')) return;
-    try { if (acc) { await deleteAccount(); localStorage.removeItem('bp_mode'); localStorage.removeItem('bp_acc'); } await wipeClientData(); d.remove(); toast(acc ? 'Аккаунт удален' : 'Данные удалены'); onboarding(); } catch (e) { toast('Не получилось: ' + e.message); } };
+    try { const st = await import('./share-stats.js'); if (!await st.statsOff()) throw new Error('статистика занятий на сервере не удалилась. Проверьте интернет и повторите');
+      if (acc) { await deleteAccount(); localStorage.removeItem('bp_mode'); localStorage.removeItem('bp_acc'); } await wipeClientData(); d.remove(); toast(acc ? 'Аккаунт удален' : 'Данные удалены'); onboarding(); } catch (e) { toast('Не получилось: ' + e.message); } };
   if (d.querySelector('#topro')) d.querySelector('#topro').onclick = () => { d.remove(); openPro(); };
   d.querySelector('#cl').onclick = () => d.remove(); d.onclick = e => { if (e.target === d) d.remove(); };
   accountBlock(d.querySelector('#acc'), () => d.remove());
@@ -2236,6 +2240,12 @@ const FUNNEL = [['client', 'Клиент', [['app_open', 'Открыли при�
   ['test_start', 'Начали тест'], ['test_done', 'Закончили тест'], ['test_cancel', 'Прервали тест'], ['map_view', 'Открыли карту'], ['share_result', 'Поделились'], ['inv_open', 'Открыли ссылку специалиста'], ['result_sent', 'Отправили результат'], ['result_fail', 'Не смогли отправить'], ['fb_sent', 'Оставили оценку или отзыв'], ['ref_share', 'Поделились приложением'], ['install_shown', 'Видели «Установить»'], ['install_ok', 'Установили на экран']]],
   ['pro', 'Специалист', [['pro_open', 'Открыли кабинет'], ['assess_start', 'Начали оценку'], ['assess_done', 'Закончили оценку'], ['report_sent', 'Отчет клиенту'], ['retest_set', 'Назначили ретест'], ['invite_sent', 'Ссылка клиенту'], ['join_sent', 'Общая ссылка'], ['result_pulled', 'Получили результат из дома'], ['retest_done', 'Сделали ретест'], ['compare_open', 'Открыли «Было → стало»'], ['report_shared', 'Отправили отчет'], ['gate_hit', 'Уперлись в тариф'], ['paywall_view', 'Видели шторку PRO'], ['limit_hit', 'Уперлись в лимит ведения'], ['pro_click', 'Нажали «PRO»'], ['pay_redirect', 'Перешли к оплате'], ['paid', 'Оплатили PRO'], ['trial_end', 'Пробный закончился: ретест или 4-й клиент'], ['trial_end_view', 'Видели конец пробного'], ['balance_pay', 'Оплатили PRO балансом'], ['backup_done', 'Сделали копию'], ['db_empty', 'Пустой кабинет после входа'], ['db_other', 'Нашли базу другого входа'], ['fb_sent', 'Оценка или отзыв'], ['bug_sent', 'Сообщили о проблеме']]]];
 // путь человека: тест на BodyPassport → запись на rifataiupov.com → оплата приема (api/ev.js, funnel)
+/** Как идут занятия у людей, которые согласились делиться (api/progress.js): только суммы. */
+function progressCard(p) { if (!p || !p.people) return ''; if (p.small) return `<div class="card" style="padding:14px 16px"><b>Программа «Осанка: 4 недели»: кто делится</b><p style="font-size:14px;margin-top:8px">Людей: ${p.people}, занятий: ${p.sessions}. Разбивка появится, когда поделятся ${p.need} человек.</p></div>`; const Z = { neck: 'Шея', upper_back: 'Плечи и верх спины', core: 'Поясница и живот', glutes: 'Таз и ягодицы', glute_side: 'Колени' }, row = (t, v) => `<div class="row" style="font-size:14px;margin-top:8px"><span style="flex:1">${t}</span><b class="mono">${v}</b></div>`, R = p.retest;
+  return `<div class="card" style="padding:14px 16px"><b>Программа «Осанка: 4 недели»: кто делится</b>${row('Людей', p.people)}${row('Занятий всего', p.sessions)}${row('Сделали 1 / 3 / 6 / 12 занятий', [1, 3, 6, 12].map(n => p.did[n]).join(' / '))}${row('Занимались в неделю 1 / 2 / 3 / 4', p.weeks.join(' / '))}
+    ${row('Легко / в самый раз / тяжело', ['Легко', 'В самый раз', 'Тяжело'].map(k => p.load[k] || 0).join(' / '))}${row('Дискомфорт: нет / немного / сильный', ['Нет', 'Немного', 'Сильный'].map(k => p.pain[k] || 0).join(' / '))}
+    ${Object.entries(p.byZone).map(([k, v]) => row(`${Z[k] || k}: занятий, из них сильный дискомфорт`, `${v.n}, ${v.strong}`)).join('')}${row('Повторный тест сделали', R.people)}${R.people && !R.small ? row('Зон стало меньше / столько же / больше', `${R.fewer} / ${R.same} / ${R.more}`) : ''}
+    <p class="sub" style="font-size:12px;margin-top:8px">Это не доказательство пользы: делятся не все, а камера ошибается на 1–3 градуса.</p></div>`; }
 function pathCard(f) { if (!f || !f.steps) return '';
   const T = f.total || {}, src = Object.entries(f.sources || {}).slice(0, 8), S = [['pub_quick_open', 'Тест'], ['pub_quick_result', 'Отчет'], ['consult_click', 'К записи'], ['site_order', 'Запись'], ['site_pay', 'К оплате']];
   return `<div class="card" style="padding:14px 16px;overflow-x:auto"><b>Путь: ссылка → тест → запись → оплата</b>
@@ -2254,6 +2264,7 @@ export async function funnelScreen(days = 14) {
   const errs = Object.entries(d.errors || {}).map(([m, v]) => typeof v === 'number' ? [m, { n: v, days: {}, own: true }] : [m, v]).sort((a, b) => b[1].n - a[1].n);
   const src = Object.entries(d.sources || {}).sort((a, b) => b[1] - a[1]).slice(0, 10);
   const fn = await fetch('/api/ev?a=funnel&days=' + days, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  const pg = await fetch('/api/progress', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
   const [fb, users] = await Promise.all([fetch('/api/feedback?days=' + Math.max(days, 30), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null), betaUsers().catch(() => [])]);
   const refs = users.filter(u => u.invited && !u.noStats).sort((a, b) => b.invitedPro - a.invitedPro || b.invited - a.invited).slice(0, 10);
   const kind = { result: 'оценка теста', nps: 'порекомендует', free: 'отзыв', bug: 'проблема' };
@@ -2326,7 +2337,7 @@ export async function funnelScreen(days = 14) {
      ${usersCard}
      ${techCard}
      <div class="kpi"><div><b>${d.testMedianSec ? Math.round(d.testMedianSec / 60 * 10) / 10 : '—'}</b><span>мин на тест, медиана (${d.testN || 0})</span></div><div><b>${fb && fb.resultAvg != null ? fb.resultAvg : '—'}</b><span>польза теста из 5 (${fb ? fb.resultN : 0})</span></div><div><b>${fb && fb.nps != null ? fb.nps : '—'}</b><span>NPS специалистов (${fb ? fb.npsN : 0})</span></div></div>
-     ${pathCard(fn)}
+     ${pathCard(fn)}${progressCard(pg)}
      <div class="card" style="padding:14px 16px"><b>Откуда приходят</b>${src.length ? src.map(([k, n]) => `<div class="row" style="font-size:14px;margin-top:8px"><span style="flex:1;word-break:break-all">${esc(k)}</span><b>${n}</b></div>`).join('') : '<div class="sub" style="font-size:13px;margin-top:6px">Пока нет данных</div>'}<p class="sub" style="font-size:12px;margin-top:8px">Метка из ссылки ?ref= или ?utm_source=. Коды r… это приглашения пользователей.</p></div>
      <div class="card" style="padding:14px 16px"><b>Приглашения</b>${refs.length ? refs.map(u => `<div class="row" style="font-size:14px;margin-top:8px"><span style="flex:1">${esc(u.name)}</span><span style="color:var(--sub)">${u.invited} пришли · </span><b>${u.invitedPro} спец.</b></div>`).join('') : '<div class="sub" style="font-size:13px;margin-top:6px">Пока никто не пригласил</div>'}</div>
      <div class="card" style="padding:14px 16px"><b>Отзывы</b>${fb && fb.items.some(x => x.k !== 'bug') ? fb.items.filter(x => x.k !== 'bug').slice(0, 40).map(x => `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line-2);font-size:14px;line-height:1.45"><div class="row" style="gap:8px;font-size:12px;color:var(--sub)"><span>${new Date(x.at).toLocaleDateString('ru', { day: 'numeric', month: 'short' })}</span><span>${x.r === 'pro' ? 'специалист' : 'клиент'}</span><span>${kind[x.k] || ''}${x.s != null ? ': <b style="color:var(--text)">' + x.s + '</b>' : ''}</span></div>${x.t ? `<div style="margin-top:4px">${esc(x.t)}</div>` : ''}${x.contact ? `<div style="margin-top:4px;font-size:13px;color:var(--weak-t)">Можно связаться: ${esc(x.contact.name)} ${esc(x.contact.handle)}</div>` : ''}</div>`).join('') : '<div class="sub" style="font-size:13px;margin-top:6px">Отзывов пока нет</div>'}</div>
@@ -2395,7 +2406,7 @@ startPassive(); // фоновый сбор касаний и ритма набо
     try { role = await tgWebLogin(data); claimLegacy(); } catch (e) { toast('Не получилось войти через Telegram: ' + e.message); }
     return role === 'specialist' ? openPro() : INV() ? inviteWelcome() : prep(); }
   // ссылка на свой кабинет: данные внутри ссылки, на сервер не уходят (js/personplan.js)
-  if (location.hash.startsWith('#me=')) { const code = location.hash.slice(4); history.replaceState(null, '', location.pathname); return import('./person.js').then(m => m.openCabinetLink(code)).then(() => clientHome()).catch(() => { toast('Ссылка на кабинет повреждена. Скопируйте её целиком'); onboarding(); }); }
+  if (location.hash.startsWith('#me=')) return openMe();
   if (location.hash.startsWith('#rep=')) return reportView(location.hash.slice(5));
   // каталог пар упражнений для проверки и съемки видео (?pairs=all): только по прямой ссылке
   if (q.get('pairs')) return import('./pairs-page.js').then(m => m.pairsCatalog(q.get('pairs'))).catch(e => toast('Не открылось: ' + e.message));
