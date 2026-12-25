@@ -168,7 +168,7 @@ const scripts = {};
 function loadScript(src) { return scripts[src] || (scripts[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); })); }
 
 // ---------- противопоказания перед тестом: приседания и стойка на одной ноге ----------
-const FLAGS = [
+export const FLAGS = [
   ['urgent', 'Онемение в паху или проблемы с контролем мочеиспускания'],
   ['night', 'Сильная боль в покое или ночью, боль усиливается с каждым днем'],
   ['neuro', 'Онемение, покалывание или слабость в руке или ноге'],
@@ -194,7 +194,7 @@ export function safetyScreen(cont, back, booking) {
     document.getElementById('sok').textContent = sel.size ? 'Дальше' : 'Ничего из этого нет'; });
   document.getElementById('sok').onclick = () => {
     if (!sel.size) { track('safety_ok'); localStorage.setItem('bp_rf', String(Date.now())); return cont(); }
-    track('safety_stop');
+
     const urgent = sel.has('urgent');
     show(`<div class="scr fade"><div class="empty" style="flex:1;justify-content:center">${ic('info')}
       <h1>${urgent ? 'Нужен врач сегодня' : 'Сначала к врачу'}</h1>

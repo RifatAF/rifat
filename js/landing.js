@@ -159,6 +159,7 @@ export function landing(o) {
     <nav class="mx-nav"><div class="w"><img src="icons/bp7-64.png" width="28" height="28" alt="" style="border-radius:7px"><b>BodyPassport</b>
       <div class="mx-links"><a href="#mxtry">Пример</a><a href="#mxrep">Отчёт клиенту</a><a href="#mxf">Возможности</a><a href="#mxba">Было → стало</a><a href="#mxs">Как это работает</a><a href="/pricing">Цены</a></div>
       <span style="flex:1"></span><button class="mx-pill" id="lpin">Войти</button></div></nav>
+    <a class="mx-self" href="/?for=me" style="display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:8px 16px;font-size:15px;font-weight:600;color:inherit;text-decoration:none;background:rgba(255,255,255,.08);text-align:center">Для себя: программа «Осанка: 4 недели», бесплатно ${ic('chevron-right', 's')}</a>
     <header class="mx-top"><div class="w">
       <p class="mx-eye mx-in">Для тренеров, реабилитологов и массажистов</p>
       <h1 class="mx-in">Осанка в цифрах для&nbsp;вас.<br><span>В&nbsp;3D для&nbsp;клиента.</span></h1>

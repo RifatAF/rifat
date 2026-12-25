@@ -153,7 +153,7 @@ const SIDE_NOTE = { RIGHT: 'справа', LEFT: 'слева' };
 export function pairHtml(p, n, t = T, { files = false } = {}) { style();
   const z = p.zone, fact = p.fact, relaxT = z.antagonist ? `Расслабить: ${z.antagonist}` : 'Расслабить';
   return `<div style="margin-top:16px"><div style="font-size:21px;font-weight:800;line-height:1.2">${n ? `Пара ${n}. ` : ''}${esc(z.title)}</div>
-    <div class="sub" style="font-size:15px;line-height:1.45;margin-top:6px">${esc(z.plan)}${p.side ? ` Слабее ${SIDE_NOTE[p.side]}: там делаем больше.` : ''}</div>
+    <div class="sub" style="font-size:15px;line-height:1.45;margin-top:6px">${esc(z.plan)}${p.side ? ` Отклонение заметнее ${SIDE_NOTE[p.side]}: там делаем больше.` : ''}</div>
     <div class="bp-pr-h">Шаг 1. ${esc(relaxT)}</div>${p.relax.map(id => cardHtml(id, t.cards[id], { side: p.side, fact, files })).join('')}
     ${p.strengthen ? `<div class="bp-pr-h">Шаг 2. Укрепить: ${esc(z.title.toLowerCase())}</div>${cardHtml(p.strengthen, t.cards[p.strengthen], { side: p.side, fact, files })}` : ''}</div>`;
 }
@@ -176,10 +176,10 @@ export function pairsSection(list, { day = 0, t = T } = {}) {
 }
 /** Совет после ответов: сильная боль важнее нагрузки. */
 export function feedbackTip(load, pain) {
-  if (pain === 'Сильный') return 'Завтра пропустите упражнение, которое дало боль, и покажите результаты теста специалисту.';
-  if (load === 'Тяжело' || pain === 'Немного') return 'Завтра сделайте на один подход меньше и двигайтесь медленнее.';
-  if (load === 'Легко') return 'Отлично. Завтра можно добавить вторую пару.';
-  if (load) return 'Хорошая нагрузка. Завтра повторите эту же пару.';
+  if (pain === 'Сильный') return 'Не повторяйте упражнение, которое дало боль. Если она сильная, не проходит или отдаёт в руку или ногу, обратитесь к врачу.';
+  if (load === 'Тяжело' || pain === 'Немного') return 'В следующий раз сделайте на один подход меньше и двигайтесь медленнее.';
+  if (load === 'Легко') return 'Отлично. В следующий раз делайте столько же, но медленнее.';
+  if (load) return 'Хорошая нагрузка. Продолжайте в том же темпе.';
   return '';
 }
 // ключ дня с id аккаунта (app.js передает свой K() через usePairsKey): на общем телефоне у каждого свои отметки
@@ -248,7 +248,7 @@ const CH_KEYS = [['headForward', 'Голова впереди плеч'], ['shou
 /** Сравнение двух тестов осанки по фото: что ближе к норме больше чем на погрешность (better), дальше (worse) или так же. */
 export function quickChanges(a, b) {
   return CH_KEYS.map(([k, n]) => { const x = metricOf(a.by, k), y = metricOf(b.by, k); if (!x || !y) return null;
-    const e = Math.max(x.err, y.err, 0.5), d = Math.abs(y.v) - Math.abs(x.v);
+    const e = Math.max(x.err, y.err, 0.5) * 1.5, d = Math.abs(y.v) - Math.abs(x.v);
     return { k, n, from: fmtN(x.v, x.unit), to: fmtN(y.v, y.unit), trend: d < -e ? 'better' : d > e ? 'worse' : 'same' }; }).filter(Boolean);
 }
 /** Примерная длительность упражнения в секундах по дозировке (подходы, повторы, удержания, обе стороны) плюс 20 с на подготовку. */
@@ -287,6 +287,7 @@ export const VOICE = {
   side: 'Половина времени. Смените сторону.',
   swap: 'Смените сторону.',
   ten: 'Ещё десять секунд.',
+  safe: 'Остановитесь, если появится острая боль, онемение, слабость, головокружение или тошнота.',
   next: 'Хорошо. Переходим к следующему упражнению.',
   end: 'Занятие закончено. Отметьте, как было по нагрузке.',
   pause: 'Пауза. Нажмите «Продолжить», когда будете готовы.',

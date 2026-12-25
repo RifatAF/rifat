@@ -1,7 +1,7 @@
 // Обезличенная аналитика воронки, технические события и ошибки из браузера. Без имен, почты и данных теста:
 // название шага, роль (клиент / специалист), случайный номер вкладки и, если человек вошел, псевдоним аккаунта,
 // который считает сервер (HMAC от id, обратно не превращается). Нужен, чтобы видеть одного специалиста по неделям.
-const EVENTS = new Set(['app_open', 'plan_minutes', 'onb_done', 'login_ok', 'safety_ok', 'safety_stop', 'test_start', 'test_done', 'test_cancel', 'map_view', 'share_result',
+const EVENTS = new Set(['app_open', 'plan_minutes', 'onb_done', 'login_ok', 'safety_ok', 'test_start', 'test_done', 'test_cancel', 'map_view', 'share_result',
   'inv_open', 'result_sent', 'result_fail', 'pro_open', 'assess_start', 'assess_done', 'invite_sent', 'join_sent', 'result_pulled', 'report_sent', 'retest_set', 'err',
   'fb_sent', 'ref_share', 'install_shown', 'install_ok', 'install_guide', 'install_copy', 'install_later', 'paste_link_view', 'paste_link_ok', 'client_welcome', 'client_step',
   // воронка ТЗ v4 (п. 8.4): регистрация, первый тест, первый отчет, повтор за 14 дней, установка, оплата; плюс события, что раньше терялись
@@ -22,7 +22,7 @@ const EVENTS = new Set(['app_open', 'plan_minutes', 'onb_done', 'login_ok', 'saf
   // путь человека с ролика до приема (?for=me): открыл, начал, увидел отчет, кабинет, занятие, нажал «Выбрать день и час». Без замеров и боли
   'pub_quick_open', 'pub_inapp', 'pub_quick_start', 'pub_quick_result', 'pub_pairs', 'pub_open_cab', 'pairs_play', 'pairs_play_done', 'consult_click',
   // 3D-просмотр упражнения (c: какое) и гид на /en и /ja (c: язык)
-  'move3d', 'moves_open']);
+  'move3d', 'moves_open', 'pub_prep', 'pub_later', 'pub_try', 'stats_on', 'stats_no', 'pairs_next', 'pairs_play_close', 'pairs_mic', 'pairs_voice_cmd', 'cab_3d', 'pub_safety', 'cab_return', 'cab_save', 'cab_restore', 'cab_remind', 'cab_noball']);
 import { pixel } from './pixel.js';
 let sid; try { sid = sessionStorage.getItem('bp_sid'); if (!sid) { sid = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('bp_sid', sid); } } catch (e) { sid = Math.random().toString(36).slice(2, 12); }
 const t0 = Date.now(), q = [], seen = new Set(); let errs = 0;
