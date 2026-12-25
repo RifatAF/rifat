@@ -294,6 +294,11 @@ export function plan(top) { const ids = [], opts = s => { const m = C.muscles[s.
   for (const s of top.slice(0, 3)) if (ids.length < 3) opts(s).slice(1).forEach(add);
   return ids; }
 // кабинет специалиста только после входа
+/** На этом телефоне работает специалист: вошел сейчас или входил раньше и не выходил. */
+export const isSpec = () => { const u = meSync(); if (u) return u.role === 'specialist'; try { return localStorage.getItem('bp_acc') === 'pro'; } catch (e) { return false; } };
+/** Кнопка сверху на экранах программы для людей: специалисту всегда виден путь в свой рабочий кабинет. */
+export function specBar(scr) { if (!scr || !isSpec()) return; const b = document.createElement('button'); b.className = 'btn line'; b.id = 'tospec'; b.style.cssText = 'margin:calc(env(safe-area-inset-top) + 10px) 20px 0;width:calc(100% - 40px);flex:none'; b.innerHTML = ic('users', 's') + 'Мой рабочий кабинет';
+  b.onclick = () => { history.replaceState(null, '', location.pathname); openPro(); }; scr.prepend(b); }
 export async function openPro() { if (await ensureLogin('specialist', openPro, { back: onboarding })) proHome(); }
 let SHARED = null; // результат, открытый по чужой ссылке
 let SHOW_T = null; // тест из истории, открытый в кабинете
@@ -1981,7 +1986,7 @@ export function settings() {
   d.innerHTML = `<div><h2>Профиль</h2>
     <div id="acc"></div>
     <div class="group" style="margin-top:var(--s3)"><div class="row" style="min-height:56px"><span style="flex:1">Голос тренера</span><button class="pill" id="vm">${voice.muted ? 'Выкл' : 'Вкл'}</button></div>
-      ${row('fbk', 'message-square', 'Написать нам: ошибка или идея')}${canInstall() ? row('sinst', 'download', 'Установить на экран') : ''}${canSwitchMode() ? row('topro', 'user-plus', 'Кабинет специалиста') : ''}</div>
+      ${row('fbk', 'message-square', 'Написать нам: ошибка или идея')}${canInstall() ? row('sinst', 'download', 'Установить на экран') : ''}${canSwitchMode() || !meSync() || isSpec() ? row('topro', 'user-plus', 'Кабинет специалиста') : ''}</div>
     ${acc('Ещё', `<div class="group">${row('shapp', 'share', 'Поделиться приложением')}${row('bkf', 'download', 'Сохранить копию в файл')}${row('rsf', 'upload', 'Восстановить из файла')}
       <button class="row-link" id="wipe" style="color:var(--over-t)">${ic('x', 's')}<span>${meSync() ? 'Удалить аккаунт и все данные' : 'Удалить все мои данные'}</span></button></div>
       <p style="margin-top:var(--s3);font-size:13px;color:var(--sub);line-height:1.6"><a href="/privacy" style="color:var(--sub)">Конфиденциальность</a> · <a href="/terms" style="color:var(--sub)">Соглашение</a> · <a href="/licenses" style="color:var(--sub)">Лицензии</a><br>Методика: Рифат Аюпов</p>`)}
@@ -2420,7 +2425,11 @@ startPassive(); // фоновый сбор касаний и ритма набо
   if (proLink) { localStorage.setItem('bp_mode', 'pro'); history.replaceState(null, '', location.pathname); }
   // режим специалиста по умолчанию не включаем: без входа (или без явной ссылки «в кабинет») человек — клиент.
   // Иначе гость, открывший соглашение и обновивший страницу, попадал в кабинет специалиста.
-  if (localStorage.getItem('bp_mode') === 'pro' && !proLink && !(meSync() && meSync().role === 'specialist')) localStorage.setItem('bp_mode', 'client');
+  // специалист всегда попадает в свой кабинет: ссылка клиента, тест для себя или сбой сети раньше навсегда переключали его в режим клиента
+  if (meSync() && meSync().role === 'specialist') localStorage.setItem('bp_acc', 'pro');
+  if (isSpec()) localStorage.setItem('bp_mode', 'pro'); else if (localStorage.getItem('bp_mode') === 'pro' && !proLink) localStorage.setItem('bp_mode', 'client');
+  // адрес программы для людей (/test) открывает программу и ему, назад в кабинет ведет кнопка сверху
+  if (!SHARED && isSpec() && q.get('for') === 'me') return onboarding();
   if (!SHARED && localStorage.getItem('bp_mode') === 'pro') return openPro();
   SHARED ? map() : myReports().length || (quickLog().length && !tests().length) ? clientHome() : tests().length ? map() : platform() === 'installed' ? pasteLink() : onboarding();
 })();

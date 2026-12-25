@@ -1,7 +1,7 @@
 // «Быстрый тест» (ТЗ v4): клиент → согласие → 4 фото → точки с правкой → замер → отчет.
 // Фото, точки, выводы и имя клиента хранятся на телефоне специалиста (IndexedDB кабинета). Наружу только отчет по ссылке, зашифрованный на телефоне.
 import { _pro, proHome, clientCard, homeworkLink, programLink, progUrl, pullResults } from './pro.js';
-import { go, esc, ic, toast, spots, topOf, asClient, clientHome, setBack } from './app.js';
+import { go, esc, ic, toast, spots, topOf, asClient, clientHome, setBack, specBar } from './app.js';
 import { C, cam, startCamera, stopCamera, detectStill, initPose, startMotion, phone, cameraBlocked, openInBrowserSheet, posedFigure, body3D, seal } from './core.js';
 import { poseOf } from './pose-figure.js';
 import { VIEWS as REQ, ALL_VIEWS as VIEWS, EDIT_POINTS, POINT_NAMES, quickMetrics, summaryOf, ALGO, viewMetrics, observations, frameIssue, turnIssue, mirrored, ERR as QERR, isOut, LIMIT } from './quick-metrics.js';
@@ -209,7 +209,7 @@ function pubIntro() {
     <p style="margin-top:10px;font-size:15px;line-height:1.45;font-weight:600">Фото не уходят с телефона. Программа бесплатная, без карты и регистрации.</p>
     <ol style="list-style:none;margin:18px 0 0;padding:0">${step('img/lp/ba-front-0.webp', 'Сейчас, 5 минут', 'Тест по 4 фото', 'Покажет, куда уходят голова, плечи и таз')}${step('video/ball_skull.jpg', 'Сразу после теста', 'Ваше первое занятие', 'Упражнения по вашему результату')}${step('video/glute_bridge.jpg', '3 раза в неделю', 'Занятия до 10 минут', 'С голосом и видео')}${step('img/lp/ba-3d-right-0.webp', 'Через 4 недели', 'Повторный тест', 'Сравните себя с сегодняшним днём', 1)}</ol></div>
     <div class="dock"><button class="btn" id="pnext">Начать с теста</button><button class="btn line" id="pfirst" style="margin-top:8px">Сначала занятие, без камеры</button></div></div>`);
-  langBar(document.querySelector('.scr')); $('#pnext').onclick = () => pubGoal(); $('#pfirst').onclick = () => pubGoal(true);
+  langBar(document.querySelector('.scr')); specBar(document.querySelector('.scr')); $('#pnext').onclick = () => pubGoal(); $('#pfirst').onclick = () => pubGoal(true);
   import('./person.js').then(p => p.meOpen().then(ok => { const b = $('#plogin'); if (ok && b) { b.hidden = false; b.onclick = () => p.mailLogin(pubIntro); } })).catch(() => {});
 }
 const stepBar = n => `<div role="img" aria-label="Шаг ${n} из 3" style="display:flex;gap:6px;flex:1">${[1, 2, 3].map(i => `<i style="flex:1;height:4px;border-radius:2px;background:${i <= n ? 'var(--brand)' : 'var(--line)'}"></i>`).join('')}</div>`;

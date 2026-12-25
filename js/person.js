@@ -1,7 +1,7 @@
 // Кабинет человека, который пришел сам (ролик → /test → тест осанки → занятия → повторный тест), 24.12.2026, Рифат.
 // Один вопрос на экране: «что мне делать сегодня». Кабинет клиента по ссылке специалиста (clientHome в app.js) остается прежним.
 // Данные на телефоне: bp_quick, bp_done, bp_pairs_fb (js/quicklog.js), область bp_goal, «нет мяча» bp_noball. Расчеты: js/personplan.js.
-import { go, esc, ic, toast, settings, clientHome } from './app.js';
+import { go, esc, ic, toast, settings, clientHome, specBar } from './app.js';
 import { track, bookLink } from './track.js';
 import { quickLog, doneLog, pairsFeedback, markPair, savePairsFeedback, mergeCabinet, clearCabinet } from './quicklog.js';
 import { loadPairs, pairHtml, wireVideos, cardSec, doseText, posterSrc, quickChanges } from './pairs.js';
@@ -114,7 +114,7 @@ export async function personHome() {
   mountFigure($('#pfig'), log); syncStats(); tellSpecialist(); const home0 = $('#pfig'); sync().then(ch => { if (ch && home0.isConnected && !document.querySelector('.sheet,.bp-pp')) personHome(); });
   // просьба о статистике после первого занятия; строка внизу, когда человек уже решил. Отключить и удалить можно всегда
   const ask = () => { const st0 = statsState(), a1 = $('#pask'), a2 = $('#pask2'); if (!a1) return; if (st0 === 'on') a2.innerHTML = statsRow(); else statsOpen().then(ok => { if (!a1.isConnected) return; if (!ok) { a2.innerHTML = ''; return; } if (!st0 && s.allDays && !hard && !sore && !LS.get('bp_stop')) a1.innerHTML = statsAsk(); else if (st0) a2.innerHTML = statsRow(); bindStats(personHome); }); bindStats(personHome); }; ask();
-  if ($('#prep')) $('#prep').onclick = () => clientHome(true); $('#pset').onclick = settings; if ($('#noball')) $('#noball').onchange = e => { LS.set('bp_noball', e.target.checked ? '1' : ''); track('cab_noball', { c: e.target.checked ? 'on' : 'off' }, false); const y = scrollY; personHome().then(() => scrollTo(0, y)); };
+  if ($('#prep')) $('#prep').onclick = () => clientHome(true); specBar(document.querySelector('.scr')); $('#pset').onclick = settings; if ($('#noball')) $('#noball').onchange = e => { LS.set('bp_noball', e.target.checked ? '1' : ''); track('cab_noball', { c: e.target.checked ? 'on' : 'off' }, false); const y = scrollY; personHome().then(() => scrollTo(0, y)); };
   const det = $('#pall'); if (det) det.addEventListener('toggle', () => { const b = $('#pallb'); if (!det.open || b.dataset.on) return; b.dataset.on = 1; b.innerHTML = all.map(p => pairHtml(p, 0, t)).join(''); b.querySelectorAll('[data-timer],[data-done]').forEach(x => x.remove()); wireVideos(b); });
   const act = { go: () => startSession(plan, personHome), second: () => startSession([plan[1]], personHome), test: () => s.due || !s.sessions ? publicTest() : earlyTest(s), soreyes: () => { LS.set('bp_painok', String(s.fb.t)); personHome(); }, soreno: () => { LS.set('bp_stop', '1'); personHome().then(() => doctor(false)); }, save: saveSheet, rem: remindSheet, unskip: () => { LS.set('bp_skip', '[]'); personHome(); }, share: shareTest };
   document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => act[b.dataset.act]());
