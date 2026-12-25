@@ -422,7 +422,7 @@ async function wipeCabinet() {
     const name = nameFor(); try { if (dbp) (await dbp).close(); } catch (e) {} dbp = null; try { indexedDB.deleteDatabase(name); } catch (e) {}
     for (const k of Object.keys(localStorage)) if (/^bp_(use|sp|ntf|nps|exit_at|sess|cnt_|share_|other_|pending|prog_at|inst)/.test(k)) localStorage.removeItem(k);
     if ($('#wacc') && $('#wacc').checked) { await fetch('/api/auth?a=delete', { method: 'POST' }).catch(() => {}); await logout().catch(() => {}); }
-    localStorage.removeItem('bp_mode'); toast('Кабинет удален'); location.replace('/'); };
+    localStorage.removeItem('bp_mode'); localStorage.removeItem('bp_acc'); toast('Кабинет удален'); location.replace('/'); };
 }
 async function proMenu() {
   const hasSnap = await snapLoad().then(Boolean).catch(() => false);
@@ -474,7 +474,7 @@ async function proMenu() {
   d.querySelector('#mref').onclick = () => { d.remove(); referralSheet(); };
   if (d.querySelector('#mbal')) d.querySelector('#mbal').onclick = () => { d.remove(); balanceScreen(); };
   if (d.querySelector('#mc')) d.querySelector('#mc').onclick = () => { localStorage.setItem('bp_mode', 'client'); d.remove(); onboarding(); };
-  if (d.querySelector('#mo')) d.querySelector('#mo').onclick = async () => { d.remove(); const out = async () => { await logout(); localStorage.removeItem('bp_mode'); onboarding(); }; if (isBeta() && proSurveyDue()) proSurvey('logout', out); else out(); };
+  if (d.querySelector('#mo')) d.querySelector('#mo').onclick = async () => { d.remove(); const out = async () => { await logout(); localStorage.removeItem('bp_mode'); localStorage.removeItem('bp_acc'); onboarding(); }; if (isBeta() && proSurveyDue()) proSurvey('logout', out); else out(); };
   d.querySelector('#mx').onclick = () => d.remove();
   d.querySelector('#mcal').onclick = () => { d.remove(); calendarScreen(); };
   if (d.querySelector('#macal')) d.querySelector('#macal').onclick = e => { const on = localStorage.getItem('bp_autocal') !== '1'; localStorage.setItem('bp_autocal', on ? '1' : '0'); e.target.textContent = on ? 'Вкл' : 'Выкл'; if (on) { autoCalAt = 0; syncAutoCalib().catch(() => {}); } };
