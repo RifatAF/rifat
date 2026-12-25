@@ -8,7 +8,7 @@ import { currentUser, isAdmin } from './_session.js';
 export const STATS_VER = '2026-12-24', KEEP_DAYS = 365, MIN_GROUP = 10;
 // Россия: закон о персональных данных требует первичную запись данных граждан на серверах в стране, а хранилище в Северной Америке.
 // До решения юриста просьбу делиться там не показываем и записи не принимаем. Снять запрет: убрать 'RU' отсюда.
-const CLOSED = new Set(['RU']); const closed = req => CLOSED.has(String(req.headers['cf-ipcountry'] || req.headers['x-vercel-ip-country'] || '').toUpperCase());
+const CLOSED = new Set(['RU']); export const closed = req => CLOSED.has(String(req.headers['cf-ipcountry'] || req.headers['x-vercel-ip-country'] || '').toUpperCase());
 const ID = /^[A-Za-z0-9_-]{22}$/, ZONES = new Set(['neck', 'upper_back', 'core', 'glutes', 'glute_side']), LOAD = new Set(['Легко', 'В самый раз', 'Тяжело']), PAIN = new Set(['Нет', 'Немного', 'Сильный']);
 const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi, zone = z => ZONES.has(z) ? z : null;
 const day = t => new Date(t).toISOString().slice(0, 10);

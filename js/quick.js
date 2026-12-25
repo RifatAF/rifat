@@ -1,6 +1,6 @@
 // «Быстрый тест» (ТЗ v4): клиент → согласие → 4 фото → точки с правкой → замер → отчет.
 // Фото, точки, выводы и имя клиента хранятся на телефоне специалиста (IndexedDB кабинета). Наружу только отчет по ссылке, зашифрованный на телефоне.
-import { _pro, proHome, clientCard, homeworkLink, pullResults } from './pro.js';
+import { _pro, proHome, clientCard, homeworkLink, programLink, progUrl, pullResults } from './pro.js';
 import { go, esc, ic, toast, spots, topOf, asClient, clientHome, setBack } from './app.js';
 import { C, cam, startCamera, stopCamera, detectStill, initPose, startMotion, phone, cameraBlocked, openInBrowserSheet, posedFigure, body3D, seal } from './core.js';
 import { poseOf } from './pose-figure.js';
@@ -204,12 +204,13 @@ export async function publicTest() {
 /** Первый экран после ролика: это программа, а не разовый тест. Четыре шага по времени, одна кнопка. Область и подготовка на следующих экранах. */
 function pubIntro() {
   const step = (img, when, h, x, last) => `<li style="display:flex;gap:14px;position:relative;padding-bottom:${last ? 0 : 14}px">${last ? '' : '<i style="position:absolute;left:29px;top:58px;bottom:0;width:2px;background:var(--line)"></i>'}<img src="${img}" alt="" width="60" height="60" style="width:60px;height:60px;border-radius:16px;object-fit:cover;object-position:top;flex:none;background:#E9EDF5"><div style="flex:1;min-width:0"><span class="sub" style="font-size:14px;font-weight:600">${when}</span><b style="display:block;font-size:17px;line-height:1.25">${h}</b><p class="sub" style="font-size:15px;line-height:1.35;margin-top:1px">${x}</p></div></li>`;
-  go(`<div class="scr fade" style="padding-bottom:170px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 14px)"><div class="row" style="gap:8px"><img src="icons/bp7-64.png" alt="" width="26" height="26" style="border-radius:7px"><b style="font-size:15px">BodyPassport</b></div>
+  go(`<div class="scr fade" style="padding-bottom:170px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 14px)"><div class="row" style="gap:8px"><img src="icons/bp7-64.png" alt="" width="26" height="26" style="border-radius:7px"><b style="font-size:15px;flex:1">BodyPassport</b><button class="link" id="plogin" style="min-height:44px;font-size:15px" hidden>Войти</button></div>
     <h1 style="font-size:30px;line-height:1.1;margin-top:14px">${PROGRAM}</h1><p style="margin-top:8px;font-size:17px;line-height:1.4">Домашняя программа под вашу осанку. Автор: Рифат Аюпов, кинезиотерапевт, 12 лет практики.</p>
     <p style="margin-top:10px;font-size:15px;line-height:1.45;font-weight:600">Фото не уходят с телефона. Программа бесплатная, без карты и регистрации.</p>
     <ol style="list-style:none;margin:18px 0 0;padding:0">${step('img/lp/ba-front-0.webp', 'Сейчас, 5 минут', 'Тест по 4 фото', 'Покажет, куда уходят голова, плечи и таз')}${step('video/ball_skull.jpg', 'Сразу после теста', 'Ваше первое занятие', 'Упражнения по вашему результату')}${step('video/glute_bridge.jpg', '3 раза в неделю', 'Занятия до 10 минут', 'С голосом и видео')}${step('img/lp/ba-3d-right-0.webp', 'Через 4 недели', 'Повторный тест', 'Сравните себя с сегодняшним днём', 1)}</ol></div>
     <div class="dock"><button class="btn" id="pnext">Начать с теста</button><button class="btn line" id="pfirst" style="margin-top:8px">Сначала занятие, без камеры</button></div></div>`);
   langBar(document.querySelector('.scr')); $('#pnext').onclick = () => pubGoal(); $('#pfirst').onclick = () => pubGoal(true);
+  import('./person.js').then(p => p.meOpen().then(ok => { const b = $('#plogin'); if (ok && b) { b.hidden = false; b.onclick = () => p.mailLogin(pubIntro); } })).catch(() => {});
 }
 const stepBar = n => `<div role="img" aria-label="Шаг ${n} из 3" style="display:flex;gap:6px;flex:1">${[1, 2, 3].map(i => `<i style="flex:1;height:4px;border-radius:2px;background:${i <= n ? 'var(--brand)' : 'var(--line)'}"></i>`).join('')}</div>`;
 /** Один вопрос на экран: ответ сразу ведет дальше. Выбор ставит область первой в программе, остальное решает тест. */
@@ -763,7 +764,7 @@ const exRows = ids => ids.map(id => C.exercises[id]).filter((e, i, l) => l.findI
 const sameSet = (x, y) => x.length === y.length && x.every(id => y.includes(id));
 const DAYMS = 864e5;
 /** Блок в карточке клиента: что задано, дошло ли до клиента, как он занимается. */
-let pulledAt = 0;
+let pulledAt = 0, progAt = 0;
 async function hwBlock(host, aid) {
   const a = await row('assessments', aid), c = await row('clients', a.clientId), ids = hwEx(a), hw = c.hw || null;
   const since = hw ? hw.at : Date.now() - 14 * DAYMS, log = ((c.progress && c.progress.vas) || []).filter(r => r.t >= since - DAYMS);
@@ -787,6 +788,17 @@ async function hwBlock(host, aid) {
     go.disabled = true; go.textContent = 'Готовлю ссылку…'; await sendHw(aid); hwBlock(host, aid); };
   // ждем подтверждение «открыл»: забираем ящики не чаще раза в 30 секунд, пока карточка открыта
   if (hw && !fresh && Date.now() - pulledAt > 30e3) { pulledAt = Date.now(); pullResults().then(() => row('clients', c.id)).then(c2 => { if (c2 && c2.hw && (c2.hw.seen !== hw.seen || c2.hw.seenUpd !== hw.seenUpd) && host.isConnected) hwBlock(host, aid); }).catch(() => {}); }
+}
+/** Вторая карточка: та же программа с 3D и голосом, что у людей с YouTube, но по замеру специалиста. Клиенту переснимать не нужно. */
+async function progBlock(host, aid) {
+  const a = await row('assessments', aid), c = await row('clients', a.clientId); if (!host.isConnected || c.demo || c.nocard || !(a.quick && a.quick.by)) return; const p = c.prog || null, log = (p && p.log) || [], d = t => new Date(t).toLocaleDateString('ru', { day: 'numeric', month: 'long' }), lastP = log.filter(x => x.p).at(-1), other = p && p.aid !== aid;
+  const plural = n => n % 10 === 1 && n % 100 !== 11 ? 'день' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'дня' : 'дней';
+  const st = !p ? 'Для клиентов, которым вы уже сделали скрининг: 12 занятий по этому замеру, голос и 3D ведут сами. Переснимать не нужно, 4 недели начнутся сегодня.'
+    : !p.seen ? `<span class="mark WEAK"></span> Ссылка готова ${d(p.at)}, клиент ещё не открывал` : `<span class="mark OK"></span> Клиент открыл ${d(p.seen)}. Занимался ${log.length} ${plural(log.length)}${log.length ? `, последний раз ${d(log.at(-1).t)}` : ''}${lastP ? `. Дискомфорт: ${lastP.p.toLowerCase()}` : ''}.`;
+  host.innerHTML = `<div class="card" style="display:flex;flex-direction:column;gap:10px"><b style="font-size:17px">Программа «${PROGRAM}»</b><p class="sub" style="font-size:14px;line-height:1.45">${st}</p>${log.some(x => x.p === 'Сильный') ? '<p style="font-size:14px;line-height:1.45;color:var(--over-t)"><b>Был сильный дискомфорт.</b> Свяжитесь с клиентом. Упражнение, после которого он возник, программа уже убрала.</p>' : ''}
+    <button class="btn line" id="pgo">${ic('share', 's')}${!p ? 'Отправить программу' : other ? 'Новая программа по этому замеру' : 'Отправить ссылку ещё раз'}</button></div>`;
+  const b = host.querySelector('#pgo'); b.onclick = async () => { if (p && !other) return handSheet(c, progUrl(p), 'prog'); if (!(await _pro.canTrack(c))) return; b.disabled = true; b.textContent = 'Готовлю ссылку…';
+    try { const url = await programLink(c, a); track('prog_sent', null, false); handSheet(c, url, 'prog'); } catch (e) { toast('Не удалось подготовить: ' + e.message); } progBlock(host, aid); };
 }
 const hwUrl = hw => location.origin + '/#rep=' + hw.id + '.' + hw.key;
 function hwPicker(a, done) {
@@ -815,7 +827,7 @@ async function sendHw(aid) {
 }
 /** Как отдать ссылку клиенту: QR при встрече, Telegram, WhatsApp, другое приложение, копия. Почта и телефон клиента не нужны. */
 function handSheet(c, url, mode = 'new') {
-  const first = c.name.split(' ')[0], text = mode === 'update' ? `${first}, я обновил ваше домашнее задание. Откройте приложение BodyPassport или ссылку:` : `${first}, здравствуйте! Ваш замер и домашнее задание. Откройте ссылку и нажмите «Установить»: когда я поменяю упражнения, они обновятся сами.`;
+  const first = c.name.split(' ')[0], text = mode === 'prog' ? `${first}, здравствуйте! Ваша домашняя программа на 4 недели: 3 занятия в неделю до 10 минут, голос ведёт. Откройте ссылку:` : mode === 'update' ? `${first}, я обновил ваше домашнее задание. Откройте приложение BodyPassport или ссылку:` : `${first}, здравствуйте! Ваш замер и домашнее задание. Откройте ссылку и нажмите «Установить»: когда я поменяю упражнения, они обновятся сами.`;
   const q = qrcode(0, 'M'); q.addData(url, 'Byte'); q.make();
   const d = document.createElement('div'); d.className = 'sheet';
   const ch = (id, icon, t) => `<button class="btn line" id="${id}">${ic(icon, 's')}${t}</button>`;
@@ -1166,7 +1178,7 @@ export async function quickCard(host, aid, prevId) {
     ${a.note ? `<div><div class="eyebrow">Ваш вывод · ГИПОТЕЗА</div><div class="card" style="font-size:15px;line-height:1.45;white-space:pre-line">${esc(a.note)}</div></div>` : ''}</div>`;
   panel(host.querySelector('#qcp'), st, { photos: ((await row('poses', aid)) || {}).photos || {}, onChange: async s => { cmpSave(a, cmpOf(s)); a.quick = { ...a.quick, zones: s.zones.map(({ id, side, k, key, c, p, d }) => ({ id, side, k, key, ...(c ? { c: 1 } : {}), ...(p ? { p } : {}), ...(d ? { d } : {}) })), confirmed: true, zEdit: !sameZones(s.zones, zonesOf(summaryOf(st.by, qz.hSet ? qz.h : 0))) }; await _pro.put('assessments', a); hwBlock(host.querySelector('#qhw'), aid); } });
   const hwh = document.createElement('div'); hwh.id = 'qhw'; hwh.style.cssText = 'display:flex;flex-direction:column;gap:8px'; host.querySelector('.qslot').appendChild(hwh);
-  hwBlock(hwh, aid);
+  hwBlock(hwh, aid); const pgh = document.createElement('div'); pgh.id = 'qprog'; hwh.after(pgh); progBlock(pgh, aid); if (Date.now() - progAt > 30e3) { progAt = Date.now(); pullResults().then(() => progBlock(pgh, aid)).catch(() => {}); }
   host.querySelector('#qcrep').onclick = () => report(aid);
   if (host.querySelector('#qcedit')) host.querySelector('#qcedit').onclick = () => editSaved(aid);
   host.querySelector('#qcshow').onclick = () => showClient(st, c && !c.nocard ? c.name : '');

@@ -64,3 +64,10 @@ test('статистика: белый список, лишнее и чужое 
 test('убранное после боли упражнение не возвращается, даже если пара остается пустой', () => {
   const p = personPairs({ by: {}, zones: [] }, 'core', T)[0]; assert.ok(!sessionIds(p, T, false, ['ball_low_back']).includes('ball_low_back')); assert.deepEqual(sessionIds(p, T, true, ['knees_to_chest', 'dead_bug', 'ball_low_back']), []);
 });
+
+test('программа от специалиста: 4 недели с дня передачи, имя и ящик проходят проверку, лишнее нет', async () => {
+  const { cleanCabinet, personState } = await import('../js/personplan.js'), now = Date.now(), t = now - 40 * 864e5, q = [{ t, s: now, by: { front: [] }, zones: [], h: 0 }];
+  const c = cleanCabinet({ v: 1, q, a: 'Рифат Аюпов', b: { i: 'a'.repeat(46), k: 'b'.repeat(43), z: 1 } }); assert.equal(c.q[0].s, now); assert.equal(c.a, 'Рифат Аюпов'); assert.deepEqual(Object.keys(c.b), ['i', 'k']);
+  assert.equal(personState({ log: c.q }).due, false, 'старый скрининг не требует сразу повторить тест'); assert.equal(personState({ log: [{ ...q[0], s: 0 }] }).due, true);
+  const bad = cleanCabinet({ v: 1, q, a: '<img onerror=1>', b: { i: '../x', k: 'k' } }); assert.ok(!('a' in bad) && !('b' in bad));
+});

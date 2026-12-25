@@ -21,7 +21,7 @@ import { asClient, cleanResult, verdict, verdictCard, ntitle, SHORT, passportIma
 // ведение = ретест, ссылка на ретест, домашка по ссылке или занятия дома за 30 дней. Первые тесты новых клиентов лимит не трогают
 async function trackedIds() { const since = Date.now() - 30 * DAY, [cs, as] = await Promise.all([all('clients'), all('assessments')]), ids = new Set();
   for (const a of as) if (a.prevId && a.date > since) ids.add(a.clientId);
-  for (const c of cs) if (!c.demo && ((c.retestSent || 0) > since || (c.progress && c.progress.at > since) || (c.hw && Math.max(c.hw.at || 0, c.hw.upd || 0) > since))) ids.add(c.id);
+  for (const c of cs) if (!c.demo && ((c.retestSent || 0) > since || (c.progress && c.progress.at > since) || (c.hw && Math.max(c.hw.at || 0, c.hw.upd || 0) > since) || (c.prog && c.prog.at > since))) ids.add(c.id);
   for (const c of cs) if (c.demo) ids.delete(c.id); return ids; }
 /** Можно ли вести этого клиента: он уже в ведении или есть свободное место. Нет: шторка «ведение без лимита». */
 export async function canTrack(c) { if (isPro()) return true; if (!needPro()) return false; const ids = await trackedIds(); if (ids.has(c.id)) return true; return checkClientSlotAvailable(ids.size); }
@@ -1449,6 +1449,14 @@ async function reportLink(cv, info) {
 }
 /** Домашка клиенту: одна ссылка на клиента. Обновление перезаписывает шифр по той же ссылке, у клиента она обновится сама.
  *  В ссылке ящик клиента: отметки занятий и боль до и после возвращаются в карточку тем же зашифрованным каналом. */
+/** Программа «Осанка: 4 недели» для своего клиента по уже сделанному быстрому тесту: переснимать не нужно, 4 недели считаются с сегодня. */
+export async function programLink(c, a) {
+  const box = await freshBox(c.invite); if (box !== c.invite) c.invite = box; const now = Date.now(), author = (await meta('profile')) || defaultAuthor() || '', { packCabinet } = await import('./personplan.js');
+  const code = await packCabinet({ v: 1, q: [{ t: a.date, s: now, by: a.quick.by, zones: a.quick.zones, h: +c.height || 0 }], d: [], f: [], n: [], x: '', g: '', a: String(author).replace(/[^\p{L}\d\s.,\-]/gu, ' ').trim().slice(0, 60), b: { i: box.id, k: box.key } });
+  // короткая ссылка: на сервере лежит шифр, ключ только в самой ссылке (как у отчета с домашкой)
+  const k = await seal.key(), r = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: await seal.encrypt(k, { type: 'program', me: code }) }), j = await r.json().catch(() => ({})); if (!r.ok || !j.id) throw new Error(j.error || r.status);
+  c.prog = { at: now, aid: a.id, id: j.id, key: k }; await put('clients', c); return progUrl(c.prog); }
+export const progUrl = p => location.origin + '/#rep=' + p.id + '.' + p.key;
 export async function homeworkLink(c, cv, info) {
   const box = await freshBox(c.invite); if (box !== c.invite) c.invite = box;
   let hw = c.hw && /^[A-Za-z0-9_-]{43}$/.test(c.hw.key || '') ? { ...c.hw } : { key: await seal.key() }, r;
@@ -1691,6 +1699,8 @@ export async function pullResults() {
   for (const c of clients) for (const item of boxes(c.invite).flatMap(id => data[id] || [])) {
     let r; try { r = await seal.decrypt(c.invite.key, item.data); } catch (e) { done(item.p); continue; } // не расшифровывается этим ключом: мусор, иначе он занимает лимит ссылки
     if (r && r.type === 'progress') { await saveProgress(c, r.vas); done(item.p); continue; }
+    // программа «Осанка: 4 недели», которую передал специалист: дни занятий и ответ о дискомфорте
+    if (r && r.type === 'program') { if (c.prog) { c.prog = { ...c.prog, seen: c.prog.seen || Date.now(), log: (Array.isArray(r.log) ? r.log : []).slice(-60).filter(x => x && Number.isFinite(x.t) && x.t > 0 && x.t < Date.now() + DAY).map(x => ({ t: x.t, n: Math.max(0, Math.min(20, Math.round(+x.n) || 0)), ...(['Нет', 'Немного', 'Сильный'].includes(x.p) ? { p: x.p } : {}) })) }; await put('clients', c); } done(item.p); continue; }
     // клиент открыл ссылку с домашкой или подтянул новую версию: подтверждение доставки
     if (r && r.type === 'seen') { if (c.hw && Number.isFinite(+r.upd)) { c.hw.seen = Date.now(); c.hw.seenUpd = Math.max(+r.upd, c.hw.seenUpd || 0); await put('clients', c); } done(item.p); continue; }
     if (r && r.type === 'cns') { await saveCns(c, r.items); done(item.p); continue; }
