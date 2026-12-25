@@ -2,7 +2,7 @@
   "id": "/",
   "name": "BodyPassport",
   "short_name": "BodyPassport",
-  "description": "Карта тела по камере телефона",
+  "description": "Тест осанки по 4 фото и домашняя программа на 4 недели",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#161617",

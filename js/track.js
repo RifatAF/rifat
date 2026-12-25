@@ -20,7 +20,7 @@ const EVENTS = new Set(['app_open', 'plan_minutes', 'onb_done', 'login_ok', 'saf
   // домашка по ссылке: отправлена или обновлена, клиент открыл новую версию, спросил специалиста
   'hw_sent', 'hw_seen', 'hw_ask',
   // путь человека с ролика до приема (?for=me): открыл, начал, увидел отчет, кабинет, занятие, нажал «Выбрать день и час». Без замеров и боли
-  'pub_quick_open', 'pub_inapp', 'pub_quick_start', 'pub_quick_result', 'pub_pairs', 'pub_open_cab', 'pairs_play', 'pairs_play_done', 'consult_click',
+  'home_view', 'pub_quick_open', 'pub_inapp', 'pub_quick_start', 'pub_quick_result', 'pub_pairs', 'pub_open_cab', 'pairs_play', 'pairs_play_done', 'consult_click',
   // 3D-просмотр упражнения (c: какое) и гид на /en и /ja (c: язык)
   'move3d', 'moves_open', 'pub_prep', 'pub_later', 'pub_try', 'stats_on', 'stats_no', 'me_open', 'me_login', 'prog_sent', 'pairs_next', 'pairs_play_close', 'pairs_mic', 'pairs_voice_cmd', 'cab_3d', 'pub_safety', 'cab_return', 'cab_save', 'cab_restore', 'cab_remind', 'cab_noball']);
 import { pixel } from './pixel.js';

@@ -137,8 +137,9 @@ async function tellSpecialist() { const f = from(); if (!f || !f.b || sending ||
 /** Обмен с копией на почте. На экране ничего не меняется, если новых данных нет. */
 const sync = () => syncMe(() => quickLog().length ? cleanCabinet(cabinet()) : null, o => { mergeCabinet(o); takeLink(o, true); });
 /** Вход по почте: программа с сервера открывается здесь, а если там пусто, туда уходит программа этого телефона. */
-export function mailLogin(after) { const d = loginSheet(sheet, { save: !!quickLog().length, done: async j => { if (j.cabinet) await adopt(cleanCabinet(j.cabinet)); } });
-  d._ok = async () => { await sync(); if (!quickLog().length) { toast('Вы вошли. Программы на этой почте ещё нет, начните с теста'); return after ? after() : publicTest(); } LS.set('bp_cab_saved', String(Date.now())); toast('Готово, программа сохранена на почту'); personHome(); }; }
+/** after: программы на почте нет; before: вызвать перед переходом на экран программы (уход с главной). */
+export function mailLogin(after, before) { const d = loginSheet(sheet, { save: !!quickLog().length, done: async j => { if (j.cabinet) await adopt(cleanCabinet(j.cabinet)); } });
+  d._ok = async () => { await sync(); if (!quickLog().length) { toast('Вы вошли. Программы на этой почте ещё нет, начните с теста'); return after ? after() : publicTest(); } LS.set('bp_cab_saved', String(Date.now())); toast('Готово, программа сохранена на почту'); if (before) before(); personHome(); }; }
 export { meMail, meOpen, meDelete };
 const takeLink = (o, quiet) => { if (o.a || o.b) LS.set('bp_me_from', JSON.stringify({ ...(o.a ? { a: o.a } : {}), ...(o.b ? { b: o.b } : {}) })); if (o.g && !goal()) setGoal(o.g); if (o.n.length) LS.set('bp_skip', JSON.stringify([...new Set([...skipped(), ...o.n])])); if (o.x) LS.set('bp_stop', o.x); if (quiet) return; LS.set('bp_cab_saved', String(Date.now())); track('cab_restore', null, false); };
 /** Открыть программу из ссылки. Своя программа на этом телефоне уже есть и это другой человек: спрашиваем, а не смешиваем молча. */

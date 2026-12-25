@@ -193,14 +193,21 @@ async function selfSend() {
 // ---------- 3б. публичный быстрый тест: человек с сайта автора снимает себя сам и сразу получает краткий отчет ----------
 // Тот же тест, что специалист отправляет клиентам: 4 фото в полный рост и необязательный полуприсед. Фото и точки остаются на телефоне, никуда не уходят.
 // Точки ставит камера (специалист их не проверял), поэтому отчет предварительный; проверка вручную и план на 4 недели идут на приеме.
-export async function publicTest() {
-  // рост с прошлого теста подставляем: иначе сантиметры «было → сейчас» считались бы по-разному
-  const prev = quickLog().at(-1);
-  Q = { self: { pub: 1, s: '' }, pub: 1, client: { id: 'self', name: '', height: prev && prev.h ? String(prev.h) : '' }, views: {}, date: Date.now() }; document.body.classList.add('person');
-  track('pub_quick_open', null, false); prev ? pubPrep() : doneLog().some(r => String(r.id).startsWith('pair:')) ? pubTried() : pubIntro();
+export async function publicTest() { HOME = null; pubInit();
+  const prev = quickLog().at(-1); prev ? pubPrep() : doneLog().some(r => String(r.id).startsWith('pair:')) ? pubTried() : pubIntro();
   // встроенный браузер Telegram или Instagram не дает камеру: подсказку показываем поверх описания теста, а не вместо него
   if (cameraBlocked()) { track('pub_inapp'); openInBrowserSheet(); }
 }
+let HOME = null; // человек начал с главной страницы: «назад» возвращает туда, а не на экран /test
+/** Старт с главной: тест или занятие без камеры. area: область уже выбрана на странице. */
+export function publicStart({ first = false, area = '', home }) { HOME = home; pubInit(); if (area) setGoal(area);
+  if (first && area) return tryFirst(home); pubGoal(first);
+  if (!first && cameraBlocked()) { track('pub_inapp'); openInBrowserSheet(); } }
+function pubInit() {
+  // рост с прошлого теста подставляем: иначе сантиметры «было → сейчас» считались бы по-разному
+  const prev = quickLog().at(-1);
+  Q = { self: { pub: 1, s: '' }, pub: 1, client: { id: 'self', name: '', height: prev && prev.h ? String(prev.h) : '' }, views: {}, date: Date.now() }; document.body.classList.add('person');
+  track('pub_quick_open', null, false); }
 /** Первый экран после ролика: это программа, а не разовый тест. Четыре шага по времени, одна кнопка. Область и подготовка на следующих экранах. */
 function pubIntro() {
   const step = (img, when, h, x, last) => `<li style="display:flex;gap:14px;position:relative;padding-bottom:${last ? 0 : 14}px">${last ? '' : '<i style="position:absolute;left:29px;top:58px;bottom:0;width:2px;background:var(--line)"></i>'}<img src="${img}" alt="" width="60" height="60" style="width:60px;height:60px;border-radius:16px;object-fit:cover;object-position:top;flex:none;background:#E9EDF5"><div style="flex:1;min-width:0"><span class="sub" style="font-size:14px;font-weight:600">${when}</span><b style="display:block;font-size:17px;line-height:1.25">${h}</b><p class="sub" style="font-size:15px;line-height:1.35;margin-top:1px">${x}</p></div></li>`;
@@ -221,7 +228,7 @@ function pubGoal(first = false) {
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px">${GOALS.map(([k, x]) => `<button class="card" data-g="${k}" aria-pressed="${k === g}" style="display:flex;align-items:center;min-height:60px;padding:0 18px;border:1.5px solid ${k === g ? 'var(--brand)' : 'transparent'};font:600 18px/1.25 var(--font);color:inherit;text-align:left;cursor:pointer"><span style="flex:1">${x}</span>${ic('chevron-right', 's')}</button>`).join('')}</div>
     <button class="btn ghost" id="pskip" style="border:0;margin-top:10px">${first ? 'Не знаю, выберите за меня' : 'Не знаю, пусть решит тест'}</button></div></div>`);
   const nx = () => first ? tryFirst(() => pubGoal(true)) : pubPrep();
-  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { setGoal(b.dataset.g); nx(); }); $('#pskip').onclick = () => { setGoal(''); nx(); }; $('#pback').onclick = pubIntro;
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { setGoal(b.dataset.g); nx(); }); $('#pskip').onclick = () => { setGoal(''); nx(); }; $('#pback').onclick = HOME || pubIntro;
 }
 /** Человек смотрел ролик в метро или на диване: одно напоминание на вечер, чтобы он вернулся к тесту. */
 function laterTest() {
@@ -238,11 +245,11 @@ async function tryFirst(back) { track('pub_try', null, false);
 function pubTried() {
   const fb = pairsFeedback().at(-1); if (fb && fb.pain === 'Сильный' && new Date(fb.t).toDateString() === new Date().toDateString()) {
     go(`<div class="scr fade"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 40px)"><h1>На сегодня хватит</h1><p style="margin-top:10px;font-size:17px;line-height:1.45">Вы отметили сильный дискомфорт. Сегодня больше не занимайтесь. Если боль сильная, не проходит или отдаёт в руку или ногу, обратитесь к врачу.</p><p style="margin-top:10px;font-size:17px;line-height:1.45">Когда всё пройдёт, возвращайтесь: начнём с теста по фото и подберём другое.</p><button class="btn line" id="tbk" style="margin-top:20px">Понятно</button></div></div>`);
-    $('#tbk').onclick = pubIntro; setBack(pubIntro); return; }
+    $('#tbk').onclick = HOME || pubIntro; setBack(HOME || pubIntro); return; }
   go(`<div class="scr fade" style="padding-bottom:40px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 40px)"><span style="width:56px;height:56px;border-radius:50%;background:var(--ok-s);color:var(--ok-t);display:grid;place-items:center">${ic('check')}</span>
     <h1 style="margin-top:16px">Первое занятие сделано</h1><p style="margin-top:10px;font-size:17px;line-height:1.45">Это было общее занятие. Чтобы собрать программу на 4 недели под вас, нужен тест: 4 фото, 5 минут. Через месяц вы сравните себя с сегодняшним днём.</p>
     <button class="btn" id="tgo" style="margin-top:20px">Пройти тест</button><button class="btn ghost" id="plater" style="border:0;margin-top:2px">Напомнить вечером в календаре</button></div></div>`);
-  $('#tgo').onclick = pubPrep; $('#plater').onclick = laterTest; setBack(pubIntro);
+  $('#tgo').onclick = pubPrep; $('#plater').onclick = laterTest; setBack(HOME || pubIntro);
 }
 /** Ноутбук без тач-экрана: в полный рост с него не снять, даем код для телефона. */
 function phoneCard() { if (matchMedia('(pointer:coarse)').matches || innerWidth < 900) return ''; const c = qrcode(0, 'M'); c.addData('https://www.bodypassport.app/test', 'Byte'); c.make();

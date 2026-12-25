@@ -37,6 +37,9 @@ await rm(OUT, { recursive: true, force: true }); await mkdir(OUT, { recursive: t
 const { readdir } = await import('node:fs/promises');
 for (const e of await readdir('.')) if (!SKIP.has(e) && !e.endsWith('.md')) await cp(e, OUT + '/' + e, { recursive: true });
 
+// /pro: страница для специалистов из того же index.html
+{ const { readFile } = await import('node:fs/promises'), { proPage } = await import('./pro-page.mjs'); await writeFile(OUT + '/pro.html', proPage(await readFile('index.html', 'utf8'))); }
+
 // Cloudflare: заголовки безопасности и кэша для статики (public/_headers) из тех же правил, что в vercel.json
 { const { readFile } = await import('node:fs/promises'); const vc = JSON.parse(await readFile('vercel.json', 'utf8')), lines = [];
   for (const h of vc.headers || []) { const hs = h.headers.filter(x => !/^x-vercel/i.test(x.key)); if (!hs.length) continue;

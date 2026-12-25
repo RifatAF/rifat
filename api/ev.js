@@ -15,9 +15,9 @@ const NAMES = new Set(['app_open', 'plan_minutes', 'onb_done', 'login_ok', 'safe
   'gate_hit', 'compare_open', 'retest_done', 'report_shared', 'bug_sent', 'rage', 'slow',
   'pro_click', 'vas_done', 'report_link', 'progress_sent', 'hw_sent', 'hw_seen', 'hw_ask',
   'paywall_view', 'limit_hit', 'trial_end', 'trial_end_view', 'balance_pay', 'pay_redirect', 'screen', 'back', 'device', 'main_recognize', 'workout_pain_block', 'update_offer', 'session_start', 'session_done', 'retest_after', 'ba_period', 'scroll', 'qback', 'retest_pair', 'menu', 'try_click',
-  'pub_quick_open', 'pub_inapp', 'pub_quick_start', 'pub_quick_result', 'pub_pairs', 'pub_open_cab', 'pairs_play', 'pairs_play_done', 'consult_click', 'move3d', 'moves_open', 'pub_prep', 'pub_later', 'pub_try', 'stats_on', 'stats_no', 'me_open', 'me_login', 'prog_sent', 'pairs_next', 'pairs_play_close', 'pairs_mic', 'pairs_voice_cmd', 'cab_3d', 'pub_safety', 'cab_return', 'cab_save', 'cab_restore', 'cab_remind', 'cab_noball']);
+  'home_view', 'pub_quick_open', 'pub_inapp', 'pub_quick_start', 'pub_quick_result', 'pub_pairs', 'pub_open_cab', 'pairs_play', 'pairs_play_done', 'consult_click', 'move3d', 'moves_open', 'pub_prep', 'pub_later', 'pub_try', 'stats_on', 'stats_no', 'me_open', 'me_login', 'prog_sent', 'pairs_next', 'pairs_play_close', 'pairs_mic', 'pairs_voice_cmd', 'cab_3d', 'pub_safety', 'cab_return', 'cab_save', 'cab_restore', 'cab_remind', 'cab_noball']);
 // путь человека от ссылки до оплаты приема, по порядку. Первые шаги считает BodyPassport, site_* присылает rifataiupov.com, visit_paid вебхук lava.top (api/lava.js)
-export const PATH = [['pub_quick_open', 'Открыли тест'], ['pub_inapp', 'Из них во встроенном браузере, камеры нет'], ['pub_quick_start', 'Начали съемку'], ['pub_quick_result', 'Увидели отчет'], ['pub_open_cab', 'Открыли кабинет'], ['pairs_play', 'Начали занятие'], ['pairs_play_done', 'Закончили занятие'], ['cab_return', 'Вернулись в другой день'],
+export const PATH = [['home_view', 'Открыли главную'], ['pub_quick_open', 'Открыли тест'], ['pub_inapp', 'Из них во встроенном браузере, камеры нет'], ['pub_quick_start', 'Начали съемку'], ['pub_quick_result', 'Увидели отчет'], ['pub_open_cab', 'Открыли кабинет'], ['pairs_play', 'Начали занятие'], ['pairs_play_done', 'Закончили занятие'], ['cab_return', 'Вернулись в другой день'],
   ['consult_click', 'Нажали «Выбрать день и час»'], ['site_open', 'Открыли rifataiupov.com'], ['site_test', 'Ушли с сайта в тест'], ['site_start', 'Открыли запись'], ['site_slot', 'Выбрали время'], ['site_order', 'Записались'], ['site_pay', 'Нажали «Оплатить»'], ['site_tg', 'Ушли в Telegram'], ['site_course', 'Открыли видеокурс'], ['visit_paid', 'Оплатили прием']];
 const STEP = new Set(PATH.map(x => x[0])), SITE = new Set([...STEP].filter(x => x.startsWith('site_')));
 const SITE_ORIGINS = new Set(['https://rifataiupov.com', 'https://www.rifataiupov.com']);
@@ -33,7 +33,7 @@ export async function funnel(days) {
       for (const b of r.blobs) { const [step, s] = b.pathname.split('/')[2].split('~'); if (!STEP.has(step)) continue; const src = (s || 'direct').replace('+', '/');
         if (OWN_CHECK.test(src)) { check[step] = (check[step] || 0) + 1; continue; }
         total[step] = (total[step] || 0) + 1; const S = (sources[src] ||= {}); S[step] = (S[step] || 0) + 1; const D = (byDay[d] ||= {}); D[step] = (D[step] || 0) + 1; } } while (cursor); }
-  const n = v => Math.max(v.pub_quick_open || 0, v.site_open || 0, v.visit_paid || 0);
+  const n = v => Math.max(v.home_view || 0, v.pub_quick_open || 0, v.site_open || 0, v.visit_paid || 0);
   return { days, steps: PATH, total, byDay, check, sources: Object.fromEntries(Object.entries(sources).sort((a, b) => n(b[1]) - n(a[1])).slice(0, 40)) };
 }
 const KEYS = new Set(['m', 'f', 'l', 'n', 'c', 'r', 'd', 's', 'q']); // ошибка, файл, строка, число, категория, источник, секунды, оценка, качество
