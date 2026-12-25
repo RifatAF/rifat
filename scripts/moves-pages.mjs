@@ -21,17 +21,18 @@ export async function page(lang) {
 <link rel="canonical" href="${O}/${lang}"><link rel="alternate" hreflang="en" href="${O}/en"><link rel="alternate" hreflang="ja" href="${O}/ja"><link rel="alternate" hreflang="ru" href="${O}/"><link rel="alternate" hreflang="x-default" href="${O}/en">
 <meta property="og:type" content="website"><meta property="og:url" content="${O}/${lang}"><meta property="og:title" content="${esc(h.h1)}"><meta property="og:description" content="${esc(h.desc)}"><meta property="og:image" content="${O}/video/glute_bridge.jpg"><meta name="twitter:card" content="summary_large_image">
 <style>:root{--font:${h.font}}*{box-sizing:border-box}body{margin:0;font:16px/${lang === 'ja' ? '1.75' : '1.5'} var(--font);color:#0B1B3B;background:#fff;-webkit-text-size-adjust:100%${lang === 'ja' ? ';line-break:strict;word-break:auto-phrase' : ''}}
-#m3{min-height:100svh}.mz{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}.mz button{flex:none}.mt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#m3{min-height:calc(100svh - 44px)}.mz{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}.mz button{flex:none}.mt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .m3 .mt button{text-align:left;font-size:14px;line-height:1.3;padding:9px;display:flex;flex-direction:column;gap:3px;justify-content:flex-start}.mt small{font-size:13px;font-weight:500;opacity:.8}
 main{max-width:1060px;margin:0 auto;padding:44px 20px 64px}h1{font-size:clamp(28px,6vw,44px);line-height:1.2;letter-spacing:${lang === 'ja' ? '0' : '-.025em'};margin:0;text-wrap:balance}.lead{font-size:18px;max-width:38em;margin:14px 0 0}
 h2{font-size:26px;margin:48px 0 0}h3{font-size:20px;margin:34px 0 12px}section{border-top:1px solid #d5dceb;margin-top:26px}article{padding:4px 0 18px}section{display:grid;gap:0 32px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}section h3{grid-column:1/-1}
 h4{font-size:18px;line-height:1.35;margin:0}article p{margin:8px 0 0}.d{color:#54607a}article ol{margin:8px 0 0;padding-left:22px}a{color:#1d4ed8}article a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.lg{display:flex;align-items:center;gap:4px;padding:0 10px 0 16px;font-size:15px}.lg b{flex:1}.lg a,.lg span{display:inline-flex;align-items:center;min-height:44px;padding:0 7px}.lg span{font-weight:700}
 footer{border-top:1px solid #d5dceb;margin-top:40px;padding-top:20px;color:#3d4a66}footer p{margin:0 0 12px;max-width:44em}footer nav a{display:inline-flex;align-items:center;min-height:44px;margin-right:22px}</style></head>
-<body><div id="m3"></div>
+<body><nav class="lg" aria-label="${esc(t.ui.langs)}"><b>BodyPassport</b>${[['en', 'English'], ['ja', '日本語'], ['ru', 'Русский']].map(([l, n]) => l === lang ? `<span lang="${l}" aria-current="page">${n}</span>` : `<a href="${l === 'ru' ? '/?for=me' : '/' + l}" lang="${l}">${n}</a>`).join('')}</nav><div id="m3"></div>
 <main><h1>${esc(h.h1)}</h1><p class="lead">${esc(h.p)}</p><p class="lead">${esc(t.ui.need)}</p>
 <div id="all"><h2>${esc(h.all)}</h2>
 ${li}</div>
-<footer><p>${esc(t.ui.safety)}</p><p>${esc(t.ui.about)}</p><nav aria-label="${esc(t.ui.langs)}"><a href="/en" lang="en">English</a><a href="/ja" lang="ja">日本語</a><a href="/" lang="ru">Русский</a></nav></footer></main>
+<footer><p>${esc(t.ui.safety)}</p><p>${esc(t.ui.about)}</p><nav aria-label="${esc(t.ui.langs)}"><a href="/en" lang="en">English</a><a href="/ja" lang="ja">日本語</a><a href="/?for=me" lang="ru">Русский</a></nav></footer></main>
 ${im}
 <script type="module" src="js/moves-page.js"></script>
 </body></html>

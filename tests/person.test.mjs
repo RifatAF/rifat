@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { personState, personPairs, sessionIds, dayAdvice, cleanCabinet, packCabinet, unpackCabinet, mergeRows, reminderPlan, reminderIcs, googleCal } from '../js/personplan.js';
+import { personState, personPairs, sessionIds, dayAdvice, cleanCabinet, packCabinet, unpackCabinet, mergeRows, reminderPlan, reminderIcs, googleCal, PROGRAM } from '../js/personplan.js';
+import { guideLang } from '../js/lang.js';
 const rd = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'), T = JSON.parse(rd('data/pairs.json')), D = JSON.parse(rd('data/demo-quick.json')), DAY = 864e5;
 const at = (d, h = 12) => +new Date(2026, 11, 24 + d, h), q = D.tests[0].a.quick, rec = t => ({ t, by: q.by, zones: q.zones, h: 170 });
 const mark = (d, id = 'ball_pec') => ({ id: 'pair:' + id, t: at(d) });
@@ -15,12 +16,20 @@ test('план: день без отметок, неделя 3 занятия, �
   assert.equal(personState({ log, now: at(28, 1) }).due, true); assert.equal(personState({ log, now: at(27, 23) }).due, false);
   assert.equal(personState({ log, done: [{ id: 'glute_bridge', t: at(0) }], now: at(1) }).sessions, 0, 'чужие отметки не считаем');
 });
-test('пары: выбранная область первой или второй; ровный результат не оставляет без занятия; без мяча', () => {
+test('пары: выбранная область всегда первой; ровный результат не оставляет без занятия; без мяча', () => {
   const l = personPairs(rec(1), '', T); assert.ok(l.length >= 1);
   const last = l.at(-1).zone.id; assert.equal(personPairs(rec(1), last, T)[0].zone.id, last);
-  const none = T.zones.map(z => z.id).find(id => !l.some(p => p.zone.id === id)); if (none) assert.equal(personPairs(rec(1), none, T)[1].zone.id, none);
+  const none = T.zones.map(z => z.id).find(id => !l.some(p => p.zone.id === id)); if (none) { const g = personPairs(rec(1), none, T); assert.equal(g[0].zone.id, none); assert.equal(g[1].zone.id, l[0].zone.id); }
   const clean = personPairs({ by: {}, zones: [] }, '', T); assert.equal(clean.length, 2); assert.equal(personPairs({ by: {}, zones: [] }, 'neck', T)[0].zone.id, 'neck');
   for (const p of [...l, ...clean]) { const n = sessionIds(p, T, true); assert.ok(n.length && n.every(id => T.cards[id].type !== 'massage')); }
+});
+test('программа: занятия по неделям, название в одном месте', () => {
+  const log = [rec(at(0))], s = personState({ log, done: [mark(0), mark(2), mark(8), mark(27)], now: at(27, 20) }); assert.deepEqual(s.weeks, [2, 1, 0, 1]);
+  assert.deepEqual(personState({ log, now: at(0) }).weeks, [0, 0, 0, 0]); assert.match(PROGRAM, /4 недели/);
+});
+test('язык: русский и соседние без строки, остальным предлагаем гид', () => {
+  assert.equal(guideLang(['en-US', 'ru-RU']), 'ru'); assert.equal(guideLang(['kk']), 'ru'); assert.equal(guideLang([]), 'ru');
+  assert.equal(guideLang(['ja-JP', 'en']), 'ja'); assert.equal(guideLang(['en-US', 'ja']), 'en'); assert.equal(guideLang(['es-AR']), 'en');
 });
 test('подсказка на сегодня по прошлым ответам', () => { assert.equal(dayAdvice(null), ''); assert.match(dayAdvice({ load: 'Легко', pain: 'Сильный' }), /пропустите/); assert.match(dayAdvice({ load: 'Тяжело', pain: 'Нет' }), /меньше/); });
 test('ссылка на кабинет: туда и обратно без потерь, чужое и опасное отбрасывается', async () => {

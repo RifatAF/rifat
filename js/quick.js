@@ -15,8 +15,9 @@ import { PZ, PZN, MID, mergeComplaints, painSpots, painLabel, painCompat, painPl
 import { PHASES, RULES, PER_WEEK, planState } from './homeplan.js';
 import { loadPairs, pickPairs, pairsSection, wireVideos, quickChanges } from './pairs.js';
 import { goal, setGoal } from './person.js';
-import { GOALS } from './personplan.js';
-import { quickLog, dropQuick, saveQuick, markPair, savePairsFeedback, pairsFeedback } from './quicklog.js';
+import { GOALS, PROGRAM } from './personplan.js';
+import { langBar } from './lang.js';
+import { quickLog, doneLog, dropQuick, saveQuick, markPair, savePairsFeedback, pairsFeedback } from './quicklog.js';
 
 const $ = s => document.querySelector(s);
 const CONSENT_VER = '2026-10-v4-draft';
@@ -196,49 +197,66 @@ export async function publicTest() {
   // рост с прошлого теста подставляем: иначе сантиметры «было → сейчас» считались бы по-разному
   const prev = quickLog().at(-1);
   Q = { self: { pub: 1, s: '' }, pub: 1, client: { id: 'self', name: '', height: prev && prev.h ? String(prev.h) : '' }, views: {}, date: Date.now() }; document.body.classList.add('person');
-  track('pub_quick_open', null, false); prev ? pubPrep() : pubIntro();
+  track('pub_quick_open', null, false); prev ? pubPrep() : doneLog().some(r => String(r.id).startsWith('pair:')) ? pubTried() : pubIntro();
   // встроенный браузер Telegram или Instagram не дает камеру: подсказку показываем поверх описания теста, а не вместо него
   if (cameraBlocked()) { track('pub_inapp'); openInBrowserSheet(); }
 }
-/** Первый экран после ролика: что человек получит и сколько это займет. Подготовка и согласие на следующем экране. */
+/** Первый экран после ролика: это программа, а не разовый тест. Четыре шага по времени, одна кнопка. Область и подготовка на следующих экранах. */
 function pubIntro() {
-  const step = (img, h, x, pos = 'center') => `<div class="row" style="gap:14px;align-items:center"><img src="${img}" alt="" width="66" height="66" style="width:66px;height:66px;border-radius:16px;object-fit:cover;object-position:${pos};flex:none;background:#E9EDF5"><div style="flex:1;min-width:0"><b style="font-size:17px;line-height:1.25">${h}</b><p class="sub" style="font-size:15px;line-height:1.4;margin-top:2px">${x}</p></div></div>`;
-  let g = goal();
-  go(`<div class="scr fade" style="padding-bottom:210px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 18px)"><h1 style="font-size:29px;line-height:1.12">Проверьте осанку и&nbsp;получите свои упражнения</h1>
-    <p class="sub" style="margin-top:10px;font-size:17px;line-height:1.45">Бесплатно, без регистрации, 5 минут.</p>
-    <div style="display:flex;flex-direction:column;gap:12px;margin-top:18px">${step('img/lp/ba-front-0.webp', 'Четыре фото на телефон', 'Поставьте его на полку, снимки сделаются сами', 'top')}${step('img/lp/ba-3d-right-0.webp', 'Ваша фигура в 3D', 'Видно, где голова, плечи и таз уходят в сторону', 'top')}${step('video/glute_bridge.jpg', 'Занятия на 10 минут', 'Под ваш результат, с голосом, три раза в неделю')}</div>
-    <h2 style="font-size:19px;margin-top:22px">Над чем хотите поработать?</h2><div class="row" role="group" aria-label="Над чем хотите поработать" style="gap:8px;flex-wrap:wrap;margin-top:12px">${GOALS.map(([k, x]) => `<button class="pill" data-g="${k}" aria-pressed="false" style="min-height:44px;font-size:15px;padding:0 13px">${x}</button>`).join('')}</div></div>
-    <div class="dock"><button class="btn" id="pnext">Начать тест</button><button class="btn ghost" id="plater" style="border:0;margin-top:4px">Сейчас неудобно, напомнить вечером</button></div></div>`);
-  const paint = () => document.querySelectorAll('[data-g]').forEach(b => { const on = b.dataset.g === g; b.setAttribute('aria-pressed', on); b.style.background = on ? 'var(--brand)' : 'var(--surface)'; b.style.color = on ? '#fff' : ''; }); paint();
-  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { g = g === b.dataset.g ? '' : b.dataset.g; setGoal(g); paint(); });
-  $('#pnext').onclick = pubPrep; $('#plater').onclick = laterTest;
+  const step = (img, when, h, x, last) => `<li style="display:flex;gap:14px;position:relative;padding-bottom:${last ? 0 : 14}px">${last ? '' : '<i style="position:absolute;left:29px;top:58px;bottom:0;width:2px;background:var(--line)"></i>'}<img src="${img}" alt="" width="60" height="60" style="width:60px;height:60px;border-radius:16px;object-fit:cover;object-position:top;flex:none;background:#E9EDF5"><div style="flex:1;min-width:0"><span class="sub" style="font-size:14px;font-weight:600">${when}</span><b style="display:block;font-size:17px;line-height:1.25">${h}</b><p class="sub" style="font-size:15px;line-height:1.35;margin-top:1px">${x}</p></div></li>`;
+  go(`<div class="scr fade" style="padding-bottom:170px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 14px)"><div class="row" style="gap:8px"><img src="icons/bp7-64.png" alt="" width="26" height="26" style="border-radius:7px"><b style="font-size:15px">BodyPassport</b></div>
+    <h1 style="font-size:30px;line-height:1.1;margin-top:14px">${PROGRAM}</h1><p style="margin-top:8px;font-size:17px;line-height:1.4">Домашняя программа под вашу осанку. Автор: Рифат Аюпов, кинезиотерапевт, 12 лет практики.</p>
+    <p style="margin-top:10px;font-size:15px;line-height:1.45;font-weight:600">Фото не уходят с телефона. Программа бесплатная, без карты и регистрации. Платный только личный разбор, по желанию.</p>
+    <ol style="list-style:none;margin:18px 0 0;padding:0">${step('img/lp/ba-front-0.webp', 'Сейчас, 5 минут', 'Тест по 4 фото', 'Покажет, куда уходят голова, плечи и таз')}${step('video/ball_skull.jpg', 'Сразу после теста', 'Ваше первое занятие', 'Упражнения по вашему результату')}${step('video/glute_bridge.jpg', '3 раза в неделю', 'Занятия до 10 минут', 'С голосом и видео')}${step('img/lp/ba-3d-right-0.webp', 'Через 4 недели', 'Повторный тест', 'Сравните себя с сегодняшним днём', 1)}</ol></div>
+    <div class="dock"><button class="btn" id="pnext">Начать с теста</button><button class="btn ghost" id="plater" style="border:0;margin-top:2px">Напомнить вечером в календаре</button></div></div>`);
+  langBar(document.querySelector('.scr')); $('#pnext').onclick = pubGoal; $('#plater').onclick = laterTest;
+}
+const stepBar = n => `<div role="img" aria-label="Шаг ${n} из 3" style="display:flex;gap:6px;flex:1">${[1, 2, 3].map(i => `<i style="flex:1;height:4px;border-radius:2px;background:${i <= n ? 'var(--brand)' : 'var(--line)'}"></i>`).join('')}</div>`;
+/** Один вопрос на экран: ответ сразу ведет дальше. Выбор ставит область первой в программе, остальное решает тест. */
+function pubGoal() {
+  const g = goal();
+  go(`<div class="scr fade" style="padding-bottom:40px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 12px)"><div class="row" style="gap:14px"><button class="round" id="pback" aria-label="Назад">${ic('chevron-left')}</button>${stepBar(1)}</div>
+    <h1 style="margin-top:16px">Чему уделить больше внимания?</h1><p class="sub" style="margin-top:8px;font-size:16px;line-height:1.45">С этого начнём. Остальное подберём по фото.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px">${GOALS.map(([k, x]) => `<button class="card" data-g="${k}" aria-pressed="${k === g}" style="display:flex;align-items:center;min-height:60px;padding:0 18px;border:1.5px solid ${k === g ? 'var(--brand)' : 'transparent'};font:600 18px/1.25 var(--font);color:inherit;text-align:left;cursor:pointer"><span style="flex:1">${x}</span>${ic('chevron-right', 's')}</button>`).join('')}</div>
+    <button class="btn ghost" id="pskip" style="border:0;margin-top:10px">Не знаю, пусть решит тест</button></div></div>`);
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { setGoal(b.dataset.g); pubPrep(); }); $('#pskip').onclick = () => { setGoal(''); pubPrep(); }; $('#pback').onclick = pubIntro;
 }
 /** Человек смотрел ролик в метро или на диване: одно напоминание на вечер, чтобы он вернулся к тесту. */
 function laterTest() {
   const d = new Date(); d.setHours(20, 0, 0, 0); if (+d < Date.now() + 30 * 6e4) d.setDate(d.getDate() + 1);
-  const p = n => String(n).padStart(2, '0'), st = x => `${x.getFullYear()}${p(x.getMonth() + 1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`, a = st(d), b = st(new Date(+d + 6e5)), url = 'https://www.bodypassport.app/test', name = 'Тест осанки, 5 минут'; track('pub_later', null, false);
+  const p = n => String(n).padStart(2, '0'), st = x => `${x.getFullYear()}${p(x.getMonth() + 1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`, a = st(d), b = st(new Date(+d + 6e5)), url = 'https://www.bodypassport.app/test', name = 'Тест осанки BodyPassport, 5 минут'; track('pub_later', null, false);
   if (/Android/i.test(navigator.userAgent)) window.open('https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: name, details: url, dates: a + '/' + b }), '_blank', 'noopener');
   else { const x = document.createElement('a'); x.href = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BodyPassport//RU', 'BEGIN:VEVENT', 'UID:bp-later@bodypassport.app', 'DTSTAMP:' + a, 'DTSTART:' + a, 'DTEND:' + b, 'SUMMARY:' + name.replace(',', '\\,'), 'DESCRIPTION:' + url, 'URL:' + url, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', 'DESCRIPTION:' + name.replace(',', '\\,'), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar' })); x.download = 'test-osanki.ics'; x.click(); }
   toast('Сохраните событие в календаре. Адрес: bodypassport.app/test');
 }
+const PREP_PIC = `<svg viewBox="0 0 320 128" role="img" aria-label="Телефон стоит на уровне пояса, вы в двух-трёх метрах от него" style="width:100%;height:auto;display:block"><rect width="320" height="128" rx="14" fill="#E9EDF5"/><path d="M14 112H306" stroke="#B4BECF" stroke-width="2"/><path d="M44 66H78V112M50 66V112" stroke="#8793AB" stroke-width="4" fill="none"/><rect x="58" y="36" width="8" height="30" rx="2.5" fill="#0B1B3B"/><path d="M68 51 252 13M68 51 252 111" stroke="#4273C0" stroke-width="1.6" stroke-dasharray="5 5"/><g fill="none" stroke="#0B1B3B" stroke-width="7" stroke-linecap="round"><path d="M262 42V72M262 72 256 108M262 72 268 108M262 46 254 70M262 46 270 70"/></g><circle cx="262" cy="26" r="9" fill="#0B1B3B"/><text x="128" y="105" text-anchor="middle" font-family="inherit" font-size="17" font-weight="700" fill="#0B1B3B">2–3 метра</text></svg>`;
+/** Камера сейчас неудобна: сначала занятие по выбранной области, потом тест. Программа под человека все равно начинается с теста. */
+async function tryFirst() { track('pub_try', null, false);
+  try { const m = await import('./person.js'), t = await loadPairs(); m.startSession(m.todayPlan({ by: {}, zones: [] }, t).slice(0, 1), done => done ? pubTried() : pubPrep()); } catch (e) { toast('Занятие не открылось: проверьте интернет'); } }
+function pubTried() {
+  go(`<div class="scr fade" style="padding-bottom:40px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 40px)"><span style="width:56px;height:56px;border-radius:50%;background:var(--ok-s);color:var(--ok-t);display:grid;place-items:center">${ic('check')}</span>
+    <h1 style="margin-top:16px">Первое занятие сделано</h1><p style="margin-top:10px;font-size:17px;line-height:1.45">Это было общее занятие. Чтобы собрать программу на 4 недели под вас, нужен тест: 4 фото, 5 минут. Через месяц вы сравните себя с сегодняшним днём.</p>
+    <button class="btn" id="tgo" style="margin-top:20px">Пройти тест</button><button class="btn ghost" id="plater" style="border:0;margin-top:2px">Напомнить вечером в календаре</button></div></div>`);
+  $('#tgo').onclick = pubPrep; $('#plater').onclick = laterTest;
+}
 function pubPrep() {
   const tip = (i, t) => `<div class="row" style="gap:12px;align-items:flex-start">${ic(i, 's')}<span style="flex:1;font-size:16px;line-height:1.4">${t}</span></div>`, back = quickLog().filter(r => r.t !== Q.replace).length;
-  go(`<div class="scr fade" style="padding-bottom:40px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 12px)"><button class="round" id="pback" aria-label="Назад">${ic('chevron-left')}</button>
-    <h1 style="margin-top:10px">${back ? 'Повторный тест' : 'Подготовьтесь к съёмке'}</h1>${back ? '<p class="sub" style="margin-top:8px;font-size:16px;line-height:1.45">Встаньте так же, как в прошлый раз: та же одежда, то же место. Так сравнение будет точнее.</p>' : ''}
-    <div class="card" style="margin-top:14px;display:flex;flex-direction:column;gap:14px">
-     ${tip('smartphone', '<b>Телефон</b> вертикально, экраном к вам, на полке или стуле на уровне пояса.')}
-     ${tip('maximize', '<b>Отойдите на 3 метра.</b> В кадре вы целиком, от макушки до стоп.')}
-     ${tip('user', '<b>Одежда по фигуре</b>, лучше босиком. Длинные волосы соберите.')}
-     ${tip('check', '<b>Стойте как обычно.</b> Не выпрямляйтесь специально, иначе тест покажет не вас.')}</div>
-    <p style="font-size:16px;line-height:1.45;margin-top:14px">Встаньте в контур, и снимок сделается сам. Голос подскажет, когда повернуться. Готовые фото тоже можно загрузить.</p>
-    <label for="shgt" style="display:block;font-size:16px;font-weight:600;margin-top:18px">Ваш рост, см <span class="sub" style="font-weight:400">(необязательно)</span></label><input id="shgt" class="field" type="text" inputmode="numeric" maxlength="3" value="${esc(Q.client.height || '')}" placeholder="170" style="margin-top:8px">
-    <p class="sub" style="font-size:15px;line-height:1.45;margin-top:14px"><b style="color:var(--text)">Фото остаются на вашем телефоне.</b> Мы их не получаем. Закроете страницу, и они исчезнут.</p>
-    <label class="row" style="gap:12px;margin-top:14px;min-height:48px;font-size:16px;align-items:center;cursor:pointer"><input type="checkbox" id="sok" style="width:26px;height:26px;flex:none;accent-color:var(--ink)"><span>Понимаю, что это не диагноз и не замена врачу</span></label>
-    <button class="btn" id="sgo" style="margin-top:14px" disabled>${ic('camera', 's')}Включить камеру</button></div></div>`);
+  go(`<div class="scr fade" style="padding-bottom:40px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 12px)"><div class="row" style="gap:14px"><button class="round" id="pback" aria-label="Назад">${ic('chevron-left')}</button>${back ? '' : stepBar(2)}</div>
+    <h1 style="margin-top:16px">${back ? 'Повторный тест' : 'Подготовьтесь к съёмке'}</h1>${back ? '<p class="sub" style="margin-top:8px;font-size:16px;line-height:1.45">Встаньте так же, как в прошлый раз: та же одежда, то же место. Так сравнение будет точнее.</p>' : ''}
+    <p style="font-size:16px;line-height:1.45;margin-top:10px"><b>Фото остаются на вашем телефоне.</b> Мы их не получаем. Закроете страницу, и они исчезнут.</p>
+    <div class="card" style="margin-top:14px;display:flex;flex-direction:column;gap:14px">${PREP_PIC}
+     ${tip('smartphone', '<b>Телефон на полку или стул,</b> на уровне пояса, экраном к себе.')}
+     ${tip('user', '<b>Раздеваться не нужно.</b> Подойдёт одежда, которая не висит мешком.')}
+     ${tip('play', '<b>Включите звук.</b> Голос скажет, когда повернуться, снимки сделаются сами.')}</div>
+    <details style="margin-top:6px"><summary style="font-size:16px;min-height:44px;display:flex;align-items:center;cursor:pointer">Если мало места</summary><p style="font-size:16px;line-height:1.45">Отойдите насколько можете: на экране должны быть видны и голова, и стопы. Или попросите близкого снять вас спереди, справа, сзади и слева, а здесь нажмите «Загрузить».</p></details>
+    <details${Q.client.height ? ' open' : ''}><summary style="font-size:16px;min-height:44px;display:flex;align-items:center;cursor:pointer">Указать рост, если нужны сантиметры</summary><label for="shgt" class="sub" style="display:block;font-size:15px">Рост, см</label><input id="shgt" class="field" type="text" inputmode="numeric" maxlength="3" value="${esc(Q.client.height || '')}" placeholder="170" style="margin-top:8px"></details>
+    <label class="row" id="sokl" style="gap:12px;margin-top:10px;min-height:52px;padding:0 12px;border-radius:14px;border:1.5px solid var(--line);font-size:16px;align-items:center;cursor:pointer"><input type="checkbox" id="sok" style="width:26px;height:26px;flex:none;accent-color:var(--ink)"><span>Понимаю, что это не диагноз и не замена врачу</span></label><p id="soke" role="alert" style="font-size:15px;font-weight:600;color:#B91C1C;margin-top:8px" hidden>Поставьте галочку выше, и камера включится.</p>
+    <button class="btn" id="sgo" style="margin-top:12px">${ic('camera', 's')}Включить камеру</button><p class="sub" style="font-size:15px;text-align:center;margin-top:18px"${back ? ' hidden' : ''}>Сейчас неудобно сниматься?</p><button class="btn line" id="ptry" style="margin-top:8px"${back ? ' hidden' : ''}>Начать с занятия без камеры</button><button class="btn ghost" id="plater" style="border:0;margin-top:2px">Напомнить вечером в календаре</button></div></div>`);
+  $('#plater').onclick = laterTest; $('#ptry').onclick = tryFirst;
   track('pub_prep', null, false);
-  $('#pback').onclick = () => quickLog().length ? clientHome() : pubIntro();
-  $('#sok').onchange = e => { $('#sgo').disabled = !e.target.checked; };
-  $('#sgo').onclick = () => { if (cameraBlocked()) return openInBrowserSheet(); const h = +String($('#shgt').value).replace(',', '.'); Q.client.height = h >= 100 && h <= 230 ? String(Math.round(h)) : '';
+  $('#pback').onclick = () => quickLog().length ? clientHome() : pubGoal();
+  const need = on => { $('#soke').hidden = !on; $('#sokl').style.borderColor = on ? '#B91C1C' : 'var(--line)'; }; $('#sok').onchange = () => need(false);
+  $('#sgo').onclick = () => { if (!$('#sok').checked) return need(true); if (cameraBlocked()) return openInBrowserSheet(); const h = +String($('#shgt').value).replace(',', '.'); Q.client.height = h >= 100 && h <= 230 ? String(Math.round(h)) : '';
     Q.consent = { at: Date.now(), ver: CONSENT_VER, local: 1 }; Q.wasBack = cam.back; cam.back = false; startMotion(); track('pub_quick_start', null, false); beep(660);
     const nx = REQ.findIndex(w => !Q.views[w.id]); shoot(nx < 0 ? 0 : nx); };
 }
@@ -267,18 +285,19 @@ function pubResult() {
     ${obs.length ? `<div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">${obs.map(t => `<div class="row" style="align-items:flex-start;gap:12px"><span style="flex:none;width:10px;height:10px;border-radius:50%;background:var(--brand);margin-top:8px"></span><b style="font-size:18px;line-height:1.35;flex:1">${t}</b></div>`).join('')}</div>`
       : '<p class="sub" style="margin-top:8px;font-size:16px;line-height:1.45">Это хороший знак. Ниже короткое занятие, чтобы сохранить результат.</p>'}
     <div id="pfig" style="margin-top:18px"></div>
+    <h2 id="pprogh" style="font-size:24px;line-height:1.2;margin-top:26px">${again ? 'Следующие 4 недели' : 'Под это собрана ваша программа'}</h2><div id="pprog" style="margin-top:12px"></div>
     <section class="card" id="pplan" style="margin-top:var(--s3);display:flex;flex-direction:column;gap:12px"><div class="skel" style="height:160px;border-radius:16px"></div></section>
-    <section class="card" style="margin-top:var(--s3)"><div class="row" style="gap:12px;align-items:flex-start"><img src="img/rifat.jpg" alt="Рифат Аюпов" width="56" height="56" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none"><div style="flex:1;min-width:0"><b style="font-size:18px;line-height:1.25">Хотите, чтобы результат посмотрел человек?</b>
-     <p class="sub" style="font-size:16px;line-height:1.45;margin-top:6px">Камера может ошибаться на 1–3 градуса. Я проверю точки вручную, объясню, как эти места связаны, и составлю план под вас. 30 минут, онлайн или в Буэнос-Айресе. Если не станет понятнее, что делать, верну $9.</p></div></div>
+    <section class="card" style="margin-top:var(--s3)"><div class="row" style="gap:12px;align-items:flex-start"><img src="img/rifat.jpg" alt="Рифат Аюпов" width="56" height="56" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none"><div style="flex:1;min-width:0"><b style="font-size:18px;line-height:1.25">По желанию: личный разбор</b>
+     <p class="sub" style="font-size:16px;line-height:1.45;margin-top:6px">Я Рифат Аюпов, автор программы. За 30 минут онлайн проверю точки вручную, объясню, как эти места связаны, и составлю план под вас. Фото я вижу, только если вы сами их покажете. Если не станет понятнее, что делать, верну $9.</p></div></div>
      <a class="btn line" data-consult="result_card" href="${bookLink('quick_result')}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center;margin-top:12px">Выбрать день и час · $9</a></section>
     <p class="sub" style="font-size:14px;margin-top:14px;line-height:1.4">${LEGAL} Это наблюдение положения тела по фото, не диагноз.</p>
     <button class="btn ghost" id="pagain" style="margin-top:8px;border:0">Переснять</button></div>
-    <div class="dock"><button class="btn" id="pstart">${ic('play', 's')}Начать занятие</button><button class="btn ghost" id="pcab" style="border:0;margin-top:4px">${again ? 'Сравнить с прошлым тестом' : 'Позже, открыть мой кабинет'}</button></div></div>`);
+    <div class="dock"><button class="btn" id="pstart">${ic('play', 's')}Начать первое занятие</button><button class="btn ghost" id="pcab" style="border:0;margin-top:4px">${again ? 'Сравнить с прошлым тестом' : 'Позже, открыть мою программу'}</button></div></div>`);
   mountFigure($('#pfig'), [rec]);
   const home = c => { track('pub_open_cab', { c }, false); clientHome(); };
-  import('./person.js').then(async m => { const t = await loadPairs(), host = $('#pplan'); if (!host) return; const plan = m.todayPlan(rec, t), a = plan[0]; if (!a) { host.remove(); $('#pstart').remove(); return; } const f = a.fact && a.fact.n ? `У вас ${esc(a.fact.text)}. ` : '';
-    host.innerHTML = `<div class="eyebrow">Ваше первое занятие · ${m.planMinutes(a, t)} минут</div><b style="font-size:20px;line-height:1.25">${esc(a.zone.title)}</b><p class="sub" style="font-size:16px;line-height:1.45">${f}${esc(a.zone.plan)}</p><div style="display:flex;flex-direction:column;gap:12px">${m.planRows(a, t)}</div>`;
-    track('pub_pairs', null, false); $('#pstart').onclick = () => m.startSession(plan, () => home('session')); }).catch(() => { const x = $('#pplan'); if (x) x.innerHTML = '<p class="sub">Упражнения не загрузились. Проверьте интернет и откройте кабинет.</p>'; });
+  import('./person.js').then(async m => { const t = await loadPairs(), host = $('#pplan'); if (!host) return; const plan = m.todayPlan(rec, t), a = plan[0]; if (!a) { host.remove(); $('#pprogh').remove(); $('#pprog').remove(); $('#pstart').remove(); return; } $('#pprog').innerHTML = m.programCard(rec, t); const gz = goal(), f = gz && a.zone.id === gz ? `Начинаем с области, которую вы выбрали.${a.extra ? ' В следующий раз займёмся тем, что показали фото.' : ''} ` : a.fact && a.fact.n ? `У вас ${esc(a.fact.text)}. ` : '';
+    host.innerHTML = `<div class="eyebrow">Первое занятие${gz && a.zone.id === gz ? ' · ' + GOALS.find(x => x[0] === gz)[1] : ''} · ${m.planMinutes(a, t)} мин</div><b style="font-size:20px;line-height:1.25">${esc(a.zone.title)}</b><p class="sub" style="font-size:16px;line-height:1.45">${f}${esc(a.zone.plan)}</p><div style="display:flex;flex-direction:column;gap:12px">${m.planRows(a, t)}</div>`;
+    track('pub_pairs', null, false); $('#pstart').onclick = () => m.startSession(plan, () => home('session')); }).catch(() => { const x = $('#pplan'); if (x) x.innerHTML = '<p class="sub">Упражнения не загрузились. Проверьте интернет и откройте программу.</p>'; });
   $('#pcab').onclick = () => home('result');
   $('#pagain').onclick = () => { Q = { replace: rec.t, self: { pub: 1, s: '' }, pub: 1, client: { id: 'self', name: '', height: Q.client.height || '' }, views: {}, date: Date.now() }; pubPrep(); };
 }
@@ -295,7 +314,7 @@ export function mountFigure(host, log = quickLog()) {
     <button type="button" id="pf3d" aria-label="Покрутить мою фигуру в 3D" style="border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer"><span class="row" id="qfig" style="gap:10px;justify-content:center;align-items:flex-end;min-height:220px"><span data-f="0" style="${w}"></span><span data-f="1" style="${w}"></span></span>
       <span class="row sub" style="gap:10px;justify-content:center;font-size:14px;margin-top:6px"><span style="${w}">${two ? 'Было, ' + d(first.t) : 'Спереди'}</span><span style="${w}">${two ? 'Сейчас' : 'Сбоку'}</span></span></button>
     ${groups.length ? groups.map(g => `<div style="font-size:16px;line-height:1.4"><b style="color:${TCOL[g.k]}">${g.t}:</b> ${esc(g.list.slice(0, 4).join(', '))}</div>`).join('') : '<p style="font-size:16px;line-height:1.45">Заметных перекосов камера не нашла. Занятия помогут это сохранить.</p>'}
-    <button class="btn line" id="q3dbtn">${ic('maximize', 's')}Покрутить фигуру в 3D</button><p class="sub" style="font-size:14px;line-height:1.4">Типовая фигура в вашей позе, перекосы усилены ×${REPORT_GAIN}.</p></section>`;
+    <button class="btn line" id="q3dbtn">${ic('maximize', 's')}Покрутить фигуру в 3D</button><p class="sub" style="font-size:14px;line-height:1.4">Цвет показывает, что делать с мышцей, а не где болит. Фигура условная, поза ваша. Чтобы отклонения были заметны, они увеличены вдвое.</p></section>`;
   const open = () => { track('cab_3d', null, false); openFigure(last); }; host.querySelector('#q3dbtn').onclick = open; host.querySelector('#pf3d').onclick = open;
   drawFigures(host, two ? [[first, 'right'], [last, 'right']] : [[last, 'front'], [last, 'right']]);
 }

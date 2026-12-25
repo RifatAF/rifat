@@ -107,7 +107,7 @@ export async function playPairs(sess, n = 0) {
       <div style="font-size:17px;font-weight:600;margin-top:18px">Как было по нагрузке?</div><div class="bp-pp-opts" data-q="load">${['Легко', 'В самый раз', 'Тяжело'].map(x => `<button class="bp-pp-b" aria-pressed="${s.load === x}" data-a="${x}">${x}</button>`).join('')}</div>
       <div style="font-size:17px;font-weight:600;margin-top:16px">Был дискомфорт или боль?</div><div class="bp-pp-opts" data-q="pain">${['Нет', 'Немного', 'Сильный'].map(x => `<button class="bp-pp-b" aria-pressed="${s.pain === x}" data-a="${x}">${x}</button>`).join('')}</div>
       <p style="font-size:16px;line-height:1.45;margin-top:14px" data-tip>${esc(feedbackTip(s.load, s.pain))}</p></div>
-      <div class="bp-pp-dock"><div class="bp-pp-row">${more ? `<button class="bp-pp-b" data-more>Ещё пара · 5 мин</button>` : ''}<button class="bp-pp-b main" data-x>Готово</button></div></div>`;
+      <div class="bp-pp-dock"><div class="bp-pp-row">${more ? `<button class="bp-pp-b" data-more>Ещё занятие</button>` : ''}<button class="bp-pp-b main" data-x>Готово</button></div></div>`;
     wire();
     box.querySelectorAll('[data-q] [data-a]').forEach(b => b.onclick = () => { const q = b.closest('[data-q]').dataset.q, s2 = st(); s2[q] = b.dataset.a; saveDayState(s2);
       b.parentElement.querySelectorAll('[data-a]').forEach(x => x.setAttribute('aria-pressed', x === b)); box.querySelector('[data-tip]').textContent = feedbackTip(s2.load, s2.pain);
