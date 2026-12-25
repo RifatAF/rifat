@@ -256,11 +256,18 @@ function loop(gen = ++loopGen) {
   requestAnimationFrame(() => loop(gen));
 }
 /** Точки на неподвижном снимке (фото «Быстрого теста»): та же модель в режиме видео, без сглаживания,
- *  три прохода по одному кадру, чтобы трекер модели сошелся на этом снимке. Живой цикл камеры на это время стоит. */
+ *  три прохода по одному кадру, чтобы трекер модели сошелся на этом снимке. Живой цикл камеры на это время стоит.
+ *  25.12.2026, Рифат: у загруженных фото точки улетали мимо тела. Режим видео ищет человека там, где он был на прошлом кадре,
+ *  а перед загрузкой камера смотрит на стол или в пол. Поэтому перед каждым снимком трекер забывает прошлое. */
+const forget = async () => { await landmarker.setOptions({ runningMode: 'IMAGE' }); await landmarker.setOptions({ runningMode: 'VIDEO' }); };
+/** Разметка похожа на стоящего человека: точки в кадре, голова выше таза, таз выше лодыжек. */
+export function plausible(l) { if (!l || l.length < 29) return false; const y = (a, b) => (l[a].y + l[b].y) / 2, core = [7, 8, 11, 12, 23, 24, 27, 28];
+  return core.filter(i => l[i].x < -.05 || l[i].x > 1.05 || l[i].y < -.05 || l[i].y > 1.25).length <= 1 && y(7, 8) < y(11, 12) && y(11, 12) < y(23, 24) && y(23, 24) < y(27, 28); }
 export async function detectStill(src) {
   await initPose(); const w = src.videoWidth || src.naturalWidth || src.width, h = src.videoHeight || src.naturalHeight || src.height; let r = null;
   const was = cam.hold; cam.hold = true;
-  try { for (let i = 0; i < 3; i++) { const ts = Math.max(performance.now(), lastTs + 1); lastTs = ts; r = landmarker.detectForVideo(src, ts); } }
+  try { for (let go = 0; go < 2; go++) { try { await forget(); } catch (e) {} for (let i = 0; i < 3; i++) { const ts = Math.max(performance.now(), lastTs + 1); lastTs = ts; r = landmarker.detectForVideo(src, ts); }
+      if (plausible(r && r.landmarks && r.landmarks[0])) break; } }
   finally { cam.hold = was; oeS = null; }
   const l = r && r.landmarks && r.landmarks[0]; return l ? l.map(p => ({ x: p.x * w, y: p.y * h, visibility: p.visibility ?? 1 })) : null;
 }

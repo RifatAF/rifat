@@ -2,6 +2,7 @@
 // Переходник ниже дает обработчикам api/*.js те же req и res, что давал Vercel (req.query, req.body, res.status().json()).
 // Данные в R2 через привязку DATA, задачи по расписанию через Cron Triggers (wrangler.jsonc), заголовки безопасности из vercel.json.
 import auth from '../api/auth.js';
+import cabinet from '../api/cabinet.js';
 import calib from '../api/calib.js';
 import cron from '../api/cron.js';
 import ev from '../api/ev.js';
@@ -17,7 +18,7 @@ import store from '../api/store.js';
 import trainer from '../api/trainer.js';
 import vercel from '../vercel.json';
 
-const API = { auth, calib, cron, ev, feedback, lava, manager, norms, progress, relay, remind, share, store, trainer };
+const API = { auth, cabinet, calib, cron, ev, feedback, lava, manager, norms, progress, relay, remind, share, store, trainer };
 
 // заголовки из vercel.json: источник вида «/(voice|img)/(.*)» превращается в регулярное выражение
 const RULES = (vercel.headers || []).map(h => ({ re: new RegExp('^' + h.source.replace(/\/:(\w+)\*/g, '/(.*)') + '$'), headers: h.headers.filter(x => !/^x-vercel/i.test(x.key)) }));

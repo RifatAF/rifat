@@ -7,7 +7,7 @@ import { track } from './track.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KIND = { massage: 'Самомассаж', stretch: 'Растяжка', strength: 'Укрепление' };
-const SR = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
+const SR = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null, SRX = SR && navigator.standalone !== true; // в иконке на iPhone распознавание речи не работает
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.max(0, s % 60)).padStart(2, '0')}`;
 const CSS = `.bp-pp{position:fixed;inset:0;z-index:80;background:var(--bg,#F7F7F9);color:var(--text,#111);display:flex;flex-direction:column;overflow:hidden}
 .bp-pp-top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
@@ -57,7 +57,7 @@ export async function playPairs(sess, n = 0) {
   const top = () => `<div class="bp-pp-top"><button class="bp-pp-ic" data-x aria-label="Закончить занятие">✕</button>
     <div class="bp-pp-seg" aria-hidden="true">${items.map((x, k) => `<i class="${finished || k < i ? 'ok' : k === i ? 'on' : ''}"></i>`).join('')}</div>
     <button class="bp-pp-ic" data-mute aria-pressed="${!voice.muted}" aria-label="Голос">${voice.muted ? 'Голос выкл' : 'Голос'}</button>
-    ${SR ? `<button class="bp-pp-ic" data-mic aria-pressed="${listen}" aria-label="Управление голосом: скажите «дальше»">🎤</button>` : ''}</div>`;
+    ${SRX ? `<button class="bp-pp-ic" data-mic aria-pressed="${listen}" aria-label="Управление голосом: скажите «дальше»">🎤</button>` : ''}</div>`;
 
   function screen(lead = []) {
     const { id, card, side } = items[i]; total = left = cardSec(card, side); halfSaid = tenSaid = false; paused = false;

@@ -294,6 +294,11 @@ export function plan(top) { const ids = [], opts = s => { const m = C.muscles[s.
   for (const s of top.slice(0, 3)) if (ids.length < 3) opts(s).slice(1).forEach(add);
   return ids; }
 // кабинет специалиста только после входа
+/** На этом телефоне работает специалист: вошел сейчас или входил раньше и не выходил. */
+export const isSpec = () => { const u = meSync(); if (u) return u.role === 'specialist'; try { return localStorage.getItem('bp_acc') === 'pro'; } catch (e) { return false; } };
+/** Кнопка сверху на экранах программы для людей: специалисту всегда виден путь в свой рабочий кабинет. */
+export function specBar(scr) { if (!scr || !isSpec()) return; const b = document.createElement('button'); b.className = 'btn line'; b.id = 'tospec'; b.style.cssText = 'margin:calc(env(safe-area-inset-top) + 10px) 20px 0;width:calc(100% - 40px);flex:none'; b.innerHTML = ic('users', 's') + 'Мой рабочий кабинет';
+  b.onclick = () => { history.replaceState(null, '', location.pathname); openPro(); }; scr.prepend(b); }
 export async function openPro() { if (await ensureLogin('specialist', openPro, { back: onboarding })) proHome(); }
 let SHARED = null; // результат, открытый по чужой ссылке
 let SHOW_T = null; // тест из истории, открытый в кабинете
@@ -1818,7 +1823,7 @@ async function reportView(code) {
   go('<div class="scr pad" style="justify-content:center;align-items:center"><span class="spin"></span><p class="sub">Открываю отчет…</p></div>');
   let r = null; try { if (!/^[A-Za-z0-9_-]{22}$/.test(id || '') || !/^[A-Za-z0-9_-]{43}$/.test(k || '')) throw new Error('bad');
     const res = await fetch('/api/share?id=' + id, { cache: 'no-store' }); if (!res.ok) throw new Error(res.status);
-    r = await seal.decrypt(k, await res.text()); if (typeof r.img !== 'string' || !r.img.startsWith('data:image/jpeg;base64,')) throw new Error('bad'); } catch (e) { r = null; }
+    r = await seal.decrypt(k, await res.text()); if (r.type === 'program') { history.replaceState(null, '', location.pathname); const p = await import('./person.js'); try { await p.openCabinetLink(String(r.me || '')); } catch (e) { if (!e || e.message !== 'cancel') throw e; } return clientHome(); } if (typeof r.img !== 'string' || !r.img.startsWith('data:image/jpeg;base64,')) throw new Error('bad'); } catch (e) { r = null; }
   if (!r) { go(`<div class="scr pad fade" style="justify-content:center;gap:14px"><h1>Отчет не открылся</h1><p class="sub">Ссылка устарела (отчет хранится 90 дней) или скопирована не целиком. Попросите специалиста прислать ее снова.</p><button class="btn" id="tst">Пройти свой тест движения</button></div>`); $('#tst').onclick = () => { history.replaceState(null, '', location.pathname); onboarding(); }; return; }
   saveReport(code, r); ackHw(myReports().find(x => x.code === String(code).slice(0, 80))); history.replaceState(null, '', location.pathname);
   const first = !lsGet('bp_wel_' + id); lsSet('bp_wel_' + id, String(Date.now()));
@@ -1895,7 +1900,7 @@ function askSheet(rep) {
 }
 export function clientHome(plain = false) {
   // человек пришел сам (ролик, сайт) и прошел быстрый тест: свой кабинет «что делать сегодня» (js/person.js)
-  if (plain !== true && quickLog().length && !tests().length && !myReports().length && !INV()) return import('./person.js').then(m => m.personHome()).catch(e => { console.warn('person', e); clientHome(true); });
+  if (plain !== true && quickLog().length && (localStorage.getItem('bp_me_from') || (!tests().length && !myReports().length && !INV()))) return import('./person.js').then(m => m.personHome()).catch(e => { console.warn('person', e); clientHome(true); });
   // ql: тесты осанки по фото (быстрый тест с сайта, js/quicklog.js): фигура, изменения и пары упражнений в этом же кабинете
   track('client_home'); const ql = quickLog(), all = tests(), last = all.at(-1), reps = myReports(), rep = reps.at(-1), inv = INV();
   const fmtD = t => new Date(t).toLocaleDateString('ru', { day: 'numeric', month: 'long' });
@@ -1981,7 +1986,7 @@ export function settings() {
   d.innerHTML = `<div><h2>Профиль</h2>
     <div id="acc"></div>
     <div class="group" style="margin-top:var(--s3)"><div class="row" style="min-height:56px"><span style="flex:1">Голос тренера</span><button class="pill" id="vm">${voice.muted ? 'Выкл' : 'Вкл'}</button></div>
-      ${row('fbk', 'message-square', 'Написать нам: ошибка или идея')}${canInstall() ? row('sinst', 'download', 'Установить на экран') : ''}${canSwitchMode() ? row('topro', 'user-plus', 'Кабинет специалиста') : ''}</div>
+      ${row('fbk', 'message-square', 'Написать нам: ошибка или идея')}${canInstall() ? row('sinst', 'download', 'Установить на экран') : ''}${canSwitchMode() || !meSync() || isSpec() ? row('topro', 'user-plus', 'Кабинет специалиста') : ''}</div>
     ${acc('Ещё', `<div class="group">${row('shapp', 'share', 'Поделиться приложением')}${row('bkf', 'download', 'Сохранить копию в файл')}${row('rsf', 'upload', 'Восстановить из файла')}
       <button class="row-link" id="wipe" style="color:var(--over-t)">${ic('x', 's')}<span>${meSync() ? 'Удалить аккаунт и все данные' : 'Удалить все мои данные'}</span></button></div>
       <p style="margin-top:var(--s3);font-size:13px;color:var(--sub);line-height:1.6"><a href="/privacy" style="color:var(--sub)">Конфиденциальность</a> · <a href="/terms" style="color:var(--sub)">Соглашение</a> · <a href="/licenses" style="color:var(--sub)">Лицензии</a><br>Методика: Рифат Аюпов</p>`)}
@@ -1997,7 +2002,8 @@ export function settings() {
   // одно удаление вместо двух: вошел — стираем аккаунт на сервере и данные на телефоне, не вошел — только телефон
   d.querySelector('#wipe').onclick = async () => { const acc = !!meSync();
     if (!confirm(acc ? 'Удалить аккаунт навсегда? Сотрутся аккаунт, все тесты и результаты на сервере и на этом телефоне. Вернуть нельзя.' : 'Удалить все мои данные на этом телефоне: тесты, занятия, анкету? Вернуть нельзя.')) return;
-    try { const st = await import('./share-stats.js'); if (!await st.statsOff()) throw new Error('статистика занятий на сервере не удалилась. Проверьте интернет и повторите');
+    try { const st = await import('./share-stats.js'); if (!await st.statsOff()) throw new Error('статистика занятий на сервере не удалилась. Проверьте интернет и повторите'); const me = await (await import('./me-cloud.js')).meDelete(); if (me === 'fail') throw new Error('программа на почте не удалилась. Проверьте интернет и повторите');
+      if (me === 'login' && !confirm('Вход по почте устарел, поэтому копия на сервере пока цела. Чтобы удалить и её, нажмите «Отмена», войдите по почте через «Сохранить программу» и повторите. Удалить только с этого телефона? Копия на сервере сотрётся сама через 12 месяцев.')) return;
       if (acc) { await deleteAccount(); localStorage.removeItem('bp_mode'); localStorage.removeItem('bp_acc'); } await wipeClientData(); d.remove(); toast(acc ? 'Аккаунт удален' : 'Данные удалены'); onboarding(); } catch (e) { toast('Не получилось: ' + e.message); } };
   if (d.querySelector('#topro')) d.querySelector('#topro').onclick = () => { d.remove(); openPro(); };
   d.querySelector('#cl').onclick = () => d.remove(); d.onclick = e => { if (e.target === d) d.remove(); };
@@ -2419,7 +2425,11 @@ startPassive(); // фоновый сбор касаний и ритма набо
   if (proLink) { localStorage.setItem('bp_mode', 'pro'); history.replaceState(null, '', location.pathname); }
   // режим специалиста по умолчанию не включаем: без входа (или без явной ссылки «в кабинет») человек — клиент.
   // Иначе гость, открывший соглашение и обновивший страницу, попадал в кабинет специалиста.
-  if (localStorage.getItem('bp_mode') === 'pro' && !proLink && !(meSync() && meSync().role === 'specialist')) localStorage.setItem('bp_mode', 'client');
+  // специалист всегда попадает в свой кабинет: ссылка клиента, тест для себя или сбой сети раньше навсегда переключали его в режим клиента
+  if (meSync() && meSync().role === 'specialist') localStorage.setItem('bp_acc', 'pro');
+  if (isSpec()) localStorage.setItem('bp_mode', 'pro'); else if (localStorage.getItem('bp_mode') === 'pro' && !proLink) localStorage.setItem('bp_mode', 'client');
+  // адрес программы для людей (/test) открывает программу и ему, назад в кабинет ведет кнопка сверху
+  if (!SHARED && isSpec() && q.get('for') === 'me') return onboarding();
   if (!SHARED && localStorage.getItem('bp_mode') === 'pro') return openPro();
   SHARED ? map() : myReports().length || (quickLog().length && !tests().length) ? clientHome() : tests().length ? map() : platform() === 'installed' ? pasteLink() : onboarding();
 })();
@@ -2430,10 +2440,11 @@ function pasteLink() {
     <h1>Вставьте ссылку на кабинет</h1><p class="sub" style="line-height:1.45">На iPhone приложение не видит то, что было открыто в Safari. Вставьте ссылку, которую скопировали в кабинете или прислал специалист, и всё откроется здесь.</p>
     <button class="btn" id="plp">Вставить ссылку</button><input id="pli" class="field" placeholder="или вставьте сюда вручную" style="height:48px" aria-label="Ссылка на кабинет или от специалиста">
     <p class="sub" id="plerr" style="font-size:13px;color:var(--over-t)" hidden>Это не ссылка на кабинет BodyPassport. Скопируйте её ещё раз.</p>
-    <button class="btn line" id="plt" style="margin-top:8px">Пройти тест осанки</button><button class="link" id="pls" style="font-size:14px">Я специалист</button></div>`);
+    <button class="btn line" id="plm" style="margin-top:8px" hidden>Войти по почте</button><button class="btn line" id="plt" style="margin-top:8px">Пройти тест осанки</button><button class="link" id="pls" style="font-size:14px">Я специалист</button></div>`);
   const open = t => { const c = String(t || '').match(/#me=([01][A-Za-z0-9_-]+)/); if (c) { import('./person.js').then(p => p.openCabinetLink(c[1])).then(() => clientHome()).catch(() => { $('#plerr').hidden = false; }); return; }
     const m = String(t || '').match(/#rep=([A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43})/); if (!m) { $('#plerr').hidden = false; return; } track('paste_link_ok', {}, false); reportView(m[1]); };
   $('#plp').onclick = async () => { try { open(await navigator.clipboard.readText()); } catch (e) { $('#pli').focus(); } };
   $('#pli').oninput = e => { if (/#(rep|me)=/.test(e.target.value)) open(e.target.value); };
+  import('./person.js').then(p => p.meOpen().then(ok => { const b = $('#plm'); if (ok && b) { b.hidden = false; b.onclick = () => p.mailLogin(); } })).catch(() => {});
   $('#plt').onclick = () => import('./quick.js').then(m => m.publicTest()).catch(() => toast('Не открылось: проверьте интернет')); $('#pls').onclick = () => { localStorage.setItem('bp_mode', 'pro'); openPro(); };
 }

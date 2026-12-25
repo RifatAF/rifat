@@ -64,3 +64,17 @@ test('статистика: белый список, лишнее и чужое 
 test('убранное после боли упражнение не возвращается, даже если пара остается пустой', () => {
   const p = personPairs({ by: {}, zones: [] }, 'core', T)[0]; assert.ok(!sessionIds(p, T, false, ['ball_low_back']).includes('ball_low_back')); assert.deepEqual(sessionIds(p, T, true, ['knees_to_chest', 'dead_bug', 'ball_low_back']), []);
 });
+
+test('программа от специалиста: 4 недели с дня передачи, имя и ящик проходят проверку, лишнее нет', async () => {
+  const { cleanCabinet, personState } = await import('../js/personplan.js'), now = Date.now(), t = now - 40 * 864e5, q = [{ t, s: now, by: { front: [] }, zones: [], h: 0 }];
+  const c = cleanCabinet({ v: 1, q, a: 'Рифат Аюпов', b: { i: 'a'.repeat(46), k: 'b'.repeat(43), z: 1 } }); assert.equal(c.q[0].s, now); assert.equal(c.a, 'Рифат Аюпов'); assert.deepEqual(Object.keys(c.b), ['i', 'k']);
+  assert.equal(personState({ log: c.q }).due, false, 'старый скрининг не требует сразу повторить тест'); assert.equal(personState({ log: [{ ...q[0], s: 0 }] }).due, true);
+  const bad = cleanCabinet({ v: 1, q, a: '<img onerror=1>', b: { i: '../x', k: 'k' } }); assert.ok(!('a' in bad) && !('b' in bad));
+});
+
+test('разметка снимка: стоящий человек проходит, улетевшие точки нет', async () => {
+  let plausible; try { ({ plausible } = await import('../js/core.js')); } catch (e) { const s = (await import('node:fs')).readFileSync(new URL('../js/core.js', import.meta.url), 'utf8'), m = /export (function plausible[\s\S]*? })\n/.exec(s); plausible = new Function('return ' + m[1])(); }
+  const L = o => { const l = Array.from({ length: 33 }, () => ({ x: .5, y: .5 })); for (const [k, v] of Object.entries(o)) l[k] = { x: v[0], y: v[1] }; return l; };
+  const ok = { 7: [.5, .15], 8: [.5, .15], 11: [.47, .25], 12: [.47, .25], 23: [.5, .49], 24: [.5, .49], 27: [.5, .85], 28: [.5, .85] };
+  assert.equal(plausible(L(ok)), true); assert.equal(plausible(L({ ...ok, 7: [.67, .46], 8: [.67, .46], 11: [.51, .35], 12: [.51, .35], 23: [-.3, .2], 24: [-.3, .2] })), false, 'как на снимке Рифата'); assert.equal(plausible(null), false);
+});

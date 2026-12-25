@@ -1,7 +1,7 @@
 // Кабинет человека, который пришел сам (ролик → /test → тест осанки → занятия → повторный тест), 24.12.2026, Рифат.
 // Один вопрос на экране: «что мне делать сегодня». Кабинет клиента по ссылке специалиста (clientHome в app.js) остается прежним.
 // Данные на телефоне: bp_quick, bp_done, bp_pairs_fb (js/quicklog.js), область bp_goal, «нет мяча» bp_noball. Расчеты: js/personplan.js.
-import { go, esc, ic, toast, settings } from './app.js';
+import { go, esc, ic, toast, settings, clientHome, specBar } from './app.js';
 import { track, bookLink } from './track.js';
 import { quickLog, doneLog, pairsFeedback, markPair, savePairsFeedback, mergeCabinet, clearCabinet } from './quicklog.js';
 import { loadPairs, pairHtml, wireVideos, cardSec, doseText, posterSrc, quickChanges } from './pairs.js';
@@ -9,7 +9,9 @@ import { mountFigure, openFigure, publicTest } from './quick.js';
 import { FLAGS, safetyOk } from './auth.js';
 import { statsState, statsAsk, statsRow, bindStats, syncStats, statsOpen } from './share-stats.js';
 import { platform, installGuide, canInstall } from './grow.js';
-import { personState, personPairs, sessionIds, dayAdvice, packCabinet, unpackCabinet, reminderPlan, reminderIcs, googleCal, GOALS, WEEKS, PROGRAM } from './personplan.js';
+import { seal } from './core.js';
+import { meMail, meOpen, meOut, meDelete, syncMe, loginSheet } from './me-cloud.js';
+import { personState, personPairs, sessionIds, dayAdvice, packCabinet, unpackCabinet, cleanCabinet, reminderPlan, reminderIcs, googleCal, GOALS, WEEKS, PROGRAM } from './personplan.js';
 
 const $ = s => document.querySelector(s), LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 const fmtD = t => new Date(t).toLocaleDateString('ru', { day: 'numeric', month: 'long' }), wday = t => new Date(t).toLocaleDateString('ru', { weekday: 'long' });
@@ -80,7 +82,7 @@ export async function personHome() {
   track('client_home'); const day = new Date().toDateString(), was = LS.get('bp_cab_day'); if (was && was !== day) track('cab_return', { n: s.allDays }, false); LS.set('bp_cab_day', day);
   const plan = todayPlan(last, t, s.turn), a = plan[0], all = personPairs(last, goal(), t), min = a ? minutes(a, t) : 0, hasBall = plan.some(p => p.relax.some(id => t.cards[id].type === 'massage')), tip = dayAdvice(s.fb), two = log.length > 1, ch = two ? quickChanges(s.first, last) : [];
   const card = (body, st = '') => `<section class="card" style="display:flex;flex-direction:column;gap:12px;${st}">${body}</section>`, eye = x => `<div class="eyebrow">${x}</div>`;
-  const hard = s.fbToday && s.fbToday.pain === 'Сильный';
+  const sp = from(), hard = s.fbToday && s.fbToday.pain === 'Сильный';
   // 1. сегодня: сначала вопрос после сильного дискомфорта, потом повторный тест, сделанное занятие или занятие
   const sore = !s.fbToday && s.fb && s.fb.pain === 'Сильный' && +LS.get('bp_painok') !== s.fb.t, off = skipped();
   const today = LS.get('bp_stop') ? card(`${eye('Сегодня')}<b style="font-size:22px;line-height:1.2">Сначала к врачу</b><p style="font-size:16px;line-height:1.45">Вы отметили признак, с которым упражнения могут навредить. Когда врач разрешит нагрузку, продолжим отсюда.</p><button class="btn line" data-act="go">Врач разрешил</button>`)
@@ -94,9 +96,9 @@ export async function personHome() {
       ${hasBall ? `<label class="row" style="gap:12px;min-height:44px;font-size:15px;cursor:pointer"><input type="checkbox" class="check" id="noball"${noBall() ? ' checked' : ''}><span>Нет теннисного мяча, заниматься без него</span></label>` : ''}
       <button class="btn" data-act="go">${ic('play', 's')}Начать занятие</button>`, 'border:1.5px solid var(--brand)') : off.length ? card(`${eye('Сегодня')}<b style="font-size:20px;line-height:1.25">Все упражнения убраны</b><p style="font-size:16px;line-height:1.45">После них был сильный дискомфорт. Покажите их врачу или специалисту. Если разрешат, верните.</p><button class="btn line" data-act="unskip">Вернуть упражнения</button>`) : '';
   // 2. первые шаги: пока человек не закрепился
-  const saved = !!LS.get('bp_cab_saved') || platform() === 'installed', rem = +LS.get('bp_cab_rem') >= last.t;
-  const steps = [['Тест осанки', 1], ['Первое занятие', s.allDays > 0], ['Прислать себе ссылку', saved, 'save', 'В WhatsApp или Telegram, чтобы не потерять программу'], ['Поставить в календарь', rem, 'rem', '3 раза в неделю. Рекламы и рассылок нет']], nd = steps.filter(x => x[1]).length;
-  const stepRow = ([h, ok, act, sub], i) => `<div class="row" style="gap:12px;align-items:center;min-height:44px"><span style="flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:${ok ? 'var(--ok-s)' : 'var(--surface-2)'};color:${ok ? 'var(--ok-t)' : 'inherit'}">${ok ? ic('check', 's') : i + 1}</span><span style="flex:1;font-size:16px;${ok ? 'opacity:.6' : ''}">${h}${sub && !ok ? `<small class="sub" style="display:block;font-size:14px;line-height:1.35">${sub}</small>` : ''}</span>${act && !ok ? `<button class="pill" data-act="${act}">${act === 'save' ? 'Прислать' : 'Поставить'}</button>` : ''}</div>`;
+  const saved = !!LS.get('bp_cab_saved') || !!meMail(), rem = +LS.get('bp_cab_rem') >= last.t;
+  const steps = [['Тест осанки', 1], ['Первое занятие', s.allDays > 0], ['Сохранить программу', saved, 'save', 'На почту или ссылкой себе, чтобы не потерять'], ['Поставить в календарь', rem, 'rem', '3 раза в неделю. Рекламы и рассылок нет']], nd = steps.filter(x => x[1]).length;
+  const stepRow = ([h, ok, act, sub], i) => `<div class="row" style="gap:12px;align-items:center;min-height:44px"><span style="flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:${ok ? 'var(--ok-s)' : 'var(--surface-2)'};color:${ok ? 'var(--ok-t)' : 'inherit'}">${ok ? ic('check', 's') : i + 1}</span><span style="flex:1;font-size:16px;${ok ? 'opacity:.6' : ''}">${h}${sub && !ok ? `<small class="sub" style="display:block;font-size:14px;line-height:1.35">${sub}</small>` : ''}</span>${act && !ok ? `<button class="pill" data-act="${act}">${act === 'save' ? 'Сохранить' : 'Поставить'}</button>` : ''}</div>`;
   const first = nd < steps.length && !sore ? card(`<div class="row"><b style="flex:1;font-size:18px">Первые шаги</b><span class="sub num" style="font-size:14px">${nd} из ${steps.length}</span></div>${steps.map(stepRow).join('')}`) : '';
   // 3. фигура, 4. путь до повторного теста, 5. все упражнения, 6. разбор
   const col = { better: 'var(--ok-t)', worse: 'var(--over-t)', same: 'var(--text)' };
@@ -107,12 +109,12 @@ export async function personHome() {
     <a class="btn line" data-consult="cabinet" href="${bookLink('cabinet')}" target="_blank" rel="noopener" style="${btnLink}">Выбрать день и час · $9</a>`);
   document.body.classList.add('person');
   go(`<div class="scr fade" style="padding-bottom:40px"><div class="pad row" style="padding-top:calc(env(safe-area-inset-top) + 14px)"><h1 style="flex:1">${PROGRAM}</h1><button class="round" id="pset" aria-label="Настройки">${ic('settings')}</button></div>
-    <div class="pad" style="display:flex;flex-direction:column;gap:var(--s3);margin-top:var(--s3)">${programMap(s)}${mapNote(s)}${today}<div id="pask" style="display:contents"></div>${first}<div id="pfig" style="display:contents"></div>${path}${list}${hard ? '' : book}
-    ${saved ? '<button class="btn ghost" data-act="save" style="border:0">Прислать себе свежую ссылку на программу</button>' : ''}<button class="btn ghost" data-act="share" style="border:0">${ic('share', 's')}Отправить тест другу</button>${s.due ? '' : '<button class="btn ghost" data-act="test" style="border:0">Пройти тест раньше</button>'}<div id="pask2" style="display:contents"></div><p class="sub" style="font-size:14px;line-height:1.4;text-align:center">Это общие упражнения по снимкам, а не лечение и не диагноз.</p></div></div>`);
-  mountFigure($('#pfig'), log); syncStats();
+    <div class="pad" style="display:flex;flex-direction:column;gap:var(--s3);margin-top:var(--s3)">${sp && sp.a ? `<p style="font-size:16px;line-height:1.4">Программу для вас подготовил специалист: <b>${esc(sp.a)}</b>. ${sp.b ? 'Он видит, в какие дни вы занимались и был ли дискомфорт.' : ''}</p>` : ''}${programMap(s)}${mapNote(s)}${today}<div id="pask" style="display:contents"></div>${first}<div id="pfig" style="display:contents"></div>${path}${list}${hard || sp ? '' : book}
+    ${saved ? '<button class="btn ghost" data-act="save" style="border:0">Сохранить или открыть на другом телефоне</button>' : ''}<button class="btn ghost" data-act="share" style="border:0">${ic('share', 's')}Отправить тест другу</button>${s.due ? '' : '<button class="btn ghost" data-act="test" style="border:0">Пройти тест раньше</button>'}${LS.get('bp_reports') ? '<button class="btn ghost" id="prep" style="border:0">Отчёт и домашка от специалиста</button>' : ''}<div id="pask2" style="display:contents"></div><p class="sub" style="font-size:14px;line-height:1.4;text-align:center">Это общие упражнения по снимкам, а не лечение и не диагноз.</p></div></div>`);
+  mountFigure($('#pfig'), log); syncStats(); tellSpecialist(); const home0 = $('#pfig'); sync().then(ch => { if (ch && home0.isConnected && !document.querySelector('.sheet,.bp-pp')) personHome(); });
   // просьба о статистике после первого занятия; строка внизу, когда человек уже решил. Отключить и удалить можно всегда
   const ask = () => { const st0 = statsState(), a1 = $('#pask'), a2 = $('#pask2'); if (!a1) return; if (st0 === 'on') a2.innerHTML = statsRow(); else statsOpen().then(ok => { if (!a1.isConnected) return; if (!ok) { a2.innerHTML = ''; return; } if (!st0 && s.allDays && !hard && !sore && !LS.get('bp_stop')) a1.innerHTML = statsAsk(); else if (st0) a2.innerHTML = statsRow(); bindStats(personHome); }); bindStats(personHome); }; ask();
-  $('#pset').onclick = settings; if ($('#noball')) $('#noball').onchange = e => { LS.set('bp_noball', e.target.checked ? '1' : ''); track('cab_noball', { c: e.target.checked ? 'on' : 'off' }, false); const y = scrollY; personHome().then(() => scrollTo(0, y)); };
+  if ($('#prep')) $('#prep').onclick = () => clientHome(true); specBar(document.querySelector('.scr')); $('#pset').onclick = settings; if ($('#noball')) $('#noball').onchange = e => { LS.set('bp_noball', e.target.checked ? '1' : ''); track('cab_noball', { c: e.target.checked ? 'on' : 'off' }, false); const y = scrollY; personHome().then(() => scrollTo(0, y)); };
   const det = $('#pall'); if (det) det.addEventListener('toggle', () => { const b = $('#pallb'); if (!det.open || b.dataset.on) return; b.dataset.on = 1; b.innerHTML = all.map(p => pairHtml(p, 0, t)).join(''); b.querySelectorAll('[data-timer],[data-done]').forEach(x => x.remove()); wireVideos(b); });
   const act = { go: () => startSession(plan, personHome), second: () => startSession([plan[1]], personHome), test: () => s.due || !s.sessions ? publicTest() : earlyTest(s), soreyes: () => { LS.set('bp_painok', String(s.fb.t)); personHome(); }, soreno: () => { LS.set('bp_stop', '1'); personHome().then(() => doctor(false)); }, save: saveSheet, rem: remindSheet, unskip: () => { LS.set('bp_skip', '[]'); personHome(); }, share: shareTest };
   document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => act[b.dataset.act]());
@@ -123,20 +125,36 @@ function shareTest() { const url = location.origin + '/?for=me&ref=friend', text
   if (navigator.share) navigator.share({ title: 'Тест осанки BodyPassport', text, url }).catch(() => {}); else navigator.clipboard.writeText(text + ' ' + url).then(() => toast('Ссылка скопирована'), () => prompt('Скопируйте ссылку', url)); }
 
 // ---------- сохранить кабинет ----------
-export async function cabinetLink() { return location.origin + '/#me=' + await packCabinet({ v: 1, q: quickLog(), d: doneLog(), f: pairsFeedback(), g: goal(), n: skipped(), x: LS.get('bp_stop') || '' }); }
-const takeLink = o => { if (o.g && !goal()) setGoal(o.g); if (o.n.length) LS.set('bp_skip', JSON.stringify([...new Set([...skipped(), ...o.n])])); if (o.x) LS.set('bp_stop', o.x); LS.set('bp_cab_saved', String(Date.now())); track('cab_restore', null, false); };
+const cabinet = () => ({ v: 1, q: quickLog(), d: doneLog(), f: pairsFeedback(), g: goal(), n: skipped(), x: LS.get('bp_stop') || '', ...(from() || {}) });
+/** Программу передал специалист: { a: имя, b: ящик для отметок }. */
+const from = () => { try { return JSON.parse(LS.get('bp_me_from') || 'null'); } catch (e) { return null; } };
+export async function cabinetLink() { return location.origin + '/#me=' + await packCabinet(cabinet()); }
+/** Специалист видит, что программу открыли и как идут занятия: зашифровано ключом из ссылки, без замеров. */
+let sending = false;
+async function tellSpecialist() { const f = from(); if (!f || !f.b || sending || LS.get('bp_acc') === 'pro') return; const byDay = new Map(); for (const r of doneLog()) { const k = new Date(r.t).toDateString(), x = byDay.get(k) || { t: r.t, n: 0 }; x.n++; byDay.set(k, x); }
+  for (const r of pairsFeedback()) { const x = byDay.get(new Date(r.t).toDateString()); if (x) x.p = r.pain; } const log = [...byDay.values()].slice(-60), key = f.b.i + JSON.stringify(log); if (LS.get('bp_me_told') === key) return; sending = true;
+  try { const body = await seal.encrypt(f.b.k, { type: 'program', log }), r = await fetch('/api/relay?id=' + f.b.i, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body }); if (r.ok || r.status === 410) LS.set('bp_me_told', key); } catch (e) {} finally { sending = false; } }
+/** Обмен с копией на почте. На экране ничего не меняется, если новых данных нет. */
+const sync = () => syncMe(() => quickLog().length ? cleanCabinet(cabinet()) : null, o => { mergeCabinet(o); takeLink(o, true); });
+/** Вход по почте: программа с сервера открывается здесь, а если там пусто, туда уходит программа этого телефона. */
+export function mailLogin(after) { const d = loginSheet(sheet, { save: !!quickLog().length, done: async j => { if (j.cabinet) await adopt(cleanCabinet(j.cabinet)); } });
+  d._ok = async () => { await sync(); if (!quickLog().length) { toast('Вы вошли. Программы на этой почте ещё нет, начните с теста'); return after ? after() : publicTest(); } LS.set('bp_cab_saved', String(Date.now())); toast('Готово, программа сохранена на почту'); personHome(); }; }
+export { meMail, meOpen, meDelete };
+const takeLink = (o, quiet) => { if (o.a || o.b) LS.set('bp_me_from', JSON.stringify({ ...(o.a ? { a: o.a } : {}), ...(o.b ? { b: o.b } : {}) })); if (o.g && !goal()) setGoal(o.g); if (o.n.length) LS.set('bp_skip', JSON.stringify([...new Set([...skipped(), ...o.n])])); if (o.x) LS.set('bp_stop', o.x); if (quiet) return; LS.set('bp_cab_saved', String(Date.now())); track('cab_restore', null, false); };
 /** Открыть программу из ссылки. Своя программа на этом телефоне уже есть и это другой человек: спрашиваем, а не смешиваем молча. */
-export async function openCabinetLink(code) { const o = await unpackCabinet(code), own = quickLog(), same = !own.length || own.some(r => o.q.some(x => x.t === r.t));
-  const how = same ? 'add' : await new Promise(ok => { const d = sheet(`<h2 style="font-size:24px;line-height:1.2">На этом телефоне уже есть программа</h2><p style="font-size:16px;line-height:1.45;margin-top:10px">В ссылке другая: тест ${fmtD(o.q.at(-1).t)}, занятий ${new Set(o.d.map(r => new Date(r.t).toDateString())).size}. Если это программа другого человека, откройте её на его телефоне.</p><button class="btn" data-h="cancel" style="margin-top:16px">Оставить мою</button><button class="btn line" data-h="add" style="margin-top:8px">Это тоже моя, объединить</button><button class="btn ghost" data-h="replace" style="border:0;margin-top:4px">Заменить мою</button>`), rm = d.remove; let done = false;
+export const openCabinetLink = async code => adopt(await unpackCabinet(code));
+async function adopt(o) { const own = quickLog(), same = !own.length || own.some(r => o.q.some(x => x.t === r.t));
+  const how = same ? 'add' : await new Promise(ok => { const d = sheet(`<h2 style="font-size:24px;line-height:1.2">На этом телефоне уже есть программа</h2><p style="font-size:16px;line-height:1.45;margin-top:10px">Здесь другая: тест ${fmtD(o.q.at(-1).t)}, занятий ${new Set(o.d.map(r => new Date(r.t).toDateString())).size}. Если это программа другого человека, откройте её на его телефоне.</p><button class="btn" data-h="cancel" style="margin-top:16px">Оставить мою</button><button class="btn line" data-h="add" style="margin-top:8px">Это тоже моя, объединить</button><button class="btn ghost" data-h="replace" style="border:0;margin-top:4px">Заменить мою</button>`), rm = d.remove; let done = false;
     d.remove = () => { rm(); if (!done) { done = true; ok('cancel'); } }; d.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { done = true; rm(); ok(b.dataset.h); }); });
-  if (how === 'cancel') throw new Error('cancel'); if (how === 'replace') { clearCabinet(); LS.set('bp_skip', '[]'); LS.set('bp_stop', ''); LS.set('bp_goal', ''); }
+  if (how === 'cancel') throw new Error('cancel'); if (how === 'replace') { clearCabinet(); LS.set('bp_skip', '[]'); LS.set('bp_stop', ''); LS.set('bp_goal', ''); LS.set('bp_me_from', ''); }
   mergeCabinet(o); takeLink(o); }
 async function saveSheet() {
-  const url = await cabinetLink().catch(() => ''), pf = platform(), ios = pf.startsWith('ios');
-  const d = sheet(`<h2 style="font-size:24px;line-height:1.2">Сохраните программу</h2><p style="font-size:16px;line-height:1.45;margin-top:8px">Результаты хранятся только на этом телефоне, в браузере.${ios ? ' Safari может стереть их, если неделю не заходить на сайт.' : ' Если очистить браузер, они пропадут.'}</p>
-    ${url ? `<button class="btn" id="svl" style="margin-top:16px">${ic('share', 's')}Отправить ссылку себе</button><p class="sub" style="font-size:14px;line-height:1.4;margin-top:8px">Например, в «Избранное» Telegram. Откроете её на любом телефоне, и программа вернётся. В ссылке ваши замеры, чужим её не отправляйте.</p>` : ''}
+  const url = await cabinetLink().catch(() => ''), pf = platform(), ios = pf.startsWith('ios'), mail = meMail(), can = !mail && await meOpen();
+  const d = sheet(`<h2 style="font-size:24px;line-height:1.2">Сохраните программу</h2><p style="font-size:16px;line-height:1.45;margin-top:8px">${mail ? `Программа сохранена на почту <b>${esc(mail)}</b>. На другом телефоне нажмите «Войти по почте».` : `Результаты хранятся только на этом телефоне, в браузере.${ios ? ' Safari может стереть их, если неделю не заходить на сайт.' : ' Если очистить браузер, они пропадут.'}`}</p>${can ? `<button class="btn" id="svm" style="margin-top:16px">${ic('mail', 's')}Сохранить на почту</button><p class="sub" style="font-size:14px;line-height:1.4;margin-top:8px">Код из письма, без пароля. Откроется на любом телефоне.</p>` : ''}
+    ${url ? `<button class="btn${can || mail ? ' line' : ''}" id="svl" style="margin-top:16px">${ic('share', 's')}Отправить ссылку себе</button><p class="sub" style="font-size:14px;line-height:1.4;margin-top:8px">Например, в «Избранное» Telegram. Откроете её на любом телефоне, и программа вернётся. В ссылке ваши замеры, чужим её не отправляйте.</p>` : ''}
     ${canInstall() ? `<button class="btn line" id="svi" style="margin-top:14px">${ic('download', 's')}Поставить иконку на экран</button>` : ''}<button class="btn ghost" data-close style="border:0;margin-top:6px">Закрыть</button>`);
   const ok = c => { LS.set('bp_cab_saved', String(Date.now())); track('cab_save', { c }, false); };
+  if (can) d.querySelector('#svm').onclick = () => { d.remove(); mailLogin(); };
   if (url) d.querySelector('#svl').onclick = async () => { try { if (navigator.share) await navigator.share({ title: 'Моя программа BodyPassport', url }); else { await navigator.clipboard.writeText(url); toast('Ссылка скопирована. Вставьте её в «Избранное»'); } ok('link'); d.remove(); personHome(); }
     catch (e) { if (e && e.name === 'AbortError') return; prompt('Скопируйте ссылку', url); ok('link'); } };
   if (d.querySelector('#svi')) d.querySelector('#svi').onclick = () => { d.remove(); track('cab_save', { c: 'icon' }, false); installGuide({ link: url || location.origin, client: true, person: true }); };
@@ -151,6 +169,7 @@ function remindSheet() {
   d.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { hour = +b.dataset.h; paint(); });
   d.querySelector('#rmok').onclick = () => { const p = reminderPlan({ hour, doneToday: s.doneToday, retestAt: s.retestAt }), url = location.origin + '/';
     if (android) window.open(googleCal(p, url, Intl.DateTimeFormat().resolvedOptions().timeZone), '_blank', 'noopener');
+    else if (platform().startsWith('ios') || /iPhone|iPad/.test(navigator.userAgent)) { const m = /UNTIL=(\w+)/.exec(p.rule); location.href = '/api/cabinet?' + new URLSearchParams({ a: 'ics', s: p.startS, e: p.endS, rs: p.retestS, re: p.retestE, d: p.days.join(','), u: m[1] }); }
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([reminderIcs(p, url)], { type: 'text/calendar' })); a.download = 'bodypassport.ics'; a.click(); }
     LS.set('bp_cab_rem', String(Date.now())); track('cab_remind', { n: hour }, false); d.remove(); toast(android ? 'Нажмите «Сохранить» в календаре' : 'Откройте файл и добавьте события'); personHome(); };
 }

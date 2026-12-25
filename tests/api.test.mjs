@@ -475,3 +475,27 @@ test('lava: первый прием считается один раз и не �
   assert.equal([...store.keys()].filter(k => k.includes('/visit_paid~')).length, 1);
   assert.ok(!store.get('lava/visits/visit-1.json').body.includes('visitor@'), 'почта покупателя не хранится');
 });
+
+test('программа на почте: согласие, код, вход, конфликт версий, шифр, удаление, Россия', async () => {
+  const mails = [], f0 = globalThis.fetch; globalThis.fetch = async (u, o) => { if (String(u).includes('api.resend.com')) { mails.push(JSON.parse(o.body)); return { ok: true }; } return f0(u, o); }; process.env.RESEND_API_KEY = 'k';
+  const { default: cab, ME_CONSENT, sweepCabinets } = await import(R + 'cabinet.js'), P = (a, body, headers) => call(cab, { method: 'POST', query: { a }, body: JSON.stringify(body), headers });
+  try {
+    const c0 = { v: 1, q: [{ t: Date.now() - 1e6, by: { front: [{ key: 'shoulderTilt', v: 3, err: 1, unit: '°' }] }, zones: [], h: 170 }], d: [], f: [], n: [], x: '', g: 'neck', evil: 'x' };
+    assert.equal((await call(cab, { query: { a: 'open' } })).j.open, true); assert.equal((await call(cab, { query: { a: 'open' }, headers: { 'cf-ipcountry': 'RU' } })).j.open, false);
+    assert.equal((await P('code', { email: 'o@mail.com' })).code, 400, 'без согласия письма нет'); assert.equal(mails.length, 0);
+    assert.equal((await P('code', { email: 'o@mail.com', consent: ME_CONSENT }, { 'cf-ipcountry': 'RU' })).code, 451);
+    assert.equal((await P('code', { email: 'Olga@Mail.com', consent: ME_CONSENT }, { origin: 'https://evil.com' })).code, 403);
+    assert.equal((await P('code', { email: 'Olga@Mail.com', consent: ME_CONSENT })).code, 200); assert.equal((await P('code', { email: 'olga@mail.com', consent: ME_CONSENT })).code, 429);
+    const code = /(\d{6})/.exec(mails[0].subject)[1]; assert.ok(!/\?ml=/.test(mails[0].html), 'это не вход специалиста');
+    assert.equal((await P('login', { email: 'olga@mail.com', code: code === '000000' ? '111111' : '000000' })).code, 401);
+    const l = await P('login', { email: 'olga@mail.com', code }); assert.equal(l.code, 200); assert.equal(l.j.cabinet, null); assert.equal((await P('login', { email: 'olga@mail.com', code })).code, 401, 'код одноразовый');
+    const h = { 'x-me-token': l.j.token }; assert.equal((await P('save', { rev: 0, cabinet: c0 })).code, 401);
+    const s = await P('save', { rev: 0, cabinet: c0 }, h); assert.equal(s.code, 200); assert.equal((await P('save', { rev: 0, cabinet: c0 }, h)).code, 409, 'старая версия не затирает новую');
+    const g = await call(cab, { headers: h }); assert.equal(g.j.rev, s.j.rev); assert.equal(g.j.cabinet.g, 'neck'); assert.ok(!('evil' in g.j.cabinet));
+    const files = [...store].filter(([k]) => /^me(code)?\//.test(k)), raw = JSON.stringify(files); assert.ok(files.length >= 2); assert.ok(!/olga|shoulderTilt|neck/i.test(raw), 'в хранилище нет ни почты, ни замеров');
+    assert.equal((await call(cab, { headers: { 'x-me-token': l.j.token.slice(0, -2) + 'xx' } })).code, 401); assert.equal((await P('save', { rev: s.j.rev, cabinet: { v: 1, q: [] } }, h)).code, 400);
+    assert.equal(await sweepCabinets(Date.now() + 100 * 864e5) >= 1, true); assert.ok([...store.keys()].some(k => k.startsWith('me/')), 'кабинет живет год');
+    assert.equal((await call(cab, { method: 'DELETE', headers: h })).code, 200); assert.ok(![...store.keys()].some(k => k.startsWith('me/')));
+    const ics = await call(cab, { query: { a: 'ics', s: '20261225T190000', e: '20261225T191500', rs: '20270121T190000', re: '20270121T191500', d: 'FR,SU,TU', u: '20270121T235900' } }); assert.equal(ics.code, 200); assert.match(ics.body, /BYDAY=FR,SU,TU/); assert.equal((await call(cab, { query: { a: 'ics', s: 'x\r\nATTACH:1' } })).code, 400);
+  } finally { globalThis.fetch = f0; delete process.env.RESEND_API_KEY; }
+});
