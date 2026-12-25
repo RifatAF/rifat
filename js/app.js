@@ -1997,7 +1997,8 @@ export function settings() {
   // одно удаление вместо двух: вошел — стираем аккаунт на сервере и данные на телефоне, не вошел — только телефон
   d.querySelector('#wipe').onclick = async () => { const acc = !!meSync();
     if (!confirm(acc ? 'Удалить аккаунт навсегда? Сотрутся аккаунт, все тесты и результаты на сервере и на этом телефоне. Вернуть нельзя.' : 'Удалить все мои данные на этом телефоне: тесты, занятия, анкету? Вернуть нельзя.')) return;
-    try { const st = await import('./share-stats.js'); if (!await st.statsOff()) throw new Error('статистика занятий на сервере не удалилась. Проверьте интернет и повторите'); if (!await (await import('./me-cloud.js')).meDelete()) throw new Error('программа на почте не удалилась. Проверьте интернет и повторите');
+    try { const st = await import('./share-stats.js'); if (!await st.statsOff()) throw new Error('статистика занятий на сервере не удалилась. Проверьте интернет и повторите'); const me = await (await import('./me-cloud.js')).meDelete(); if (me === 'fail') throw new Error('программа на почте не удалилась. Проверьте интернет и повторите');
+      if (me === 'login' && !confirm('Вход по почте устарел, поэтому копия на сервере пока цела. Чтобы удалить и её, нажмите «Отмена», войдите по почте через «Сохранить программу» и повторите. Удалить только с этого телефона? Копия на сервере сотрётся сама через 12 месяцев.')) return;
       if (acc) { await deleteAccount(); localStorage.removeItem('bp_mode'); localStorage.removeItem('bp_acc'); } await wipeClientData(); d.remove(); toast(acc ? 'Аккаунт удален' : 'Данные удалены'); onboarding(); } catch (e) { toast('Не получилось: ' + e.message); } };
   if (d.querySelector('#topro')) d.querySelector('#topro').onclick = () => { d.remove(); openPro(); };
   d.querySelector('#cl').onclick = () => d.remove(); d.onclick = e => { if (e.target === d) d.remove(); };

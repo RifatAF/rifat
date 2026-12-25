@@ -5,6 +5,8 @@ import { track } from './track.js';
 export const ME_CONSENT = '2026-12-25';
 const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
 const read = () => { try { const o = JSON.parse(LS.get('bp_me') || 'null'); return o && o.token ? o : null; } catch (e) { return null; } }, save = o => LS.set('bp_me', JSON.stringify(o));
+// срок входа вышел, а копия на сервере осталась: помним это, чтобы не сказать «удалено», пока она цела
+const expire = o => save({ token: '', mail: o.mail, stale: true }), stale = () => { try { return !!(JSON.parse(LS.get('bp_me') || 'null') || {}).stale; } catch (e) { return false; } };
 export const meMail = () => (read() || {}).mail || '';
 const api = (a, o = {}) => fetch('/api/cabinet' + (a ? '?a=' + a : ''), { cache: 'no-store', ...o, headers: { ...(o.body ? { 'Content-Type': 'text/plain' } : {}), ...(o.tok ? { 'x-me-token': o.tok } : {}) } });
 let openP = null; export const meOpen = () => openP ||= api('open').then(r => r.ok ? r.json() : null).then(j => !!(j && j.open)).catch(() => { openP = null; return false; });
@@ -14,16 +16,16 @@ export async function syncMe(get, adopt) {
   const o = read(); if (!o || busy) return false; busy = true; let changed = false;
   try { for (let i = 0; i < 3; i++) { const cab = get(), h = cab ? JSON.stringify(cab) : '';
     if (h && h !== o.last) { const r = await api('save', { method: 'POST', tok: o.token, body: JSON.stringify({ rev: o.rev || 0, cabinet: cab }) }), j = await r.json().catch(() => ({}));
-      if (r.status === 401) { LS.del('bp_me'); toast('Войдите по почте ещё раз'); return changed; }
+      if (r.status === 401) { expire(o); toast('Войдите по почте ещё раз'); return changed; }
       if (r.status === 409) { o.rev = j.rev; if (j.cabinet) { adopt(j.cabinet); changed = true; } continue; }
       if (!r.ok) return changed; o.rev = j.rev; o.last = h; if (read()) save(o); return changed; }
     if (Date.now() - pulled < 60e3) return changed; pulled = Date.now();
-    const r = await api('', { tok: o.token }); if (!r.ok) { if (r.status === 401) LS.del('bp_me'); return changed; } const j = await r.json(); if (j.rev === (o.rev || 0) || !j.cabinet) return changed;
+    const r = await api('', { tok: o.token }); if (!r.ok) { if (r.status === 401) expire(o); return changed; } const j = await r.json(); if (j.rev === (o.rev || 0) || !j.cabinet) return changed;
     adopt(j.cabinet); changed = true; o.rev = j.rev; const n = get(); o.last = JSON.stringify(j.cabinet) === JSON.stringify(n) ? JSON.stringify(n) : ''; if (read()) save(o); if (o.last) return changed; } }
   catch (e) { /* нет интернета: отправим при следующем открытии */ } finally { busy = false; } return changed; }
 export const meOut = () => LS.del('bp_me');
-/** Удалить копию на сервере. Пока сервер не подтвердил, вход не забываем. */
-export async function meDelete() { const o = read(); if (!o) return true; try { const r = await api('', { method: 'DELETE', tok: o.token }); if (!r.ok && r.status !== 401) return false; LS.del('bp_me'); return true; } catch (e) { return false; } }
+/** Удалить копию на сервере: 'ok' только после подтверждения сервера (или копии нет), 'login' нужен новый вход, 'fail' нет связи. */
+export async function meDelete() { const o = read(); if (!o) return stale() ? 'login' : 'ok'; try { const r = await api('', { method: 'DELETE', tok: o.token }); if (r.status === 401) { expire(o); return 'login'; } if (!r.ok) return 'fail'; LS.del('bp_me'); return 'ok'; } catch (e) { return 'fail'; } }
 /** Окно входа: почта → код. done({cabinet}) вызывается после входа; ошибка 'cancel' из done отменяет вход. */
 export function loginSheet(sheet, { done, save: saving }) {
   track('me_open', null, false); let mail = '';
