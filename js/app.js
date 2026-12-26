@@ -2454,7 +2454,7 @@ function badge() { return `<img src="icons/bp7-192.png" alt="" width="64" height
 function choice(id, h, x) { return `<button id="${id}" style="display:flex;align-items:center;gap:12px;width:100%;min-height:84px;padding:14px 18px;border:0;border-radius:16px;background:var(--surface);color:inherit;text-align:left;font-family:inherit;cursor:pointer"><span style="flex:1"><b style="display:block;font-size:19px">${h}</b><span class="sub" style="font-size:16px;line-height:1.35">${x}</span></span>${ic('chevron-right', 's')}</button>`; }
 /** Иконка на экране телефона открылась пустой: три понятных пути вместо просьбы вставить ссылку (26.12.2026, Рифат). */
 function appStart() {
-  setSession(MODES.SELF); document.body.classList.add('person'); setBack(null); track('app_start', null, false);
+  setSession(MODES.SELF); document.body.classList.add('person'); track('app_start', null, false);
   go(`<div class="scr pad fade" style="justify-content:center;gap:12px">${badge()}<h1 style="font-size:34px;line-height:1.1;margin:6px 0 8px">С чего начнём?</h1>
     ${choice('asnew', 'Я здесь впервые', 'Тест осанки по 4 фото и бесплатная программа')}${choice('asme', 'У меня уже есть программа', 'Открыть её на этом телефоне')}${choice('aspro', 'Я специалист', 'Мои клиенты, тесты и отчёты')}</div>`);
   $('#asnew').onclick = () => import('./quick.js').then(m => m.publicStart({ home: appStart })).catch(() => toast('Не открылось: проверьте интернет'));
@@ -2463,7 +2463,7 @@ function appStart() {
 /** Вернуть свою программу: по почте, где вход открыт, или по ссылке. back: экран, откуда пришли. */
 function openProgram(back) {
   track('paste_link_view', {}, false); const pf = platform(), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) && (pf === 'installed' || pf.startsWith('ios'));
-  document.body.classList.add('person'); setBack(back);
+  document.body.classList.add('person');
   go(`<div class="scr pad fade" style="gap:12px;padding-top:calc(env(safe-area-inset-top) + 12px)"><button class="round" id="plb" aria-label="Назад">${ic('chevron-left')}</button>
     <h1 style="font-size:34px;line-height:1.1;margin-top:18px">Откройте свою программу</h1>${ios && pf === 'installed' ? '<p class="sub" style="font-size:17px;line-height:1.45">У иконки на iPhone своя память, отдельная от Safari. Откройте программу один раз, дальше она останется здесь.</p>' : ''}
     <div id="plmail" style="margin-top:8px" hidden><button class="btn" id="plm">${ic('mail', 's')}Войти по почте</button><p class="sub" style="font-size:16px;line-height:1.4;margin-top:8px">Если вы сохраняли программу на почту. Пришлём код, пароль не нужен.</p></div>
@@ -2472,7 +2472,8 @@ function openProgram(back) {
   const err = t => { $('#plbox').hidden = false; $('#plerr').textContent = t; };
   const open = t => { const c = String(t || '').match(/#me=([01][A-Za-z0-9_-]+)/); if (c) { import('./person.js').then(p => p.openCabinetLink(c[1])).then(() => clientHome()).catch(e => { if (!e || e.message !== 'cancel') err('Ссылка не открылась: возможно, она скопирована не целиком.'); }); return; }
     const m = String(t || '').match(/#rep=([A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43})/); if (!m) return err(String(t || '').trim() ? 'Скопировано что-то другое. Ссылка на программу начинается с bodypassport.app.' : 'Ничего не скопировано. Скопируйте ссылку и попробуйте ещё раз.'); track('paste_link_ok', {}, false); reportView(m[1]); };
-  $('#plb').onclick = back; $('#plp').onclick = async () => { let t; try { t = await navigator.clipboard.readText(); } catch (e) { err(''); $('#pli').focus(); return; } open(t); };
+  $('#plb').onclick = back; setBack(back); // после go(): он сбрасывает прежний «назад»
+  $('#plp').onclick = async () => { let t; try { t = await navigator.clipboard.readText(); } catch (e) { err(''); $('#pli').focus(); return; } open(t); };
   $('#pli').oninput = e => { if (/#(rep|me)=/.test(e.target.value)) open(e.target.value); };
   import('./person.js').then(p => p.meOpen().then(ok => { const b = $('#plmail'); if (ok && b) { b.hidden = false; $('#plp').classList.add('line'); $('#plm').onclick = () => p.mailLogin(); } })).catch(() => {});
 }
