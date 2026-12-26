@@ -296,6 +296,7 @@ export function plan(top) { const ids = [], opts = s => { const m = C.muscles[s.
 // кабинет специалиста только после входа
 /** На этом телефоне работает специалист: вошел сейчас или входил раньше и не выходил. */
 export const isSpec = () => { const u = meSync(); if (u) return u.role === 'specialist'; try { return localStorage.getItem('bp_acc') === 'pro'; } catch (e) { return false; } };
+const workedHere = () => { try { return Object.keys(localStorage).some(k => k.startsWith('bp_cnt_') && +localStorage.getItem(k) > 0); } catch (e) { return false; } };
 /** Кнопка сверху на экранах программы для людей: специалисту всегда виден путь в свой рабочий кабинет. */
 export function specBar(scr) { if (!scr || !isSpec()) return; const b = document.createElement('button'); b.className = 'btn line'; b.id = 'tospec'; b.style.cssText = 'margin:calc(env(safe-area-inset-top) + 10px) 20px 0;width:calc(100% - 40px);flex:none'; b.innerHTML = ic('users', 's') + 'Мой рабочий кабинет';
   b.onclick = () => { history.replaceState(null, '', location.pathname); openPro(); }; scr.prepend(b); }
@@ -342,10 +343,10 @@ let SPEC_LAND = /^\/pro\/?$/.test(location.pathname) || q.get('src') === 'pro';
 const specIn = () => { history.replaceState(history.state, '', '/'); openPro(); }; // дальше живем на «/»: ссылки клиентам и обновление страницы открывают кабинет
 function home() {
   const start = o => import('./quick.js').then(m => m.publicStart({ ...o, home: onboarding })).catch(() => toast('Не открылось: проверьте интернет'));
-  return import('./home.js').then(m => m.homePage({ onTest: () => start({}), onFirst: area => start({ first: true, area }), onPro: () => openPro(), onLink: () => pasteLink(true), mailOpen: () => import('./person.js').then(p => p.meOpen()),
+  return import('./home.js').then(m => m.homePage({ onTest: () => start({}), onFirst: area => start({ first: true, area }), onPro: () => openPro(), onLink: () => openProgram(onboarding), mailOpen: () => import('./person.js').then(p => p.meOpen()),
     // программа уже на этом телефоне: открываем сразу; иначе вход по почте, а где он закрыт, вход по ссылке
     onLogin: leave => { if (quickLog().length || myReports().length || tests().length) return leave(clientHome)();
-      return import('./person.js').then(async p => await p.meOpen() ? p.mailLogin(leave(() => start({})), leave(() => {})) : leave(() => pasteLink(true))()).catch(() => toast('Не открылось: проверьте интернет')); } })).catch(e => toast('Не открылось: ' + e.message));
+      return import('./person.js').then(async p => await p.meOpen() ? p.mailLogin(leave(() => start({})), leave(() => {})) : leave(() => openProgram(onboarding))()).catch(() => toast('Не открылось: проверьте интернет')); } })).catch(e => toast('Не открылось: ' + e.message));
 }
 export function onboarding() {
   setSession(MODES.SELF);
@@ -2441,25 +2442,37 @@ startPassive(); // фоновый сбор касаний и ритма набо
   // Иначе гость, открывший соглашение и обновивший страницу, попадал в кабинет специалиста.
   // специалист всегда попадает в свой кабинет: ссылка клиента, тест для себя или сбой сети раньше навсегда переключали его в режим клиента
   if (meSync() && meSync().role === 'specialist') localStorage.setItem('bp_acc', 'pro');
-  if (isSpec()) localStorage.setItem('bp_mode', 'pro'); else if (localStorage.getItem('bp_mode') === 'pro' && !proLink) localStorage.setItem('bp_mode', 'client');
+  // вход истек, а карточки клиентов на этом телефоне есть (bp_cnt_*): здесь работает специалист, ведем ко входу в кабинет
+  if (isSpec() || (!meSync() && !quickLog().length && !INV() && workedHere())) localStorage.setItem('bp_mode', 'pro'); else if (localStorage.getItem('bp_mode') === 'pro' && !proLink) localStorage.setItem('bp_mode', 'client');
   // адрес программы для людей (/test) открывает программу и ему, назад в кабинет ведет кнопка сверху
   if (!SHARED && isSpec() && q.get('for') === 'me') return onboarding();
   if (!SHARED && localStorage.getItem('bp_mode') === 'pro') { if (location.pathname !== '/') history.replaceState(history.state, '', '/'); return openPro(); }
   if (!SHARED && SPEC_LAND) return onboarding();
-  SHARED ? map() : myReports().length || (quickLog().length && !tests().length) ? clientHome() : tests().length ? map() : platform() === 'installed' ? pasteLink() : onboarding();
+  SHARED ? map() : myReports().length || (quickLog().length && !tests().length) ? clientHome() : tests().length ? map() : platform() === 'installed' ? appStart() : onboarding();
 })();
-// установленное приложение открылось пустым (на iPhone у приложения своя память, отдельная от Safari): вставить ссылку от специалиста
-function pasteLink(web) {
-  track('paste_link_view', {}, false);
-  go(`<div class="scr pad fade" style="justify-content:center;gap:14px"><img src="icons/bp7-192.png" alt="" width="64" height="64" style="border-radius:16px">
-    <h1>Вставьте ссылку на ${web ? 'программу' : 'кабинет'}</h1><p class="sub" style="line-height:1.45">${web ? 'Её прислал специалист или вы сохранили её сами. Вставьте, и программа откроется здесь.' : `На iPhone приложение не видит то, что было открыто в Safari. Вставьте ссылку, которую скопировали в кабинете или прислал специалист, и всё откроется здесь.`}</p>
-    <button class="btn" id="plp">Вставить ссылку</button><input id="pli" class="field" placeholder="или вставьте сюда вручную" style="height:48px" aria-label="Ссылка на кабинет или от специалиста">
-    <p class="sub" id="plerr" style="font-size:13px;color:var(--over-t)" hidden>Это не ссылка на кабинет BodyPassport. Скопируйте её ещё раз.</p>
-    <button class="btn line" id="plm" style="margin-top:8px" hidden>Войти по почте</button><button class="btn line" id="plt" style="margin-top:8px">Пройти тест осанки</button><button class="link" id="pls" style="font-size:14px">${web ? 'На главную' : 'Я специалист'}</button></div>`);
-  const open = t => { const c = String(t || '').match(/#me=([01][A-Za-z0-9_-]+)/); if (c) { import('./person.js').then(p => p.openCabinetLink(c[1])).then(() => clientHome()).catch(() => { $('#plerr').hidden = false; }); return; }
-    const m = String(t || '').match(/#rep=([A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43})/); if (!m) { $('#plerr').hidden = false; return; } track('paste_link_ok', {}, false); reportView(m[1]); };
-  $('#plp').onclick = async () => { try { open(await navigator.clipboard.readText()); } catch (e) { $('#pli').focus(); } };
+function badge() { return `<img src="icons/bp7-192.png" alt="" width="64" height="64" style="border-radius:16px">`; }
+function choice(id, h, x) { return `<button id="${id}" style="display:flex;align-items:center;gap:12px;width:100%;min-height:84px;padding:14px 18px;border:0;border-radius:16px;background:var(--surface);color:inherit;text-align:left;font-family:inherit;cursor:pointer"><span style="flex:1"><b style="display:block;font-size:19px">${h}</b><span class="sub" style="font-size:16px;line-height:1.35">${x}</span></span>${ic('chevron-right', 's')}</button>`; }
+/** Иконка на экране телефона открылась пустой: три понятных пути вместо просьбы вставить ссылку (26.12.2026, Рифат). */
+function appStart() {
+  setSession(MODES.SELF); document.body.classList.add('person'); setBack(null); track('app_start', null, false);
+  go(`<div class="scr pad fade" style="justify-content:center;gap:12px">${badge()}<h1 style="font-size:34px;line-height:1.1;margin:6px 0 8px">С чего начнём?</h1>
+    ${choice('asnew', 'Я здесь впервые', 'Тест осанки по 4 фото и бесплатная программа')}${choice('asme', 'У меня уже есть программа', 'Открыть её на этом телефоне')}${choice('aspro', 'Я специалист', 'Мои клиенты, тесты и отчёты')}</div>`);
+  $('#asnew').onclick = () => import('./quick.js').then(m => m.publicStart({ home: appStart })).catch(() => toast('Не открылось: проверьте интернет'));
+  $('#asme').onclick = () => openProgram(appStart); $('#aspro').onclick = () => openPro();
+}
+/** Вернуть свою программу: по почте, где вход открыт, или по ссылке. back: экран, откуда пришли. */
+function openProgram(back) {
+  track('paste_link_view', {}, false); const pf = platform(), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) && (pf === 'installed' || pf.startsWith('ios'));
+  document.body.classList.add('person'); setBack(back);
+  go(`<div class="scr pad fade" style="gap:12px;padding-top:calc(env(safe-area-inset-top) + 12px)"><button class="round" id="plb" aria-label="Назад">${ic('chevron-left')}</button>
+    <h1 style="font-size:34px;line-height:1.1;margin-top:18px">Откройте свою программу</h1>${ios && pf === 'installed' ? '<p class="sub" style="font-size:17px;line-height:1.45">У иконки на iPhone своя память, отдельная от Safari. Откройте программу один раз, дальше она останется здесь.</p>' : ''}
+    <div id="plmail" style="margin-top:8px" hidden><button class="btn" id="plm">${ic('mail', 's')}Войти по почте</button><p class="sub" style="font-size:16px;line-height:1.4;margin-top:8px">Если вы сохраняли программу на почту. Пришлём код, пароль не нужен.</p></div>
+    <div style="margin-top:12px"><button class="btn" id="plp">Вставить ссылку</button><p class="sub" style="font-size:16px;line-height:1.4;margin-top:8px">Если ссылку прислал специалист или вы отправляли её себе. Сначала скопируйте её, потом нажмите кнопку.</p>
+      <div id="plbox" hidden><input id="pli" class="field" placeholder="Вставьте ссылку сюда" style="height:56px;width:100%;margin-top:12px;font-size:17px" aria-label="Ссылка на программу"><p id="plerr" role="alert" style="font-size:16px;line-height:1.4;margin-top:8px;color:var(--over-t)"></p></div></div></div>`);
+  const err = t => { $('#plbox').hidden = false; $('#plerr').textContent = t; };
+  const open = t => { const c = String(t || '').match(/#me=([01][A-Za-z0-9_-]+)/); if (c) { import('./person.js').then(p => p.openCabinetLink(c[1])).then(() => clientHome()).catch(e => { if (!e || e.message !== 'cancel') err('Ссылка не открылась: возможно, она скопирована не целиком.'); }); return; }
+    const m = String(t || '').match(/#rep=([A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43})/); if (!m) return err(String(t || '').trim() ? 'Скопировано что-то другое. Ссылка на программу начинается с bodypassport.app.' : 'Ничего не скопировано. Скопируйте ссылку и попробуйте ещё раз.'); track('paste_link_ok', {}, false); reportView(m[1]); };
+  $('#plb').onclick = back; $('#plp').onclick = async () => { let t; try { t = await navigator.clipboard.readText(); } catch (e) { err(''); $('#pli').focus(); return; } open(t); };
   $('#pli').oninput = e => { if (/#(rep|me)=/.test(e.target.value)) open(e.target.value); };
-  import('./person.js').then(p => p.meOpen().then(ok => { const b = $('#plm'); if (ok && b) { b.hidden = false; b.onclick = () => p.mailLogin(); } })).catch(() => {});
-  $('#plt').onclick = () => import('./quick.js').then(m => m.publicTest()).catch(() => toast('Не открылось: проверьте интернет')); $('#pls').onclick = web ? onboarding : () => { localStorage.setItem('bp_mode', 'pro'); openPro(); };
+  import('./person.js').then(p => p.meOpen().then(ok => { const b = $('#plmail'); if (ok && b) { b.hidden = false; $('#plp').classList.add('line'); $('#plm').onclick = () => p.mailLogin(); } })).catch(() => {});
 }
