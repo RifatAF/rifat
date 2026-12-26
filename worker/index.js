@@ -17,6 +17,7 @@ import share from '../api/share.js';
 import store from '../api/store.js';
 import trainer from '../api/trainer.js';
 import vercel from '../vercel.json';
+import { ranged } from './range.js';
 
 const API = { auth, cabinet, calib, cron, ev, feedback, lava, manager, norms, progress, relay, remind, share, store, trainer };
 
@@ -80,7 +81,7 @@ export default {
         if (!h) return withHeaders(new Response(JSON.stringify({ error: 'not found' }), { status: 404, headers: { 'content-type': 'application/json' } }), path);
         return withHeaders(await runApi(h, request), path); }
       const p = await proxy(request, ctx, path); if (p) return withHeaders(p, path);
-      return withHeaders(await env.ASSETS.fetch(request), path);
+      return withHeaders(await ranged(request, r => env.ASSETS.fetch(r)), path);
     } catch (e) { console.error('worker', path, e && e.stack || e); return new Response(JSON.stringify({ error: 'server' }), { status: 500, headers: { 'content-type': 'application/json' } }); }
   },
   // Cron Triggers вместо Vercel Cron: те же адреса и тот же секрет CRON_SECRET

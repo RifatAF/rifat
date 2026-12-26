@@ -10,7 +10,8 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none",
     // функции и прокси моделей идут через Worker; остальная статика отдается напрямую и не тратит лимит запросов
-    "run_worker_first": ["/api/*", "/models/*", "/vendor/*"]
+    // ролики идут через Worker ради ответов по частям (206): без них Safari на iPhone не играет видео (worker/range.js)
+    "run_worker_first": ["/api/*", "/models/*", "/vendor/*", "/video/*", "/voice/*"]
   },
   "r2_buckets": [{ "binding": "DATA", "bucket_name": "bodypassport-data" }],
   "triggers": { "crons": ["17 3 * * *", "0 12 * * *"] },
