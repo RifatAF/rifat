@@ -26,8 +26,9 @@ export const cleanSrc = s => String(s || '').split('/').slice(0, 2).map(x => x.r
 export const mark = (step, src, id, now = Date.now()) => put(`fn/${day(now)}/${step}~${cleanSrc(src).replace('/', '+')}~${id}`, '1', { access: 'private', contentType: 'text/plain', addRandomSuffix: false, allowOverwrite: true });
 // проверка пути после выкладки (?ref=claude-check): отдельно от людей, в поле check
 const OWN_CHECK = /^claude-check(\/|$)/;
+// total всегда со всеми шагами: ноль значит «никто не дошел», а не «шаг не считается» (Анна различает это по наличию шага)
 export async function funnel(days) {
-  const total = {}, check = {}, sources = Object.create(null), byDay = {}; // без прототипа: метка из ссылки может быть любой, даже __proto__
+  const total = Object.fromEntries(PATH.map(([k]) => [k, 0])), check = {}, sources = Object.create(null), byDay = {}; // без прототипа: метка из ссылки может быть любой, даже __proto__
   for (let i = days - 1; i >= 0; i--) { const d = day(Date.now() - i * 864e5); let cursor;
     do { const r = await list({ prefix: `fn/${d}/`, limit: 1000, cursor }); cursor = r.hasMore ? r.cursor : undefined;
       for (const b of r.blobs) { const [step, s] = b.pathname.split('/')[2].split('~'); if (!STEP.has(step)) continue; const src = (s || 'direct').replace('+', '/');
