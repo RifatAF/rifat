@@ -92,10 +92,15 @@ test('сессия: таймер берет секунды удержания, �
 });
 
 test('занятие по экранам: длительность по дозировке, фразы помощника без слов-команд, окно без неверного ролика', async () => {
-  const { cardSec, twoSides, pairPhrases, voiceIntro, VOICE } = await import('../js/pairs.js');
-  assert.equal(cardSec(T.cards.glute_bridge), 2 * 12 * 3 + 30 + 20);
-  assert.equal(cardSec(T.cards.ball_quad), 60 * 2 + 20);
-  assert.equal(cardSec({ dose: '' }), 120);
+  const { cardSec, segments, PREP, INTRO, twoSides, pairPhrases, voiceIntro, VOICE } = await import('../js/pairs.js');
+  const own = PREP + INTRO; assert.equal(cardSec(T.cards.glute_bridge), 2 * 12 * 5 + 30 + own);
+  assert.equal(cardSec(T.cards.ball_quad), 60 * 2 + 10 + own); assert.equal(cardSec({ dose: '' }), 120 + own);
+  // время упражнения не съедает объяснение: каждая часть длится столько, сколько написано в дозировке
+  assert.deepEqual(segments(T.cards.glute_bridge).map(x => x.k), ['set', 'rest', 'set']); assert.deepEqual(segments(T.cards.ball_low_back).map(x => [x.k, x.sec]), [['hold', 30], ['change', 10], ['hold', 30]]);
+  assert.deepEqual(segments(T.cards.hip_flexor_stretch).filter(x => x.k === 'hold').map(x => x.sec), [30, 30, 30, 30]); assert.equal(segments(T.cards.chin_nod_wall).filter(x => x.k === 'hold').length, 10);
+  for (const [id, c] of Object.entries(T.cards)) { assert.ok(Array.isArray(c.need) && c.need.every(n => ['коврик', 'мяч', 'стена', 'полотенце', 'стул'].includes(n)), id + ': что приготовить'); assert.equal(c.type === 'massage', c.need.includes('мяч'), id);
+    for (const sd of [null, 'RIGHT', 'LEFT']) for (const x of segments(c, sd)) assert.ok(x.label && x.sec > 0 && pairPhrases(T).includes(x.say), id + ': ' + x.say); }
+  for (const z of T.zones) assert.ok([...z.relax, z.strengthen].reduce((a, id) => a + cardSec(T.cards[id]), 0) <= 600, z.id + ': занятие до 10 минут');
   for (const c of Object.values(T.cards)) { const s = cardSec(c); assert.ok(s >= 45 && s <= 300, c.title); }
   assert.ok(twoSides(T.cards.ball_quad)); assert.ok(!twoSides(T.cards.glute_bridge));
   const ph = pairPhrases(T); assert.ok(ph.length > 50); assert.ok(ph.every(x => !/дальше|далее/i.test(x)), 'голос не должен произносить команду «дальше»');
@@ -114,12 +119,12 @@ test('блок тренировки: кнопка занятия с голосо
 });
 
 test('слабая сторона в занятии: голос и время по ней, смена стороны после слабой', async () => {
-  const { voiceDose, cardSec, switchAt, voiceIntro, pairPhrases } = await import('../js/pairs.js');
+  const { voiceDose, segments, voiceIntro, pairPhrases } = await import('../js/pairs.js');
   assert.equal(voiceDose(T.cards.ball_quad, 'LEFT'), 'Слева 60 секунд, справа 30 секунд.');
   assert.equal(voiceDose(T.cards.pec_wall_stretch, 'RIGHT'), 'Справа 2 раза по 30 секунд, слева 1 раз, 30 секунд.');
   assert.equal(voiceDose(T.cards.ball_quad), '60 секунд на сторону.');
-  assert.equal(cardSec(T.cards.ball_quad, 'LEFT'), 60 + 30 + 20); assert.equal(switchAt(T.cards.ball_quad, 'LEFT'), 80);
-  assert.equal(switchAt(T.cards.glute_bridge, 'LEFT'), 0);
+  assert.deepEqual(segments(T.cards.ball_quad, 'LEFT').map(x => [x.k, x.sec, x.side]), [['hold', 60, 'LEFT'], ['change', 10, undefined], ['hold', 30, 'RIGHT']]);
+  assert.deepEqual(segments(T.cards.clamshell, 'RIGHT').filter(x => x.k === 'set').map(x => x.side), ['RIGHT', 'RIGHT', 'LEFT']); assert.ok(!segments(T.cards.glute_bridge, 'LEFT').some(x => x.k === 'change'));
   const ph = pairPhrases(T); for (const sd of ['LEFT', 'RIGHT']) assert.ok(voiceIntro(T.cards.clamshell, 1, 2, sd).slice(1).every(x => ph.includes(x)), sd);
 });
 

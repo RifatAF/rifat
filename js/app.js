@@ -345,13 +345,13 @@ function home() {
   const start = o => import('./quick.js').then(m => m.publicStart({ ...o, home: onboarding })).catch(() => toast('Не открылось: проверьте интернет'));
   return import('./home.js').then(m => m.homePage({ onTest: () => start({}), onFirst: area => start({ first: true, area }), onPro: () => openPro(), onLink: () => openProgram(onboarding), mailOpen: () => import('./person.js').then(p => p.meOpen()),
     // программа уже на этом телефоне: открываем сразу; иначе вход по почте, а где он закрыт, вход по ссылке
-    onLogin: leave => { if (quickLog().length || myReports().length || tests().length) return leave(clientHome)();
+    onLogin: leave => { if (quickLog().length || +localStorage.getItem('bp_nt') || myReports().length || tests().length) return leave(clientHome)();
       return import('./person.js').then(async p => await p.meOpen() ? p.mailLogin(leave(() => start({})), leave(() => {})) : leave(() => openProgram(onboarding))()).catch(() => toast('Не открылось: проверьте интернет')); } })).catch(e => toast('Не открылось: ' + e.message));
 }
 export function onboarding() {
   setSession(MODES.SELF);
   // ссылка с сайта автора (?for=me): сразу быстрый тест (4 фото + полуприсед) и краткий отчет с записью на разбор; один раз за открытие страницы
-  if (q.get('for') === 'me' && !INV() && !window.__pubOnce) { window.__pubOnce = 1; if (quickLog().length && !tests().length) return clientHome(); // набрал адрес из ролика снова: сразу кабинет
+  if (q.get('for') === 'me' && !INV() && !window.__pubOnce) { window.__pubOnce = 1; if ((quickLog().length || +localStorage.getItem('bp_nt')) && !tests().length) return clientHome(); // набрал адрес из ролика снова: сразу кабинет
     return import('./quick.js').then(m => m.publicTest()).catch(e => toast('Не открылось: ' + e.message)); }
   // лендинг для специалистов (ТЗ v4, п. 8): новым посетителям без приглашения и без своих тестов; тест для себя по ссылке внизу
   // «тест для себя» помнится только до закрытия вкладки: раньше флаг жил навсегда, и лендинг больше не открывался
@@ -1913,7 +1913,8 @@ function askSheet(rep) {
 }
 export function clientHome(plain = false) {
   // человек пришел сам (ролик, сайт) и прошел быстрый тест: свой кабинет «что делать сегодня» (js/person.js)
-  if (plain !== true && quickLog().length && (localStorage.getItem('bp_me_from') || (!tests().length && !myReports().length && !INV()))) return import('./person.js').then(m => m.personHome()).catch(e => { console.warn('person', e); clientHome(true); });
+  const nt = !quickLog().length && +localStorage.getItem('bp_nt') > 0; // программа без теста: занимается, фото еще не снимал
+  if (plain !== true && (quickLog().length || nt) && (localStorage.getItem('bp_me_from') || (!tests().length && !myReports().length && !INV()))) return import('./person.js').then(m => m.personHome()).catch(e => { console.warn('person', e); clientHome(true); });
   // ql: тесты осанки по фото (быстрый тест с сайта, js/quicklog.js): фигура, изменения и пары упражнений в этом же кабинете
   track('client_home'); const ql = quickLog(), all = tests(), last = all.at(-1), reps = myReports(), rep = reps.at(-1), inv = INV();
   const fmtD = t => new Date(t).toLocaleDateString('ru', { day: 'numeric', month: 'long' });
@@ -2448,7 +2449,7 @@ startPassive(); // фоновый сбор касаний и ритма набо
   if (!SHARED && isSpec() && q.get('for') === 'me') return onboarding();
   if (!SHARED && localStorage.getItem('bp_mode') === 'pro') { if (location.pathname !== '/') history.replaceState(history.state, '', '/'); return openPro(); }
   if (!SHARED && SPEC_LAND) return onboarding();
-  SHARED ? map() : myReports().length || (quickLog().length && !tests().length) ? clientHome() : tests().length ? map() : platform() === 'installed' ? appStart() : onboarding();
+  SHARED ? map() : myReports().length || ((quickLog().length || +localStorage.getItem('bp_nt')) && !tests().length) ? clientHome() : tests().length ? map() : platform() === 'installed' ? appStart() : onboarding();
 })();
 function badge() { return `<img src="icons/bp7-192.png" alt="" width="64" height="64" style="border-radius:16px">`; }
 function choice(id, h, x) { return `<button id="${id}" style="display:flex;align-items:center;gap:12px;width:100%;min-height:84px;padding:14px 18px;border:0;border-radius:16px;background:var(--surface);color:inherit;text-align:left;font-family:inherit;cursor:pointer"><span style="flex:1"><b style="display:block;font-size:19px">${h}</b><span class="sub" style="font-size:16px;line-height:1.35">${x}</span></span>${ic('chevron-right', 's')}</button>`; }

@@ -172,7 +172,7 @@ export function pairsSection(list, { day = 0, t = T } = {}) {
       <div class="bp-pr-row">Как было по нагрузке?</div><div class="bp-pr-opts" data-q="load">${['Легко', 'В самый раз', 'Тяжело'].map(x => `<button type="button" class="bp-pr-btn" aria-pressed="false" data-a="${x}">${x}</button>`).join('')}</div>
       <div class="bp-pr-row">Был дискомфорт или боль?</div><div class="bp-pr-opts" data-q="pain">${['Нет', 'Немного', 'Сильный'].map(x => `<button type="button" class="bp-pr-btn" aria-pressed="false" data-a="${x}">${x}</button>`).join('')}</div>
       <div class="bp-pr-row" data-fb-tip></div></div>
-    ${today[1] ? `<details class="bp-pr-more"><summary>Есть ещё 5 минут? Вторая пара: ${esc(today[1].zone.title.toLowerCase())}</summary><button type="button" class="bp-pr-go" data-play="1">▶ Вторая пара с голосом · ${Math.max(1, Math.round(pairIds(today[1]).reduce((a, id) => a + cardSec(t.cards[id], today[1].side), 0) / 60))} мин</button>${pairHtml(today[1], 0, t)}</details>` : ''}</div>`;
+    ${today[1] ? `<details class="bp-pr-more"><summary>Есть ещё время? Вторая пара: ${esc(today[1].zone.title.toLowerCase())}</summary><button type="button" class="bp-pr-go" data-play="1">▶ Вторая пара с голосом · ${Math.max(1, Math.round(pairIds(today[1]).reduce((a, id) => a + cardSec(t.cards[id], today[1].side), 0) / 60))} мин</button>${pairHtml(today[1], 0, t)}</details>` : ''}</div>`;
 }
 /** Совет после ответов: сильная боль важнее нагрузки. */
 export function feedbackTip(load, pain) {
@@ -251,24 +251,39 @@ export function quickChanges(a, b) {
     const e = Math.max(x.err, y.err, 0.5) * 1.5, d = Math.abs(y.v) - Math.abs(x.v);
     return { k, n, from: fmtN(x.v, x.unit), to: fmtN(y.v, y.unit), trend: d < -e ? 'better' : d > e ? 'worse' : 'same' }; }).filter(Boolean);
 }
-/** Примерная длительность упражнения в секундах по дозировке (подходы, повторы, удержания, обе стороны) плюс 20 с на подготовку. */
-export function cardSec(card, side = null) {
-  if (asym(card, side)) return Math.max(45, Math.min(300, Math.round(shortSec(card.weakDose) + shortSec(card.otherDose) + 20)));
-  const d = String((card && card.dose) || '').toLowerCase(), both = /на сторону/.test(d) ? 2 : 1, cl = x => Math.max(45, Math.min(300, Math.round(x)));
-  let m = d.match(/(\d+)\s*подход\S*\s*по\s*(\d+)\s*раз/); if (m) return cl(+m[1] * +m[2] * 3 * both + 30 * (+m[1] - 1) + 20);
-  m = d.match(/(\d+)\s*раз\S*\s*по\s*(\d+)\s*сек/); if (m) return cl(+m[1] * (+m[2] + 5) * both + 20);
-  m = d.match(/(\d+)\s*(?:×|x)\s*(\d+)\s*с/); if (m) return cl(+m[1] * +m[2] * both + 20);
-  m = d.match(/(\d+)\s*сек/); if (m) return cl(+m[1] * both + 20);
-  return 120;
+// ---------- занятие по частям: подходы, отдых, смена стороны ----------
+/** Время на то, чтобы послушать объяснение и занять положение. В длительности занятия оно учтено. */
+export const PREP = 15, INTRO = 20;
+/** Дозировка карточки: { n, sec } удержания или { n, reps } подходы. Понимает и полную, и короткую запись («2 × 30 с», «2 × 15», «60 с»). */
+function parseDose(x) { const t = String(x || '').toLowerCase(); let m;
+  if ((m = t.match(/(\d+)\s*подход\S*\s*по\s*(\d+)\s*раз/))) return { n: +m[1], reps: +m[2] };
+  if ((m = t.match(/(\d+)\s*(?:раз\S*\s*по|×|x)\s*(\d+)\s*с/))) return { n: +m[1], sec: +m[2] };
+  if ((m = t.match(/(\d+)\s*(?:×|x)\s*(\d+)/))) return { n: +m[1], reps: +m[2] };
+  if ((m = t.match(/(\d+)\s*с/))) return { n: 1, sec: +m[1] }; return null; }
+/** Части упражнения по порядку: { k: 'hold'|'set'|'rest'|'change'|'free', sec, label, say, side }. Таймер занятия идет по ним,
+ *  поэтому человек с закрытыми глазами знает, когда отдых и когда менять сторону. say: фраза голоса в начале части. */
+export function segments(card, side = null) {
+  const c = card || {}, out = [], rep = c.rep || 3, as = asym(c, side), halves = /слева и (?:\d+ )?справа/i.test(String(c.dose || '')), d = halves ? { n: 1, sec: (parseDose(c.dose) || { sec: 60 }).sec / 2 } : parseDose(c.dose);
+  if (!d) return [{ k: 'free', sec: 120, label: 'Выполняйте', say: VOICE.start }];
+  const other = { RIGHT: 'LEFT', LEFT: 'RIGHT' }, first = as ? side : halves ? 'LEFT' : 'RIGHT', two = as || halves || (c.sided && twoSides(c));
+  const plan = two ? [[first, as ? parseDose(c.weakDose) : d], [other[first], as ? parseDose(c.otherDose) : d]] : [[null, d]];
+  plan.forEach(([sd, x], p) => { if (p) out.push({ k: 'change', sec: 10, label: 'Смените сторону', say: VOICE.swap });
+    const nm = sd ? SIDE_PART[sd] : '';
+    for (let i = 0; i < x.n; i++) {
+      const pulse = x.sec && x.n > 4; // «10 раз по 10 секунд»: короткие удержания с паузой
+      if (i) out.push(x.reps ? { k: 'rest', sec: 30, label: 'Отдых', say: VOICE.rest } : { k: 'rest', sec: 5, label: 'Отдых', say: VOICE.release });
+      const say = !p && !i ? (sd ? VOICE.first[sd] : VOICE.start) : x.reps && i ? VOICE.again : pulse && !p || i ? VOICE.hold : p ? VOICE.go : VOICE.start;
+      if (x.reps) out.push({ k: 'set', sec: x.reps * rep * (!c.sided && twoSides(c) ? 2 : 1), side: sd, label: [nm, x.n > 1 ? `Подход ${i + 1} из ${x.n}` : '', `${x.reps} ${plural(x.reps, 'раз', 'раза', 'раз')}${!c.sided && twoSides(c) ? ' на сторону' : ''}`].filter(Boolean).join(' · '), say });
+      else out.push({ k: 'hold', sec: x.sec, side: sd, label: [nm, x.n > 1 ? `Повтор ${i + 1} из ${x.n}` : ''].filter(Boolean).join(' · ') || 'Выполняйте', say });
+    } });
+  return out;
 }
-// короткая дозировка слабой и другой стороны: «60 с», «2 × 30 с», «2 × 15» (подходы по 15 раз)
-function shortSec(x) { const t = String(x || ''); let m = t.match(/(\d+)\s*×\s*(\d+)\s*с/); if (m) return +m[1] * +m[2];
-  m = t.match(/(\d+)\s*×\s*(\d+)/); if (m) return +m[1] * +m[2] * 3 + 30 * (+m[1] - 1); m = t.match(/(\d+)\s*с/); return m ? +m[1] : 30; }
-/** Упражнение на обе стороны: на середине времени голос просит сменить сторону. */
-export const twoSides = card => /на сторону|слева и справа/i.test(String((card && card.dose) || ''));
+const SIDE_PART = { RIGHT: 'Правая сторона', LEFT: 'Левая сторона' };
+/** Длительность упражнения в секундах: все части, объяснение и время занять положение. */
+export const cardSec = (card, side = null) => segments(card, side).reduce((a, x) => a + x.sec, 0) + PREP + INTRO;
+/** Упражнение на обе стороны. */
+export const twoSides = card => /на сторону|слева и (?:\d+ )?справа/i.test(String((card && card.dose) || ''));
 function asym(card, side) { return !!(side && card && card.sided && card.weakDose && card.otherDose); }
-/** Через сколько секунд от начала голос просит сменить сторону: после слабой стороны, иначе на середине; 0 — не нужно. */
-export function switchAt(card, side = null) { if (asym(card, side)) return 20 + shortSec(card.weakDose); return twoSides(card) ? Math.floor(cardSec(card) / 2) : 0; }
 const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? b : c;
 /** «2 × 30 с» → «2 раза по 30 секунд», «60 с» → «60 секунд», «1 × 15» → «1 подход, 15 раз»: так дозировку читает голос. */
 export function spokenDose(x) { const t = String(x || ''), sec = n => `${n} ${plural(+n, 'секунда', 'секунды', 'секунд')}`;
@@ -283,8 +298,13 @@ export function voiceDose(card, side = null) { if (!asym(card, side)) return dot
 // должны совпадать символ в символ. Ни одна фраза не содержит «дальше» и «далее»: эти слова слушает голосовое управление.
 export const VOICE = {
   num: (n, m) => `Упражнение ${n} из ${m}.`,
-  pace: 'Делайте спокойно, в своём темпе. Я подскажу, когда закончить.',
-  side: 'Половина времени. Смените сторону.',
+  ready: 'Займите положение. Начнём через пятнадцать секунд.',
+  start: 'Начинаем. Делайте спокойно, в своём темпе.',
+  first: { RIGHT: 'Начинаем с правой стороны.', LEFT: 'Начинаем с левой стороны.' },
+  rest: 'Подход закончен. Отдохните полминуты.',
+  again: 'Следующий подход.',
+  hold: 'Держите.',
+  release: 'Отпустите.',
   swap: 'Смените сторону.',
   ten: 'Ещё десять секунд.',
   safe: 'Остановитесь, если появится острая боль, онемение, слабость, головокружение или тошнота.',
@@ -294,11 +314,11 @@ export const VOICE = {
   go: 'Продолжаем.',
 };
 const dot = x => { const t = String(x || '').trim(); return !t ? '' : /[.!?…]$/.test(t) ? t : t + '.'; };
-/** Что голос говорит в начале упражнения: номер, название, дозировка, шаги, темп. */
-export function voiceIntro(card, n, m, side = null) { return [VOICE.num(n, m), dot(card.title), voiceDose(card, side), ...(card.steps || []).slice(0, 3).map(dot), VOICE.pace].filter(Boolean); }
+/** Что голос говорит в начале упражнения: номер, название, дозировка, шаги, занять положение. */
+export function voiceIntro(card, n, m, side = null) { return [VOICE.num(n, m), dot(card.title), voiceDose(card, side), ...(card.steps || []).slice(0, 3).map(dot), VOICE.ready].filter(Boolean); }
 /** Все фразы помощника для озвучки при сборке. */
 export function pairPhrases(t = T) {
-  if (!t) return []; const out = new Set(Object.values(VOICE).filter(x => typeof x === 'string'));
+  if (!t) return []; const out = new Set([...Object.values(VOICE).filter(x => typeof x === 'string'), ...Object.values(VOICE.first)]);
   for (let m = 1; m <= 6; m++) for (let n = 1; n <= m; n++) out.add(VOICE.num(n, m));
   for (const c of Object.values(t.cards || {})) for (const sd of [null, 'RIGHT', 'LEFT']) voiceIntro(c, 1, 1, sd).slice(1).forEach(x => out.add(x));
   return [...out];
