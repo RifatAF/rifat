@@ -16,6 +16,15 @@ test('таблица: 5 зон, у каждой массаж + растяжка 
     assert.equal(T.cards[z.strengthen].type, 'strength', z.id);
   }
 });
+test('дополнительные наборы (поясница, колени): карточки есть, по фото не назначаются, занятие до 10 минут', async () => {
+  const { cardSec, zoneIds } = await import('../js/pairs.js'), { personPairs, sessionIds } = await import('../js/personplan.js');
+  for (const z of T.extra) { assert.ok(T.zones.some(x => x.id === z.of), z.id); assert.ok(!T.zones.some(x => x.id === z.id)); for (const id of zoneIds(z)) assert.ok(T.cards[id], id); assert.ok(zoneIds(z).reduce((a, id) => a + cardSec(T.cards[id]), 0) <= 600, z.id); }
+  const rec = { zones: [], by: {} }, ids = g => personPairs(rec, g, T).map(p => p.zone.id);
+  assert.deepEqual(ids('core'), ['core', 'low_back', 'upper_back']); assert.deepEqual(ids('glute_side'), ['glute_side', 'knee', 'upper_back']); assert.deepEqual(ids('neck'), ['neck', 'upper_back']);
+  const knee = personPairs(rec, 'glute_side', T)[1]; assert.deepEqual(sessionIds(knee, T), ['calf_wall_stretch', 'knee_extension', 'adductor_lift']);
+  // икра по замеру длинная: не растягиваем, укрепление остается
+  const tight = personPairs({ zones: [{ id: 'calf', side: 'LEFT', k: 'WEAK' }], by: {} }, 'glute_side', T).find(p => p.zone.id === 'knee'); assert.deepEqual(sessionIds(tight, T), ['knee_extension', 'adductor_lift']);
+});
 test('карточки: 3 шага, все поля, текст с цифрой клиента до 40 слов, схема существует', () => {
   for (const [id, c] of Object.entries(T.cards)) {
     assert.equal(c.steps.length, 3, id);

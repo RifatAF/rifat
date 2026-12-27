@@ -1,4 +1,4 @@
-// Позы 15 упражнений BodyPassport. id совпадают с карточками data/pairs.json.
+// Позы упражнений BodyPassport. id совпадают с карточками data/pairs.json.
 // pose(c, x, e, p): x: фаза движения (0..1 или -1..1), e: 0 правильно, 1 частая ошибка, p: доля цикла. Единица 10 см, y вверх, лёжа голова к -z.
 const S2=['L','R'],sg=s=>s=='L'?1:-1;
 /* лёжа на спине: лопатки и затылок на коврике */
@@ -11,6 +11,11 @@ function prone(c,{pit=0,lum=-30,tho=-18,y=1.3,z=0,x=0,neck=-18,sh=0}){const go=f
  if(sh){let a=0,b=1.4;for(let k=0;k<9;k++){const m=(a+b)/2;go(m);c.X('upperarm01','L').y<sh?a=m:b=m}}}
 const forearms=(c,z,x=0)=>S2.forEach(s=>{const k=-sg(s);c.arm(s,{w:[x+k*1.45,.25,z-2.35],e:[k*.15,-1,.25],hd:[-k*.12,.22,-1],pn:[0,-1,0],scap:.2})});
 const hold='держите, дышите спокойно';
+/* центр масс (доли сегментов по Де Леве): позу приседа ведём так, чтобы он стоял над стопой */
+const MS=[['root','spine04',.142],['spine04','spine02',.139],['spine02','spine01',.216],['neck02','head',.081]],LM=[['upperarm01','lowerarm01',.028,.436],['lowerarm01','wrist',.028,.7],['upperleg01','lowerleg01',.1,.433],['lowerleg01','foot',.0755,.67]];
+const comZ=c=>{let z=0;for(const[a,b,m]of MS)z+=(c.X(a).z+c.X(b).z)/2*m;for(const s of S2)for(const[a,b,m,f]of LM)z+=(c.X(a,s).z*(1-f)+c.X(b,s).z*f)*m;return z};
+/** Стопа с опорой на носок: h: подъём пятки в градусах, B: место носка. Возвращает лодыжку и направления стопы. */
+const toe=(c,B,h,out)=>{const a=h*c.D,d=[Math.sin(out*c.D),Math.cos(out*c.D)],L=1.5,k=L*Math.cos(a)-c.soleH*Math.sin(a);return{a:[B[0]-d[0]*k,L*Math.sin(a)+c.soleH*Math.cos(a),B[1]-d[1]*k],ff:[d[0]*Math.cos(a),-Math.sin(a),d[1]*Math.cos(a)],fu:[d[0]*Math.sin(a),Math.cos(a),d[1]*Math.sin(a)]}};
 export const EX={
 ball_pec:{contact:['стопаL','стопаR'],plant:['L','R'],seq:[{n:'Рука вверх по стене',s:'мяч прижат грудью',d:2.6,to:1},{n:'Рука вниз',s:'дышите медленно',d:2.6,to:0}],wall:{p:[0,0,2.35],ry:0},key:[2,3,-1.7],side:1,stretch:{pec:.55},
  cam:{main:{n:'Сбоку',d:[1,.16,-.22]},near:{n:'Мяч ближе',d:[1,.25,-.1],near:{at:()=>[1,14.3,1],r:4.2}},back:{n:'Сзади',d:[.55,.22,-1]}},
@@ -98,7 +103,34 @@ dead_bug:{contact:['таз','спина','голова'],seq:[{n:'Правая �
  pose(c,x,e){const a=Math.abs(x),ar=e*a*30;const P=p=>lay(c,{q:c.pit(p),lum:[6-ar*1.05,0,0],tho:[2-ar*.25,0,0]});P(5);if(ar>.3){let lo=-40,hi=12;for(let k=0;k<7;k++){const m=(lo+hi)/2;P(m);c.low('pelvis')>-.2?hi=m:lo=m}}
   S2.forEach(s=>{const k=sg(s),v=Math.max(0,x*k),tA=c.mix(90,12,v)*c.D,sA=c.mix(0,9,v)*c.D;
    c.legDir(s,{t:[k*.04,Math.sin(tA),Math.cos(tA)],sh:[0,c.mix(-.02,Math.sin(sA),v),1],front:v>.02||1?undefined:0,ff:[0,.9-v*.2,.45],fu:[0,.45,-.9]});
-   const w=Math.max(0,-x*k),h=c.X('upperarm01',s),t=c.mix(90,166,w)*c.D;c.arm(s,{w:[h.x+k*.12*(1+w*3),h.y+Math.sin(t)*5.2,h.z+Math.cos(t)*5.2],e:[k,0,.5],hd:[0,Math.sin(t),Math.cos(t)],pn:[-k,0,0]})});return{level:.55+.45*a}}}
+   const w=Math.max(0,-x*k),h=c.X('upperarm01',s),t=c.mix(90,166,w)*c.D;c.arm(s,{w:[h.x+k*.12*(1+w*3),h.y+Math.sin(t)*5.2,h.z+Math.cos(t)*5.2],e:[k,0,.5],hd:[0,Math.sin(t),Math.cos(t)],pn:[-k,0,0]})});return{level:.55+.45*a}}},
+squat_heels:{lim:{ankle:[-60,40]},contact:['стопаL','стопаR'],base:c=>S2.flatMap(s=>[1.9,-.5].map(d=>c.V(0,0,d).applyQuaternion(c.WQ[c.B['foot.'+s]]).add(c.X('foot',s)))),seq:[{n:'Опускайтесь',s:'пятки прижаты к полу',d:2.8,to:1},{n:'Удержание',s:hold,d:3.4,to:1},{n:'Вставайте',s:'давите пятками в пол',d:2.4,to:0},{n:'Пауза',s:'',d:.6,to:0}],stretch:{erector:.8,glute:.5,add:.7,calf:.6},workErr:{quad:.8},key:[2,3,-1.2],
+ cam:{main:{n:'Общий',d:[.95,.18,-.75]},front:{n:'Спереди',d:[.8,.16,.8]},feet:{n:'Стопы ближе',d:[1,.12,.12],near:{at:()=>[1.5,.6,.6],r:2.6}},side:{n:'Сбоку',d:[1,.05,0]}},
+ pose(c,x,e){const out=27,h=e*c.clamp((x-.3)/.6)*34,F=S2.map(s=>toe(c,[sg(s)*(1.72+1.5*Math.sin(out*c.D)),1.5*Math.cos(out*c.D)],h,sg(s)*out));
+  const tr=c.mix(0,1,x),put=z=>{c.body({q:c.E(c.mix(0,20-e*4,Math.sin(Math.min(1,x*1.15)*1.5708))+Math.sin(x*Math.PI)*15,0,0),at:[0,c.mix(9.0,2.75+e*.6,x),z],lum:[c.mix(-2,14+e*14,tr),0,0],tho:[c.mix(-2,8+e*10,tr),0,0],neck:[c.mix(0,-26-e*10,tr),0,0]});
+   S2.forEach((s,i)=>c.leg(s,{...F[i],k:[sg(s)*.8,.35,1]}));
+   S2.forEach(s=>{const g=c.X('spine01'),f=c.V(0,c.mix(-.35,-.1,x),c.mix(2.55,3.35,Math.min(1,x*2))).applyQuaternion(c.WQ[c.B.spine01]);c.arm(s,{w:[sg(s)*.17,g.y+f.y,g.z+f.z],e:[sg(s)*1,-1,-.15],hd:[-sg(s)*.05,1,.45],pn:[-sg(s),0,0],scap:.3})})};
+  let a=-5,b=4;const goalZ=.3+e*x*.8;for(let k=0;k<11;k++){const m=(a+b)/2;put(m);comZ(c)<goalZ?a=m:b=m}c.miss.length=0;put((a+b)/2);return{level:.1+.9*x}}},
+calf_wall_stretch:{contact:['стопаL','стопаR'],plant:['R'],seq:[{n:'Колено вперёд',s:'задняя пятка на полу',d:2.2,to:1},{n:'Удержание',s:hold,d:3.4,to:1},{n:'Назад',s:'медленно',d:1.9,to:0}],wall:{p:[0,0,5.15],ry:0},side:1,stretch:{calf:1},key:[2,3,-1.6],
+ cam:{main:{n:'Общий',d:[1,.14,-.42]},side:{n:'Сбоку',d:[1,.05,0]},near:{n:'Стопа ближе',d:[1,.2,-.5],near:{at:c=>[1,1.9,c.X('foot','L').z+.6],r:3}}},
+ pose(c,x,e){c.body({q:c.E(c.mix(8,15,x)-e*x*6,0,0),at:[0,8.5,0],lum:[c.mix(-1,-3,x)-e*x*12,0,0],tho:[-2,0,0],neck:[c.mix(-6,-9,x),0,0]});
+  {const df=c.mix(15,27,x)*c.D,L=c.LT+c.LS-.014,H=c.X('upperleg01','L');c.move(0,c.soleH+L*Math.cos(df)-H.y,-3.05+L*Math.sin(df)-H.z)}
+  c.leg('R',{a:[-1.15,c.soleH,1.45],k:[-.06,0,1],ff:[-.03,0,1]});c.leg('L',{...toe(c,[1.2,-1.55],e*c.clamp(x*1.6)*30,e*16),k:[.03,0,1]});
+  S2.forEach(s=>c.arm(s,{w:[sg(s)*1.85,12.7,4.28],e:[sg(s)*.8,-1,-.2],hd:[0,1,.03],pn:[0,0,1],scap:.3}));return{level:.12+.88*x}}},
+knee_extension:{contact:['стопаR'],plant:['R'],seq:[{n:'Выпрямите колено',s:'носок на себя, выдох',d:1.9,to:1},{n:'Удержание',s:'напрягите бедро, 3 секунды',d:3,to:1},{n:'Вниз',s:'вдох, медленно',d:2.3,to:0},{n:'Пауза',s:'',d:.4,to:0}],seat:[0,4.6,-.1],side:1,work:{quad:1},workErr:{quad:.45,erector:.4},
+ cam:{main:{n:'Общий',d:[1,.16,.55]},side:{n:'Сбоку',d:[1,.05,0]},near:{n:'Бедро ближе',d:[.9,.45,.6],near:{at:()=>[1.1,5.4,2.6],r:3.4}}},
+ pose(c,x,e){const b=e*x*24;c.body({q:c.E(-1-b,0,0),at:[0,5.5,0],lum:[2+e*x*18,0,0],tho:[-1+e*x*12,0,0],neck:[e*x*8,0,0]});c.move(0,4.6-.22-c.low('pelvis'),0);
+  c.leg('R',{a:[-1.3,c.soleH,4.3],k:[-.12,1,.6],ff:[-.12,0,1]});
+  const a=c.mix(-84,c.mix(-2,-30,e),x)*c.D,up=c.mix(0,.09+e*.12,x);c.legDir('L',{t:[.06,up-.02,1],sh:[.03,Math.sin(a),Math.cos(a)],front:[0,1,.02+.5*(1-x)],ff:[.05,Math.cos(a)*.99,-Math.sin(a)+.12*x],fu:[0,-Math.sin(a),-Math.cos(a)]});
+  S2.forEach(s=>{const h=c.X('upperarm01',s);c.arm(s,{w:[sg(s)*2.12,4.98+e*x*.05,h.z-.5-e*x*.3],e:[sg(s)*.5,0,-1],hd:[sg(s)*.1,-1,.15],pn:[-sg(s),0,.2],scap:0})});return{level:.12+.88*x}}},
+adductor_lift:{contact:['таз','плечоL','стопаR'],plant:['R'],seq:[{n:'Нижняя нога вверх',s:'колено прямое, выдох',d:1.7,to:1},{n:'Удержание',s:'2 секунды',d:2,to:1},{n:'Вниз',s:'вдох, медленно',d:2,to:0},{n:'Пауза',s:'',d:.4,to:0}],mat:1,matX:.12,side:1,work:{add:1},workErr:{add:.4,quad:.5},
+ cam:{main:{n:'Общий',d:[1,.42,.55]},feet:{n:'От стоп',d:[.5,.3,1]},top:{n:'Сверху',d:[.5,1,.1]}},
+ pose(c,x,e){const rl=e*x*20;c.body({q:c.AX(0,0,1,rl).multiply(c.SIDE),at:[0,2,0],lum:[2,8,0],tho:[3,7-e*x*3,-e*x*5],neck:[6,4,0],cl:{L:[4,24]}});c.move(0,-c.low('torso')-.1,0);
+  if(!c.cal.h)c.cal.h=c.X('upperleg01','L').clone();const h=c.cal.h;
+  const a=c.mix(Math.asin((.72-h.y)/(c.LT+c.LS))/c.D,14-e*4,x)*c.D,kn=e*x*38*c.D,t=[.05+Math.sin(kn)*.55,Math.sin(a),Math.cos(a)];c.legDir('L',{t,sh:[.05-Math.sin(kn)*.5,Math.sin(a),Math.cos(a)],front:[1,.05,0],ff:[1,.02,.12],fu:[.12,0,-1]});
+  c.leg('R',{a:[h.x+2.35,c.soleH,h.z+3.5],k:[.55,1,.1],ff:[.35,0,1]});
+  const hd=c.X('head');c.arm('L',{w:[hd.x+.1,.36,hd.z-1.0],e:[1,-.1,-.6],hd:[-.5,-.05,-1],pn:[0,1,0],scap:.7});
+  const g=c.X('upperarm01','R');c.arm('R',{w:[g.x+2.3,.7,g.z+1.7],e:[-.1,.7,.9],hd:[.8,.2,.1],pn:[0,-1,0]});return{level:.12+.88*x}}}
 };
 /* кивок на мяче: голова поворачивается вокруг точки опоры */
 function nodHead(c,a){const b=c.B.head,q=c.WQ[b];q.multiply(c.E(a-4,0,0))}

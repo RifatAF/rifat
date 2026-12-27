@@ -4,7 +4,7 @@ import { go, ic, specBar } from './app.js';
 import { track, bookLink } from './track.js';
 import { langBar, langLinks } from './lang.js';
 import { LANG } from './i18n.js';
-import { loadPairs, videoSrc, posterSrc, doseText } from './pairs.js';
+import { zoneIds, loadPairs, videoSrc, posterSrc, doseText } from './pairs.js';
 import { GOALS } from './cabinetdata.js';
 import { PROGRAM, PER_WEEK, WEEKS } from './personplan.js';
 
@@ -123,8 +123,8 @@ export function homePage(o) {
   const vis = new Set(), fx = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? vis.add(e.target) : vis.delete(e.target)); const f = $('#hmfix'); if (f) f.classList.toggle('on', !vis.size); }); all('.hm-go', x => fx.observe(x)); vis.add(root); setTimeout(() => vis.delete(root), 0);
   function stop() { io.disconnect(); fx.disconnect(); all('.hm video', v => v.pause()); }
   loadPairs().then(t => { const host = $('#hmles'); if (!host) return;
-    const draw = k => { const z = t.zones.find(x => x.id === k), ids = [...z.relax, z.strengthen], name = GOALS.find(g => g[0] === k)[1];
-      host.innerHTML = `<div class="hm-st"></div><div class="hm-lr">${ids.map(id => { const c = t.cards[id], s = c.type === 'strength'; return `<button class="hm-ex" data-id="${id}"><img src="${posterSrc(id, c)}" alt="" loading="lazy" width="64" height="56"><span><b>${c.title}</b><small><i class="${s ? 's' : 'r'}">${s ? 'Укрепить' : 'Расслабить'}</i>, ${doseText(c, null).replace(/^./, x => x.toLowerCase())}</small></span></button>`; }).join('')}</div><div class="hm-lf"><p>${z.plan}</p><button class="hm-b k" id="hmtry" style="width:100%">Начать это занятие</button></div>`;
+    const draw = k => { const z = t.zones.find(x => x.id === k), more = (t.extra || []).filter(x => x.of === k), ids = [...new Set([z, ...more].flatMap(zoneIds))], name = GOALS.find(g => g[0] === k)[1];
+      host.innerHTML = `<div class="hm-st"></div><div class="hm-lr">${ids.map((id, i) => { const c = t.cards[id], s = c.type === 'strength'; return `${i === zoneIds(z).length ? '<p style="padding:16px 18px 6px;font-weight:700">Следующее занятие</p>' : ''}<button class="hm-ex" data-id="${id}"><img src="${posterSrc(id, c)}" alt="" loading="lazy" width="64" height="56"><span><b>${c.title}</b><small><i class="${s ? 's' : 'r'}">${s ? 'Укрепить' : 'Расслабить'}</i>, ${doseText(c, null).replace(/^./, x => x.toLowerCase())}</small></span></button>`; }).join('')}</div><div class="hm-lf"><p>${z.plan}</p><button class="hm-b k" id="hmtry" style="width:100%">Начать это занятие</button></div>`;
       const show = id => { const c = t.cards[id], st = host.querySelector('.hm-st'), old = st.querySelector('video'); if (old) io.unobserve(old); st.innerHTML = `<video muted loop playsinline preload="none" poster="${posterSrc(id, c)}" src="${videoSrc(id, c)}" aria-label="${c.title}"></video>`; watch(st.firstChild); host.querySelectorAll('.hm-ex').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id)); };
       host.querySelectorAll('.hm-ex').forEach(b => b.onclick = () => show(b.dataset.id)); show(z.strengthen);
       $('#hmtry').setAttribute('aria-label', 'Начать это занятие: ' + name); $('#hmtry').onclick = leave(() => { track('try_click', { c: 'home_area_' + k }, false); o.onFirst(k); }); };

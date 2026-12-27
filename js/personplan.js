@@ -1,6 +1,6 @@
 // Кабинет человека (пришел сам: ролик YouTube → /test → тест осанки по 4 фото): расчеты без DOM, проверяются в tests/person.test.mjs.
 // План простой: 3 занятия в неделю, 4 недели, потом повторный тест. Полный план с проверкой точек автор дает на приеме.
-import { pickPairs } from './pairs.js';
+import { pickPairs, zoneIds } from './pairs.js';
 import { CAL, GOALS, isPair, stamp, cleanCabinet, reminderIcs } from './cabinetdata.js';
 export const PER_WEEK = 3, WEEKS = 4, DAY = 864e5;
 /** Название программы для человека, который пришел сам. Одно место: экраны, напоминания, ссылка другу. */
@@ -23,9 +23,16 @@ export function personState({ log = [], done = [], fb = [], now = Date.now() } =
 /** Пары по тесту: первой идет область, которую выбрал сам человек (мы обещаем это до теста), дальше найденное камерой.
  *  Перекосов нет: поддерживающие пары, чтобы человек не остался без занятия. Растяжку длинной мышцы убираем, как в pickPairs. */
 export function personPairs(rec, goal, t) {
-  const list = pickPairs(rec.zones || [], rec.by, t), long = new Set((rec.zones || []).filter(z => z.k !== 'SHORT').map(z => z.id));
+  // дополнительный набор выбранной области (t.extra: поясница, колени) идет сразу за ее парой. По фото он не назначается: только когда человек сам выбрал область
+  const list = basePairs(rec, goal, t), i = list.findIndex(p => p.zone.id === goal), long = longOf(rec);
+  const add = i < 0 ? [] : (t.extra || []).filter(z => z.of === goal).map(z => ({ zone: z, side: null, fact: null, extra: 1, strengthen: z.strengthen, relax: z.relax.filter(c => okCard(t.cards[c], long)) })).filter(p => zoneIds(p).length);
+  return add.length ? [...list.slice(0, i + 1), ...add, ...list.slice(i + 1)] : list;
+}
+const longOf = rec => new Set((rec.zones || []).filter(z => z.k !== 'SHORT').map(z => z.id)), okCard = (c, long) => c && !(c.type === 'stretch' && (c.targets || []).some(m => long.has(m)));
+function basePairs(rec, goal, t) {
+  const list = pickPairs(rec.zones || [], rec.by, t), long = longOf(rec);
   const extra = id => { const z = t.zones.find(x => x.id === id); if (!z) return null;
-    return { zone: z, side: null, fact: null, extra: 1, strengthen: t.cards[z.strengthen] ? z.strengthen : null, relax: z.relax.filter(c => t.cards[c] && !(t.cards[c].type === 'stretch' && (t.cards[c].targets || []).some(m => long.has(m)))) }; };
+    return { zone: z, side: null, fact: null, extra: 1, strengthen: t.cards[z.strengthen] ? z.strengthen : null, relax: z.relax.filter(c => okCard(t.cards[c], long)) }; };
   if (!list.length) return [...new Set([goal, 'upper_back', 'core'])].map(extra).filter(Boolean).slice(0, 2);
   if (!goal) return list; const i = list.findIndex(p => p.zone.id === goal);
   if (i > 0) return [list[i], ...list.slice(0, i), ...list.slice(i + 1)];
@@ -34,7 +41,7 @@ export function personPairs(rec, goal, t) {
 }
 /** Упражнения занятия: без мяча убираем самомассаж, если после этого что-то остается. */
 export function sessionIds(pair, t, noBall = false, skip = []) {
-  const all = [...pair.relax, pair.strengthen].filter(id => id && t.cards[id] && !skip.includes(id)), l = noBall ? all.filter(id => t.cards[id].type !== 'massage') : all; return l.length ? l : all; }
+  const all = zoneIds(pair).filter(id => id && t.cards[id] && !skip.includes(id)), l = noBall ? all.filter(id => t.cards[id].type !== 'massage') : all; return l.length ? l : all; }
 /** Подсказка на сегодня по ответам прошлого занятия. */
 export function dayAdvice(fb) { if (!fb) return '';
   if (fb.pain === 'Сильный') return 'В прошлый раз был сильный дискомфорт. Если он не прошёл, сегодня не занимайтесь и обратитесь к врачу. Прошёл, начните медленно и пропустите всё, что неприятно.';
