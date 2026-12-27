@@ -2,7 +2,8 @@
 // Обещания по docs/strategy/free_program.md: занятия и сравнение, без «исправим осанку» и «уберем боль». Пиксель Meta здесь не работает: событие home_view, а не page_view.
 import { go, ic, specBar } from './app.js';
 import { track, bookLink } from './track.js';
-import { langBar } from './lang.js';
+import { langBar, langLinks } from './lang.js';
+import { LANG } from './i18n.js';
 import { loadPairs, videoSrc, posterSrc, doseText } from './pairs.js';
 import { GOALS } from './cabinetdata.js';
 import { PROGRAM, PER_WEEK, WEEKS } from './personplan.js';
@@ -59,11 +60,13 @@ const FAQ = [
   ['Работает на iPhone?', 'Да, и на Android тоже. Скачивать ничего не нужно, всё открывается в браузере. Программу можно добавить иконкой на экран телефона.'],
   ['Сломался или сменился телефон, всё пропадёт?', 'Нет, если вы сохранили программу. В личном кабинете есть кнопка «Сохранить»: она даёт личную ссылку, по которой программа откроется на новом телефоне. Во многих странах можно ещё войти по почте.'],
 ];
+// подписи нарисованы на снимках, поэтому у каждого языка свои картинки (на снимке спереди подписей нет)
+const LX = LANG === 'ru' ? '' : '-' + LANG, pic = k => `img/lp/try-${k}${k === 'front' ? '' : LX}.webp`;
 const VW = [['front', 'Спереди'], ['right', 'Справа'], ['back', 'Сзади'], ['left', 'Слева']];
 
 /** o: onTest, onFirst(область), onLogin, onPro. Каждое действие уводит с главной. */
 export function homePage(o) {
-  track('home_view', null, false); document.body.classList.add('hm-on');
+  track('home_view', { c: LANG }, false); document.body.classList.add('hm-on');
   const leave = f => (...a) => { stop(); document.body.classList.remove('hm-on'); f(...a); };
   const li = x => `<li>${ic('check')}<span>${x}</span></li>`;
   go(`<div class="hm"><style>${CSS}</style>
@@ -76,7 +79,7 @@ export function homePage(o) {
     <main class="w">
       <section class="hm-s hm-res"><div><h2>Увидите, как вы стоите</h2><p class="lead">Телефон стоит на полке, голос говорит, когда повернуться. Четыре снимка занимают около 5 минут.</p>
           <ul class="hm-ul">${li('Куда уходят голова, плечи и таз')}${li('Что укрепить, а что расслабить')}${li('Фото остаются на вашем телефоне')}</ul></div>
-        <div><div class="hm-ph"><img id="hmph" src="img/lp/try-right.webp" alt="Пример результата: снимок справа с линиями" width="640" height="800" loading="lazy"></div><div class="hm-seg" id="hmvw" role="group" aria-label="Ракурс">${VW.map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === 'right'}">${n}</button>`).join('')}</div></div></section>
+        <div><div class="hm-ph"><img id="hmph" src="${pic('right')}" alt="Пример результата: снимок справа с линиями" width="640" height="800" loading="lazy"></div><div class="hm-seg" id="hmvw" role="group" aria-label="Ракурс">${VW.map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === 'right'}">${n}</button>`).join('')}</div></div></section>
       <section class="hm-s" id="lesson"><h2>Посмотрите занятие изнутри</h2><p class="lead">Сначала расслабляем то, что тянет, потом укрепляем то, что держит. Выберите область.</p>
         <div class="hm-ar" id="hmar" role="group" aria-label="Область">${GOALS.map(([k, n], i) => `<button data-k="${k}" aria-pressed="${!i}">${n}</button>`).join('')}</div>
         <div class="hm-les" id="hmles"></div></section>
@@ -85,18 +88,18 @@ export function homePage(o) {
         <ol class="hm-way"><li><small>Сегодня, 5 минут</small><h3>Тест по 4 фото</h3><p>И сразу первое занятие по вашему результату.</p></li><li><small>Три раза в неделю</small><h3>Занятие с голосом</h3><p>Голос объясняет, ждёт, пока вы займёте положение, и считает время.</p></li><li><small>Когда удобно</small><h3>Напоминание</h3><p>Добавляете дни занятий в календарь телефона.</p></li><li><small>Через 4 недели</small><h3>Повторный тест</h3><p>Две фигуры рядом: тогда и сейчас.</p></li></ol></section>
       <section class="hm-s hm-cab"><div><h2>Личный кабинет без пароля</h2><p class="lead">Открываете и сразу видите, что делать сегодня.</p>
           <ul class="hm-ul">${li('Занятие на сегодня и сколько уже сделано')}${li('Ваша фигура и дата повторного теста')}${li('<span id="hmhow">Личная ссылка, чтобы открыть программу на другом телефоне</span>')}</ul><button class="hm-b l" id="hmin2" style="margin-top:24px">Войти в кабинет</button></div>
-        <img src="img/lp/home-cabinet.webp" alt="Экран личного кабинета: занятие на сегодня и программа на 4 недели" width="585" height="1060" loading="lazy"></section>
+        <img src="img/lp/home-cabinet${LX}.webp" alt="Экран личного кабинета: занятие на сегодня и программа на 4 недели" width="585" height="1060" loading="lazy"></section>
       <section class="hm-s hm-au"><img src="img/rifat.jpg" alt="Рифат Аюпов" width="480" height="480" loading="lazy"><div><h2>Программу составил Рифат Аюпов</h2><p class="lead">Кинезиотерапевт, 12 лет практики, больше 500 клиентов. Работает с шеей, спиной и коленями у тех, кто много сидит.</p>
-        <p style="margin-top:16px"><a href="${bookLink('home')}" target="_blank" rel="noopener" data-consult="home" style="font-weight:600;text-underline-offset:4px;color:#315FA8">Разобрать результат с Рифатом лично, 30 минут за $9</a></p></div></section>
+        ${LANG !== 'ru' ? '' /* разбор идет на русском */ : `<p style="margin-top:16px"><a href="${bookLink('home')}" target="_blank" rel="noopener" data-consult="home" style="font-weight:600;text-underline-offset:4px;color:#315FA8">Разобрать результат с Рифатом лично, 30 минут за $9</a></p>`}</div></section>
       <section class="hm-doc"><h2>Когда сначала к врачу</h2><p>Острая боль, недавняя травма или операция, беременность, остеопороз, онемение или слабость в руке или ноге. Перед первым занятием мы спросим об этом ещё раз. Программа для взрослых от 18 лет, это упражнения, а не лечение.</p></section>
       <section class="hm-s"><h2>Частые вопросы</h2><div class="hm-q">${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>
       <section class="hm-pro"><div><h3>Вы тренер, реабилитолог или массажист?</h3><p>Для вас отдельный кабинет: замеры клиентов, 3D-фигура и отчёт с вашим именем.</p></div><a class="hm-b w1" href="/pro">Страница для специалистов</a></section>
     </main>
     <section class="hm-end"><div class="w"><h2>Первое занятие сегодня</h2><div class="hm-go"><button class="hm-b w1" data-test="end">Пройти тест, 5 минут</button><button class="hm-b w2" data-first="end">Начать занятие без теста</button></div>
-      <footer class="hm-ft"><a href="/pro">Специалистам</a><a href="/en" lang="en">English</a><a href="/ja" lang="ja">日本語</a><a href="/privacy">Конфиденциальность</a><a href="/terms">Соглашение</a><a href="https://rifataiupov.com" target="_blank" rel="noopener">Рифат Аюпов</a></footer></div></section>
+      <footer class="hm-ft"><a href="/pro">Специалистам</a><a href="/privacy">Конфиденциальность</a><a href="/terms">Соглашение</a><a href="https://rifataiupov.com" target="_blank" rel="noopener">Рифат Аюпов</a></footer></div></section>
     <div class="hm-fix" id="hmfix"><button class="hm-b k" data-test="fix">Пройти тест, 5 минут</button></div></div>`);
   const $ = s => document.querySelector(s), all = (s, f) => document.querySelectorAll(s).forEach(f), root = $('.hm');
-  langBar(root); specBar(root);
+  langBar(root); langLinks($('.hm-top')); specBar(root);
   // вход по почте открыт не во всех странах (closed в api/progress.js): обещаем его только там, где он работает
   o.mailOpen().then(ok => { const x = $('#hmhow'); if (ok && x) x.textContent = 'Вход по коду из письма на любом телефоне'; }).catch(() => {});
   all('[data-test]', b => b.onclick = leave(() => { track('try_click', { c: 'home_test_' + b.dataset.test }, false); o.onTest(); }));
@@ -110,8 +113,8 @@ export function homePage(o) {
     d.remove = () => { document.removeEventListener('keydown', esc); app.inert = false; Element.prototype.remove.call(d); if (was && was.isConnected) was.focus({ preventScroll: true }); };
     d.firstChild.focus({ preventScroll: true }); d.onclick = e => { if (e.target === d || e.target.closest('[data-close]')) d.remove(); };
     const pick = (id, f) => { d.querySelector(id).onclick = () => { d.remove(); f(); }; };
-    pick('#lcme', () => o.onLogin(lv)); pick('#lcpro', lv(o.onPro)); pick('#lclink', lv(o.onLink)); }
-  all('#hmvw button', b => b.onclick = () => { all('#hmvw button', x => x.setAttribute('aria-pressed', x === b)); $('#hmph').src = `img/lp/try-${b.dataset.k}.webp`; $('#hmph').alt = 'Пример результата: снимок ' + b.textContent.toLowerCase() + ' с линиями'; });
+    pick('#lcme', () => o.onLogin(lv)); pick('#lcpro', LANG === 'ru' ? lv(o.onPro) : () => { location.href = '/pro'; }); pick('#lclink', lv(o.onLink)); }
+  all('#hmvw button', b => b.onclick = () => { all('#hmvw button', x => x.setAttribute('aria-pressed', x === b)); $('#hmph').src = pic(b.dataset.k); $('#hmph').alt = 'Пример результата: снимок ' + VW.find(v => v[0] === b.dataset.k)[1].toLowerCase() + ' с линиями'; });
   // ролики играют только на экране; при «меньше движения» остается кадр, движение по касанию
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !calm) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: .2 }), watch = v => { io.observe(v); v.onclick = () => v.paused ? v.play().catch(() => {}) : v.pause(); };

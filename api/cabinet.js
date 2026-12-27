@@ -25,14 +25,18 @@ async function read(p) { let r; try { r = await get(p, { access: 'private', useC
 const write = (p, o) => put(p, JSON.stringify(o), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true });
 const load = async id => { const b = await read(cabPath(id)); return b ? open(b) : null; };
 
-async function sendCode(email) {
+const lang = l => l === 'en' || l === 'ja' ? l : 'ru';
+const LETTER = { ru: ['Здравствуйте! Ваш код для входа в программу «Осанка: 4 недели»:', 'Введите его в приложении. Код действует 10 минут.', 'Если вы не входили, просто удалите это письмо. Код никому не сообщайте.', 'Код для входа'],
+  en: ['Hello! Here is your code to open “Posture: 4 Weeks”:', 'Enter it in the app. The code works for 10 minutes.', "If this wasn't you, just delete this email. Don't share the code with anyone.", 'Your sign-in code'],
+  ja: ['こんにちは。「姿勢 4週間プログラム」のログインコードをお送りします。', 'アプリの画面に入力してください。コードの有効期限は10分です。', 'お心当たりがない場合は、このメールを削除してください。コードは誰にも教えないでください。', 'ログインコード'] };
+async function sendCode(email, l) {
   const e = norm(email); if (!EMAIL.test(e)) return [400, 'Проверьте адрес почты']; if (!mailKey() || !S()) return [503, 'Вход по почте временно не работает'];
   const id = meId(e), now = Date.now(), old = await read(codePath(id)), sent = ((old && old.sent) || []).filter(t => now - t < 3600e3);
   if (sent.length && old.h && now - sent.at(-1) < 60e3) return [429, 'Письмо уже отправлено. Новое можно через минуту']; if (sent.length >= 5) return [429, 'Слишком много писем. Попробуйте через час'];
   const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
-  const html = `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#13212B;max-width:480px"><p>Здравствуйте! Ваш код для входа в программу «Осанка: 4 недели»:</p><p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:20px 0">${code}</p><p>Введите его в приложении. Код действует 10 минут.</p><p style="color:#5A6872;font-size:14px">Если вы не входили, просто удалите это письмо. Код никому не сообщайте.</p></div>`;
+  const html = `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#13212B;max-width:480px"><p>${LETTER[l][0]}</p><p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:20px 0">${code}</p><p>${LETTER[l][1]}</p><p style="color:#5A6872;font-size:14px">${LETTER[l][2]}</p></div>`;
   const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + mailKey(), 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(8000),
-    body: JSON.stringify({ from: process.env.MAIL_FROM || 'BodyPassport <onboarding@resend.dev>', to: [e], subject: `Код для входа: ${code}`, html, text: `Ваш код для входа в программу «Осанка: 4 недели»: ${code}\nДействует 10 минут. Если вы не входили, удалите письмо.` }) }).catch(() => null);
+    body: JSON.stringify({ from: process.env.MAIL_FROM || 'BodyPassport <onboarding@resend.dev>', to: [e], subject: `${LETTER[l][3]}: ${code}`, html, text: `${LETTER[l][0]} ${code}\n${LETTER[l][1]} ${LETTER[l][2]}` }) }).catch(() => null);
   if (!r || !r.ok) return [502, 'Письмо не отправилось. Попробуйте позже'];
   await write(codePath(id), { h: mac(`me-code:${id}:${code}`), exp: now + 600e3, tries: 0, sent: [...sent, now] }); return [200];
 }
@@ -48,11 +52,11 @@ export default async function handler(req, res) {
     if (req.method === 'GET' && a === 'open') return res.status(200).json({ open: !closed(req) && !!mailKey() && !!S() });
     if (req.method === 'GET' && a === 'ics') { const q = req.query, T = /^\d{8}T\d{6}$/; if (![q.s, q.e, q.rs, q.re, q.u].every(x => T.test(x || '')) || !/^(SU|MO|TU|WE|TH|FR|SA)(,(SU|MO|TU|WE|TH|FR|SA)){0,6}$/.test(q.d || '')) return fail(400, 'bad');
       res.setHeader('Content-Type', 'text/calendar; charset=utf-8'); res.setHeader('Content-Disposition', 'inline; filename="bodypassport.ics"');
-      return res.status(200).end(reminderIcs({ startS: q.s, endS: q.e, retestS: q.rs, retestE: q.re, rule: `FREQ=WEEKLY;BYDAY=${q.d};UNTIL=${q.u}` }, 'https://www.bodypassport.app/')); }
+      return res.status(200).end(reminderIcs({ startS: q.s, endS: q.e, retestS: q.rs, retestE: q.re, rule: `FREQ=WEEKLY;BYDAY=${q.d};UNTIL=${q.u}` }, 'https://' + (/^[\w.:-]{3,80}$/.test(req.headers.host || '') ? req.headers.host : 'bodypassport.app') + (lang(q.l) === 'ru' ? '/' : '/' + lang(q.l)), lang(q.l))); }
     const origin = req.headers.origin; let oh = null; try { oh = origin ? new URL(origin).host : null; } catch (e) { oh = '?'; } if (origin && oh !== req.headers.host) return fail(403, 'origin');
     let b = req.body; if (typeof b === 'string') { if (b.length > MAX) return fail(413, 'too large'); try { b = JSON.parse(b); } catch (e) { b = null; } }
     if (req.method === 'POST' && (a === 'code' || a === 'login')) { if (closed(req)) return fail(451, 'В вашей стране вход по почте пока не работает'); if (!b) return fail(400, 'bad');
-      if (a === 'code') { if (b.consent !== ME_CONSENT) return fail(400, 'Нужно ваше согласие'); const [c, e] = await sendCode(b.email); return c === 200 ? res.status(200).json({ ok: true }) : fail(c, e); }
+      if (a === 'code') { if (b.consent !== ME_CONSENT) return fail(400, 'Нужно ваше согласие'); const [c, e] = await sendCode(b.email, lang(b.l)); return c === 200 ? res.status(200).json({ ok: true }) : fail(c, e); }
       const id = await checkCode(b.email, b.code); if (!id) return fail(401, 'Код не подошёл. Проверьте цифры или запросите новый'); const cur = await load(id); return res.status(200).json({ token: token(id), rev: cur ? cur.rev : 0, cabinet: cur ? cur.cabinet : null }); }
     const id = tokenId(req.headers['x-me-token']); if (!id) return fail(401, 'login');
     if (req.method === 'GET') { const cur = await load(id); return res.status(200).json({ rev: cur ? cur.rev : 0, cabinet: cur ? cur.cabinet : null }); }

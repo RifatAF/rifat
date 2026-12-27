@@ -17,9 +17,9 @@ for (const lang of ['en', 'ja']) test(`гид ${lang}: все тексты ес�
   for (const l of labels) assert.ok(t.phases[l], 'нет перевода фазы: ' + l);
   for (const v of views) assert.ok(t.views[v], 'нет перевода ракурса: ' + v);
   assert.doesNotMatch(JSON.stringify([t.ui, t.zones, t.cards, Object.values(t.phases), Object.values(t.views)]), /[а-яё]/i);
-  assert.equal(rd(lang + '.html'), await page(lang), 'запустите node scripts/moves-pages.mjs');
+  assert.equal(rd(lang + '-3d.html'), await page(lang), 'запустите node scripts/moves-pages.mjs');
 });
 test('японский: нет обещаний вылечить (закон 薬機法) и чужих званий; английский: нет cure и guarantee', () => {
-  assert.doesNotMatch(rd('data/moves/ja.json'), /100%/); assert.doesNotMatch(rd('data/moves/ja.json') + rd('ja.html'), /治る|治す|治療|完治|必ず|根本改善|医師|理学療法士/);
-  assert.doesNotMatch(rd('data/moves/en.json') + rd('en.html'), /\bcures?\b|guarantee|\bheals?\b|Dr\./i);
+  assert.doesNotMatch(rd('data/moves/ja.json'), /100%/); assert.doesNotMatch(rd('data/moves/ja.json') + rd('ja-3d.html'), /治る|治す|治療|完治|必ず|根本改善|医師|理学療法士/);
+  assert.doesNotMatch(rd('data/moves/en.json') + rd('en-3d.html'), /\bcures?\b|guarantee|\bheals?\b|Dr\./i);
 });

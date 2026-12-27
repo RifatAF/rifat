@@ -1,7 +1,7 @@
 // Кабинет человека (пришел сам: ролик YouTube → /test → тест осанки по 4 фото): расчеты без DOM, проверяются в tests/person.test.mjs.
 // План простой: 3 занятия в неделю, 4 недели, потом повторный тест. Полный план с проверкой точек автор дает на приеме.
 import { pickPairs } from './pairs.js';
-import { GOALS, isPair, stamp, cleanCabinet, reminderIcs } from './cabinetdata.js';
+import { CAL, GOALS, isPair, stamp, cleanCabinet, reminderIcs } from './cabinetdata.js';
 export const PER_WEEK = 3, WEEKS = 4, DAY = 864e5;
 /** Название программы для человека, который пришел сам. Одно место: экраны, напоминания, ссылка другу. */
 export const PROGRAM = 'Осанка: 4 недели';
@@ -61,4 +61,4 @@ export function reminderPlan({ hour, doneToday, retestAt, now = Date.now() }) {
   const rule = `FREQ=WEEKLY;BYDAY=${days.join(',')};UNTIL=${stamp(stop)}`;
   return { start: +s, days, rule, retest: +r, startS: stamp(s), endS: stamp(end), retestS: stamp(r), retestE: stamp(new Date(+r + 9e5)) };
 }
-export const googleCal = (pl, url, tz) => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: 'Занятие BodyPassport, до 10 минут', details: 'Повторный тест: ' + pl.retestS.slice(6, 8) + '.' + pl.retestS.slice(4, 6) + '\n' + url, dates: pl.startS + '/' + pl.endS, recur: 'RRULE:' + pl.rule, ...(tz ? { ctz: tz } : {}) });
+export const googleCal = (pl, url, tz, l = 'ru') => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: CAL[l][0], details: CAL[l][1] + ': ' + pl.retestS.slice(6, 8) + '.' + pl.retestS.slice(4, 6) + '\n' + url, dates: pl.startS + '/' + pl.endS, recur: 'RRULE:' + pl.rule, ...(tz ? { ctz: tz } : {}) });

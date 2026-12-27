@@ -4,10 +4,13 @@
 import { loadPairs, segments, PREP, voiceIntro, VOICE, doseText, videoSrc, posterSrc, feedbackTip, dayState, saveDayState } from './pairs.js';
 import { voice } from './core.js';
 import { track } from './track.js';
+import { LANG, T } from './i18n.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KIND = { massage: 'Самомассаж', stretch: 'Растяжка', strength: 'Укрепление' };
 const SR = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null, SRX = SR && navigator.standalone !== true; // в иконке на iPhone распознавание речи не работает
+// слова голосового управления: дальше, назад, пауза, продолжить
+const CMD = { ru: [/дальше|далее/, /назад/, /пауз|стоп|подожди/, /продолж|поехали/], en: [/\bnext\b/, /\bback\b/, /\bpause\b|\bstop\b|\bwait\b/, /\bcontinue\b|\bresume\b/], ja: [/次へ|つぎへ/, /戻る|もどる/, /一時停止|ストップ|待って/, /再開|続ける/] };
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.max(0, s % 60)).padStart(2, '0')}`;
 const CSS = `.bp-pp{position:fixed;inset:0;z-index:80;background:var(--bg,#F7F7F9);color:var(--text,#111);display:flex;flex-direction:column;overflow:hidden}
 .bp-pp-top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
@@ -145,11 +148,11 @@ export async function playPairs(sess, n = 0) {
   }
   // голосовое управление: распознавание речи браузера (Chrome на Android, Safari с включенной Siri), язык русский
   function micOn() {
-    if (!SR || listen) return; try { rec = new SR(); } catch (e) { return; } rec.lang = 'ru-RU'; rec.continuous = true; rec.interimResults = true; listen = true;
+    if (!SR || listen) return; try { rec = new SR(); } catch (e) { return; } rec.lang = { ru: 'ru-RU', en: 'en-US', ja: 'ja-JP' }[LANG]; rec.continuous = true; rec.interimResults = true; listen = true;
     // «дальше» и «далее» помощник сам никогда не говорит (тест в tests/pairs.test.mjs), поэтому их слушаем и во время подсказок;
     // «назад», «пауза», «продолжить» встречаются в его фразах: их принимаем, только когда он молчит, чтобы он не отвечал сам себе
     rec.onresult = e => { if (Date.now() - lastCmd < 1500) return; const r = e.results[e.results.length - 1], txt = String(r[0].transcript || '').toLowerCase();
-      const cmd = /дальше|далее/.test(txt) ? 'next' : voice.busy() ? '' : /назад/.test(txt) ? 'prev' : /пауз|стоп|подожди/.test(txt) ? 'pause' : /продолж|поехали/.test(txt) ? 'go' : '';
+      const [nx, bk, ps, gn] = CMD[LANG], cmd = nx.test(txt) ? 'next' : voice.busy() ? '' : bk.test(txt) ? 'prev' : ps.test(txt) ? 'pause' : gn.test(txt) ? 'go' : '';
       if (!cmd) return; lastCmd = Date.now(); track('pairs_voice_cmd', { c: cmd }, false);
       if (finished) return; if (cmd === 'next') forward(); else if (cmd === 'prev') prev(); else if (cmd === 'pause') pause(true); else if (cmd === 'go' && paused) pause(false); };
     rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { listen = false; note('Нет доступа к микрофону. Переключайте кнопкой «Далее».'); syncMic(); } };

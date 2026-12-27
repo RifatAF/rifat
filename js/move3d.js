@@ -1,6 +1,7 @@
 // 3D-просмотр упражнения (24.12.2026): анатомичная фигура, «правильно» и «частая ошибка», ракурсы, пауза и прокрутка движения.
 // Один и тот же просмотр в приложении (кнопка «Смотреть в 3D» на карточке, openMove3d) и на страницах /en и /ja (js/moves-page.js).
 // Модель и движок (js/moves, data/moves, около 2 МБ) грузятся только по нажатию. Позы проверены на углы суставов и проход сквозь пол.
+import { LANG } from './i18n.js';
 const RU = { ui: { loading: 'Загружаю 3D-модель', right: 'Правильно', wrong: 'Частая ошибка', pause: 'Пауза', play: 'Пуск', muscles: 'Показать мышцы', scrub: 'Момент движения', drag: 'Фигуру можно вращать пальцем',
   works: 'Работает', stretches: 'Растягиваем', releasing: 'Расслабляем', ball: 'Здесь мяч', notthis: 'Так не надо:', feel: 'Почувствуете:', stop: 'Стоп, если:', close: 'Закрыть',
   fine: 'Цвет подсказывает, для какой мышцы упражнение. Это схема, а не ваш замер.', fail: '3D не открылось на этом телефоне. Смотрите видео на карточке.' } };
@@ -76,6 +77,6 @@ export async function openMove3d(id, card, onClose = null) {
     if (e.key === 'Escape') { e.stopPropagation(); close(); } else if (e.key === 'Tab') { const f = [...box.querySelectorAll('button,input')].filter(b => b.offsetParent), a = f[0], z = f.at(-1);
     if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } };
   x.onclick = close; addEventListener('keydown', key, true);
-  const p = mountMove3d(inner); inner.querySelector('.m3-st').appendChild(x); x.focus();
-  v = await p; if (off) { v.stop(); return; } v.show(id, card); return v;
+  const lt = LANG === 'ru' ? null : await fetch(`data/moves/${LANG}.json`).then(r => r.json()).catch(() => null), p = mountMove3d(inner, lt ? { t: lt } : {}); inner.querySelector('.m3-st').appendChild(x); x.focus();
+  v = await p; if (off) { v.stop(); return; } v.show(id, lt && lt.cards[id] ? { ...card, ...lt.cards[id] } : card); return v;
 }

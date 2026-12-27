@@ -132,7 +132,7 @@ async function capi(req, raw) {
   const tok = process.env.META_CAPI_TOKEN, pid = process.env.META_PIXEL_ID || '1834974184392747'; if (!tok) return 204;
   let b; try { b = JSON.parse(raw); } catch (e) { return 400; }
   if (!b || !CAPI_EVENTS.has(b.n) || !/^[\w-]{8,64}$/.test(b.id || '')) return 400;
-  const url = /^https:\/\/(www\.)?bodypassport\.app\/[\w\/.-]*$/.test(b.u || '') ? b.u : 'https://www.bodypassport.app/';
+  const url = /^https:\/\/(www\.)?bodypassport\.app\/[\w\/.-]*$/.test(b.u || '') ? b.u : 'https://bodypassport.app/';
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || undefined;
   const user_data = { client_ip_address: ip, client_user_agent: String(req.headers['user-agent'] || '').slice(0, 400) };
   if (/^fb\.\d\.\d+\.[\w.-]+$/.test(b.fbp || '')) user_data.fbp = b.fbp; if (/^fb\.\d\.\d+\.[\w.-]+$/.test(b.fbc || '')) user_data.fbc = b.fbc;

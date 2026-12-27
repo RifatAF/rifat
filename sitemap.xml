@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.bodypassport.app/</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://www.bodypassport.app/pro</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://www.bodypassport.app/pricing</loc><lastmod>2026-10-31</lastmod></url>
-  <url><loc>https://www.bodypassport.app/privacy</loc><lastmod>2026-10-31</lastmod></url>
-  <url><loc>https://www.bodypassport.app/terms</loc><lastmod>2026-10-31</lastmod></url>
-  <url><loc>https://www.bodypassport.app/licenses</loc><lastmod>2026-10-31</lastmod></url>
-  <url><loc>https://www.bodypassport.app/en</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://www.bodypassport.app/ja</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://bodypassport.app/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://bodypassport.app/pro</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://bodypassport.app/pricing</loc><lastmod>2026-10-31</lastmod></url>
+  <url><loc>https://bodypassport.app/privacy</loc><lastmod>2026-10-31</lastmod></url>
+  <url><loc>https://bodypassport.app/terms</loc><lastmod>2026-10-31</lastmod></url>
+  <url><loc>https://bodypassport.app/licenses</loc><lastmod>2026-10-31</lastmod></url>
+  <url><loc>https://bodypassport.app/en</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://bodypassport.app/ja</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://bodypassport.app/en-3d</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://bodypassport.app/ja-3d</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://bodypassport.app/privacy-en</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://bodypassport.app/privacy-ja</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://bodypassport.app/terms-en</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://bodypassport.app/terms-ja</loc><lastmod>2026-12-27</lastmod></url>
 </urlset>
