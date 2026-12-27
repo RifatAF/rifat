@@ -1,4 +1,5 @@
 // BodyPassport web: тот же поток, тексты и дизайн, что в Android-версии.
+import { LANG, PATH_LANG } from './i18n.js';
 import { matte as isMatte } from './ds.js';
 import { quickLog, useKey } from './quicklog.js';
 import { usePairsKey } from './pairs.js';
@@ -156,7 +157,7 @@ export function go(html) { try { screenView(callerName()); } catch (e) {} delete
 
 // Конфиденциальность, соглашение, лицензии открываем внутри приложения листом: отдельная страница в установленном
 // приложении закрывала его жестом «назад». Лист закрывается жестом «назад», как любой другой.
-const DOC_RE = /^\/(privacy|terms|licenses)$/;
+const DOC_RE = /^\/(privacy|terms|licenses)(-en|-ja)?$/;
 function docSheet(href) { const d = document.createElement('div'); d.className = 'sheet doc-sheet';
   d.innerHTML = `<div><button class="round" id="dcl" aria-label="Закрыть" style="position:absolute;right:12px;top:12px;z-index:1">${ic('x')}</button><iframe src="${esc(href)}" title="Документ" style="width:100%;height:80dvh;border:0;display:block;background:#fff;border-radius:12px"></iframe></div>`;
   document.body.appendChild(d); d.querySelector('#dcl').onclick = () => d.remove(); d.onclick = e => { if (e.target === d) d.remove(); }; }
@@ -2001,7 +2002,7 @@ export function settings() {
     <div id="acc"></div>
     <div class="group" style="margin-top:var(--s3)"><div class="row" style="min-height:56px"><span style="flex:1">Голос тренера</span><button class="pill" id="vm">${voice.muted ? 'Выкл' : 'Вкл'}</button></div>
       ${row('fbk', 'message-square', 'Написать нам: ошибка или идея')}${canInstall() ? row('sinst', 'download', 'Установить на экран') : ''}${canSwitchMode() || !meSync() || isSpec() ? row('topro', 'user-plus', 'Кабинет специалиста') : ''}</div>
-    ${acc('Ещё', `<div class="group">${row('shapp', 'share', 'Поделиться приложением')}${row('bkf', 'download', 'Сохранить копию в файл')}${row('rsf', 'upload', 'Восстановить из файла')}
+    ${acc('Ещё', `<div class="group">${document.body.classList.contains('person') ? '' : row('shapp', 'share', 'Поделиться приложением')}${row('bkf', 'download', 'Сохранить копию в файл')}${row('rsf', 'upload', 'Восстановить из файла')}
       <button class="row-link" id="wipe" style="color:var(--over-t)">${ic('x', 's')}<span>${meSync() ? 'Удалить аккаунт и все данные' : 'Удалить все мои данные'}</span></button></div>
       <p style="margin-top:var(--s3);font-size:13px;color:var(--sub);line-height:1.6"><a href="/privacy" style="color:var(--sub)">Конфиденциальность</a> · <a href="/terms" style="color:var(--sub)">Соглашение</a> · <a href="/licenses" style="color:var(--sub)">Лицензии</a><br>Методика: Рифат Аюпов</p>`)}
     <button class="btn" id="cl" style="margin-top:var(--s4)">Готово</button></div>`;
@@ -2009,7 +2010,7 @@ export function settings() {
   // какими пунктами меню пользуются: лишнее потом убираем по данным
   d.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[id],summary,a[href]'); if (b) track('menu', { c: b.id || (b.tagName === 'SUMMARY' ? 'more' : b.getAttribute('href')) }, false); }, true);
   d.querySelector('#fbk').onclick = () => { d.remove(); bugSheet(); };
-  d.querySelector('#shapp').onclick = () => shareApp();
+  if (d.querySelector('#shapp')) d.querySelector('#shapp').onclick = () => shareApp();
   d.querySelector('#bkf').onclick = () => downloadBackup(); d.querySelector('#rsf').onclick = () => pickRestore(n => { if (n) { d.remove(); map(); } });
   if (d.querySelector('#sinst')) d.querySelector('#sinst').onclick = () => { d.remove(); installNow(); };
   d.querySelector('#vm').onclick = e => { voice.muted = !voice.muted; localStorage.setItem('bp_mute', voice.muted ? '1' : '0'); e.target.textContent = voice.muted ? 'Выкл' : 'Вкл'; };
@@ -2019,12 +2020,14 @@ export function settings() {
     try { const st = await import('./share-stats.js'); if (!await st.statsOff()) throw new Error('статистика занятий на сервере не удалилась. Проверьте интернет и повторите'); const me = await (await import('./me-cloud.js')).meDelete(); if (me === 'fail') throw new Error('программа на почте не удалилась. Проверьте интернет и повторите');
       if (me === 'login' && !confirm('Вход по почте устарел, поэтому копия на сервере пока цела. Чтобы удалить и её, нажмите «Отмена», войдите по почте через «Сохранить программу» и повторите. Удалить только с этого телефона? Копия на сервере сотрётся сама через 12 месяцев.')) return;
       if (acc) { await deleteAccount(); localStorage.removeItem('bp_mode'); localStorage.removeItem('bp_acc'); } await wipeClientData(); d.remove(); toast(acc ? 'Аккаунт удален' : 'Данные удалены'); onboarding(); } catch (e) { toast('Не получилось: ' + e.message); } };
-  if (d.querySelector('#topro')) d.querySelector('#topro').onclick = () => { d.remove(); openPro(); };
+  if (d.querySelector('#topro')) d.querySelector('#topro').onclick = () => { d.remove(); if (LANG !== 'ru') { location.href = '/pro'; return; } openPro(); };
   d.querySelector('#cl').onclick = () => d.remove(); d.onclick = e => { if (e.target === d) d.remove(); };
   accountBlock(d.querySelector('#acc'), () => d.remove());
 }
 async function accountBlock(el, close) {
   const u = await getMe(true); if (!el.isConnected) return;
+  // человек без специалиста: у него один вход, по почте в свою программу. Вход в аккаунт рядом с ним путал: код приходил, а программы там не было
+  if (!u && document.body.classList.contains('person')) { const p = await import('./person.js'), m = p.meMail(); if (!el.isConnected || (!m && !await p.meOpen())) return; el.innerHTML = m ? `<p style="margin-top:12px;font-size:16px"><span>Программа сохранена на почту</span> <b data-noi18n>${esc(m)}</b></p>` : '<button class="btn line" id="login" style="margin-top:12px">Войти по почте</button>'; if (!m) el.querySelector('#login').onclick = () => { close(); p.mailLogin(); }; return; }
   if (!u) { if ((await providers()).length) { el.innerHTML = '<button class="btn line" id="login" style="margin-top:12px">Войти</button>'; el.querySelector('#login').onclick = () => { close(); const home = () => (map()); ensureLogin('client', home).then(ok => ok && home()); }; } return; }
   el.innerHTML = `<div class="group" style="margin-top:var(--s3)"><div class="row" style="min-height:64px"><span class="avatar">${esc((u.name || '?').slice(0, 1).toUpperCase())}</span><div style="flex:1;font-size:14px;line-height:1.35"><b>${esc(u.name)}</b><div style="color:var(--sub);font-size:12px">${u.provider === 'google' ? 'Google' : u.provider === 'email' ? esc(u.email || 'Почта') : 'Telegram'}</div></div><button class="pill" id="lo">Выйти</button></div>
     ${u.admin ? `<button class="row-link" id="adm">${ic('settings', 's')}<span>Администрирование</span>${ic('chevron-right', 's chev')}</button>` : ''}
@@ -2426,7 +2429,7 @@ startPassive(); // фоновый сбор касаний и ритма набо
     try { role = await tgWebLogin(data); claimLegacy(); } catch (e) { toast('Не получилось войти через Telegram: ' + e.message); }
     return role === 'specialist' ? openPro() : INV() ? inviteWelcome() : prep(); }
   // страница /pro нужна только гостю: по ссылкам и вошедшему специалисту работаем на «/»
-  if (location.pathname !== '/' && /^#(me|rep|r|join|inv)=/.test(location.hash)) history.replaceState(history.state, '', '/' + location.search + location.hash);
+  if (location.pathname !== '/' && !(PATH_LANG && location.hash.startsWith('#me=')) && /^#(me|rep|r|join|inv)=/.test(location.hash)) history.replaceState(history.state, '', '/' + location.search + location.hash);
   // ссылка на свой кабинет: данные внутри ссылки, на сервер не уходят (js/personplan.js)
   if (location.hash.startsWith('#me=')) return openMe();
   if (location.hash.startsWith('#rep=')) return reportView(location.hash.slice(5));
@@ -2446,7 +2449,8 @@ startPassive(); // фоновый сбор касаний и ритма набо
   // вход истек, а карточки клиентов на этом телефоне есть (bp_cnt_*): здесь работает специалист, ведем ко входу в кабинет
   if (isSpec() || (!meSync() && !quickLog().length && !INV() && workedHere())) localStorage.setItem('bp_mode', 'pro'); else if (localStorage.getItem('bp_mode') === 'pro' && !proLink) localStorage.setItem('bp_mode', 'client');
   // адрес программы для людей (/test) открывает программу и ему, назад в кабинет ведет кнопка сверху
-  if (!SHARED && isSpec() && q.get('for') === 'me') return onboarding();
+  // и страницы на других языках: специалист тоже может посмотреть, что видят люди
+  if (!SHARED && isSpec() && (q.get('for') === 'me' || PATH_LANG)) return onboarding();
   if (!SHARED && localStorage.getItem('bp_mode') === 'pro') { if (location.pathname !== '/') history.replaceState(history.state, '', '/'); return openPro(); }
   if (!SHARED && SPEC_LAND) return onboarding();
   SHARED ? map() : myReports().length || ((quickLog().length || +localStorage.getItem('bp_nt')) && !tests().length) ? clientHome() : tests().length ? map() : platform() === 'installed' ? appStart() : onboarding();
@@ -2459,7 +2463,7 @@ function appStart() {
   go(`<div class="scr pad fade" style="justify-content:center;gap:12px">${badge()}<h1 style="font-size:34px;line-height:1.1;margin:6px 0 8px">С чего начнём?</h1>
     ${choice('asnew', 'Я здесь впервые', 'Тест осанки по 4 фото и бесплатная программа')}${choice('asme', 'У меня уже есть программа', 'Открыть её на этом телефоне')}${choice('aspro', 'Я специалист', 'Мои клиенты, тесты и отчёты')}</div>`);
   $('#asnew').onclick = () => import('./quick.js').then(m => m.publicStart({ home: appStart })).catch(() => toast('Не открылось: проверьте интернет'));
-  $('#asme').onclick = () => openProgram(appStart); $('#aspro').onclick = () => openPro();
+  $('#asme').onclick = () => openProgram(appStart); $('#aspro').onclick = () => { if (LANG !== 'ru') location.href = '/pro'; else openPro(); };
 }
 /** Вернуть свою программу: по почте, где вход открыт, или по ссылке. back: экран, откуда пришли. */
 function openProgram(back) {

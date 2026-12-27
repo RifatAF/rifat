@@ -2,7 +2,9 @@
 // Фото, точки, выводы и имя клиента хранятся на телефоне специалиста (IndexedDB кабинета). Наружу только отчет по ссылке, зашифрованный на телефоне.
 import { _pro, proHome, clientCard, homeworkLink, programLink, progUrl, pullResults } from './pro.js';
 import { go, esc, ic, toast, spots, topOf, asClient, clientHome, setBack, specBar } from './app.js';
-import { C, cam, startCamera, stopCamera, detectStill, initPose, startMotion, phone, cameraBlocked, openInBrowserSheet, posedFigure, body3D, seal } from './core.js';
+import { SELF_SAY, selfSay } from './shoot-say.js';
+import { LANG, T, HOME_URL } from './i18n.js';
+import { C, voice, cam, startCamera, stopCamera, detectStill, initPose, startMotion, phone, cameraBlocked, openInBrowserSheet, posedFigure, body3D, seal } from './core.js';
 import { poseOf } from './pose-figure.js';
 import { VIEWS as REQ, ALL_VIEWS as VIEWS, EDIT_POINTS, POINT_NAMES, quickMetrics, summaryOf, ALGO, viewMetrics, observations, frameIssue, turnIssue, mirrored, ERR as QERR, isOut, LIMIT } from './quick-metrics.js';
 import { P, analyze, levelled } from './analysis.js';
@@ -16,7 +18,7 @@ import { PHASES, RULES, PER_WEEK, planState } from './homeplan.js';
 import { loadPairs, pickPairs, pairsSection, wireVideos, quickChanges } from './pairs.js';
 import { goal, setGoal } from './person.js';
 import { GOALS, PROGRAM } from './personplan.js';
-import { langBar } from './lang.js';
+import { langBar, langLinks } from './lang.js';
 import { quickLog, doneLog, dropQuick, saveQuick, markPair, savePairsFeedback, pairsFeedback } from './quicklog.js';
 
 const $ = s => document.querySelector(s);
@@ -128,12 +130,11 @@ function camMatte(i, v) {
 // ---------- 3а. по ссылке: клиент снимает себя сам (онлайн-работа) ----------
 // Фронтальная камера, телефон стоит на полке; кадр в контуре 1,2 с, и снимок делается сам после отсчета. Точки ставит модель,
 // клиент их не правит и замеров не видит: фото и точки шифруются на его телефоне и уходят специалисту, тот проверяет точки в кабинете.
-const SELF_SAY = { front: 'Встаньте лицом к телефону, руки вдоль тела', right: 'Повернитесь к телефону правым боком', back: 'Повернитесь к телефону спиной', left: 'Повернитесь к телефону левым боком' };
 const sayOf = v => Q && Q.self ? SELF_SAY[v.id] || v.say : v.say;
-const selfText = t => !Q || !Q.self || !t ? t : t.replace('Клиент целиком в контуре', 'Встаньте целиком в контур').replace('Попросите клиента повернуться боком', 'Повернитесь боком').replace('Попросите клиента развернуться', 'Развернитесь').replace('Отойдите дальше или опустите телефон', 'Отойдите дальше от телефона');
+const selfText = t => !Q || !Q.self || !t ? t : selfSay(t);
 let actx = null;
 function beep(f) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; g.gain.value = .15; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + .12); } catch (e) {} }
-function sayIt(t) { try { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ru-RU'; speechSynthesis.speak(u); } catch (e) {} }
+function sayIt(t) { const m = voice.muted; voice.muted = false; if (voice.has(t)) voice.say(t); else try { if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(T(t)); u.lang = { ru: 'ru-RU', en: 'en-US', ja: 'ja-JP' }[LANG]; speechSynthesis.speak(u); } } catch (e) {} voice.muted = m; }
 export async function selfTest(inv) {
   if (cameraBlocked()) return openInBrowserSheet();
   Q = { self: inv, client: { id: 'self', name: inv.n || '', height: inv.h ? String(inv.h) : '' }, views: {}, date: Date.now() };
@@ -216,7 +217,7 @@ function pubIntro() {
     <p style="margin-top:10px;font-size:15px;line-height:1.45;font-weight:600">Фото не уходят с телефона. Программа бесплатная, без карты и регистрации.</p>
     <ol style="list-style:none;margin:18px 0 0;padding:0">${step('img/lp/ba-front-0.webp', 'Сейчас, 5 минут', 'Тест по 4 фото', 'Покажет, куда уходят голова, плечи и таз')}${step('video/ball_skull.jpg', 'Сразу после теста', 'Ваше первое занятие', 'Упражнения по вашему результату')}${step('video/glute_bridge.jpg', '3 раза в неделю', 'Занятия до 10 минут', 'С голосом и видео')}${step('img/lp/ba-3d-right-0.webp', 'Через 4 недели', 'Повторный тест', 'Сравните себя с сегодняшним днём', 1)}</ol></div>
     <div class="dock"><button class="btn" id="pnext">Пройти тест, 5 минут</button><button class="btn line" id="pfirst" style="margin-top:8px">Начать занятие без теста</button></div></div>`);
-  langBar(document.querySelector('.scr')); specBar(document.querySelector('.scr')); $('#pnext').onclick = () => pubGoal(); $('#pfirst').onclick = () => pubGoal(true);
+  langBar(document.querySelector('.scr')); langLinks(document.querySelector('.scr'), '?for=me'); specBar(document.querySelector('.scr')); $('#pnext').onclick = () => pubGoal(); $('#pfirst').onclick = () => pubGoal(true);
   import('./person.js').then(p => p.meOpen().then(ok => { const b = $('#plogin'); if (ok && b) { b.hidden = false; b.onclick = () => p.mailLogin(pubIntro); } })).catch(() => {});
 }
 const stepBar = n => `<div role="img" aria-label="Шаг ${n} из 3" style="display:flex;gap:6px;flex:1">${[1, 2, 3].map(i => `<i style="flex:1;height:4px;border-radius:2px;background:${i <= n ? 'var(--brand)' : 'var(--line)'}"></i>`).join('')}</div>`;
@@ -231,12 +232,13 @@ function pubGoal(first = false) {
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { setGoal(b.dataset.g); nx(); }); $('#pskip').onclick = () => { setGoal(''); nx(); }; $('#pback').onclick = HOME || pubIntro;
 }
 /** Человек смотрел ролик в метро или на диване: одно напоминание на вечер, чтобы он вернулся к тесту. */
+const SITE = 'https://bodypassport.app';
 function laterTest() {
   const d = new Date(); d.setHours(20, 0, 0, 0); if (+d < Date.now() + 30 * 6e4) d.setDate(d.getDate() + 1);
-  const p = n => String(n).padStart(2, '0'), st = x => `${x.getFullYear()}${p(x.getMonth() + 1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`, a = st(d), b = st(new Date(+d + 6e5)), url = 'https://www.bodypassport.app/test', name = 'Тест осанки BodyPassport, 5 минут'; track('pub_later', null, false);
+  const p = n => String(n).padStart(2, '0'), st = x => `${x.getFullYear()}${p(x.getMonth() + 1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`, a = st(d), b = st(new Date(+d + 6e5)), url = SITE + (LANG === 'ru' ? '/test' : HOME_URL), name = T('Тест осанки BodyPassport, 5 минут'); track('pub_later', null, false);
   if (/Android/i.test(navigator.userAgent)) window.open('https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: name, details: url, dates: a + '/' + b }), '_blank', 'noopener');
   else { const x = document.createElement('a'); x.href = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BodyPassport//RU', 'BEGIN:VEVENT', 'UID:bp-later@bodypassport.app', 'DTSTAMP:' + a, 'DTSTART:' + a, 'DTEND:' + b, 'SUMMARY:' + name.replace(',', '\\,'), 'DESCRIPTION:' + url, 'URL:' + url, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', 'DESCRIPTION:' + name.replace(',', '\\,'), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar' })); x.download = 'test-osanki.ics'; x.click(); }
-  toast('Сохраните событие в календаре. Адрес: bodypassport.app/test');
+  toast(T('Сохраните событие в календаре. Адрес:') + ' ' + url.slice(8));
 }
 const PREP_PIC = `<svg viewBox="0 0 320 128" role="img" aria-label="Телефон стоит на уровне пояса, вы в двух-трёх метрах от него" style="width:100%;height:auto;display:block"><rect width="320" height="128" rx="14" fill="#E9EDF5"/><path d="M14 112H306" stroke="#B4BECF" stroke-width="2"/><path d="M44 66H78V112M50 66V112" stroke="#8793AB" stroke-width="4" fill="none"/><rect x="58" y="36" width="8" height="30" rx="2.5" fill="#0B1B3B"/><path d="M68 51 252 13M68 51 252 111" stroke="#4273C0" stroke-width="1.6" stroke-dasharray="5 5"/><g fill="none" stroke="#0B1B3B" stroke-width="7" stroke-linecap="round"><path d="M262 42V72M262 72 256 108M262 72 268 108M262 46 254 70M262 46 270 70"/></g><circle cx="262" cy="26" r="9" fill="#0B1B3B"/><text x="128" y="105" text-anchor="middle" font-family="inherit" font-size="17" font-weight="700" fill="#0B1B3B">2–3 метра</text></svg>`;
 /** Камера сейчас неудобна: сначала занятие по выбранной области, потом тест. Программа под человека все равно начинается с теста. */
@@ -252,8 +254,8 @@ function pubTried() { import('./person.js').then(m => m.startNoTest());
   $('#tgo').onclick = pubPrep; $('#tcab').onclick = () => { track('pub_open_cab', { c: 'notest' }, false); clientHome(); }; $('#plater').onclick = laterTest; setBack(HOME || pubIntro);
 }
 /** Ноутбук без тач-экрана: в полный рост с него не снять, даем код для телефона. */
-function phoneCard() { if (matchMedia('(pointer:coarse)').matches || innerWidth < 900) return ''; const c = qrcode(0, 'M'); c.addData('https://www.bodypassport.app/test', 'Byte'); c.make();
-  return `<div class="card row" style="margin-top:14px;gap:16px;align-items:center"><div style="flex:none;width:128px;height:128px;background:#fff">${c.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div><p style="flex:1;font-size:16px;line-height:1.45"><b>Удобнее с телефона.</b> Наведите на код камеру телефона или откройте на нём bodypassport.app/test. Здесь можно загрузить 4 готовых фото.</p></div>`; }
+function phoneCard() { if (matchMedia('(pointer:coarse)').matches || innerWidth < 900) return ''; const c = qrcode(0, 'M'); c.addData(SITE + (LANG === 'ru' ? '/test' : HOME_URL), 'Byte'); c.make();
+  return `<div class="card row" style="margin-top:14px;gap:16px;align-items:center"><div style="flex:none;width:128px;height:128px;background:#fff">${c.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div><p style="flex:1;font-size:16px;line-height:1.45"><b>Удобнее с телефона.</b> Наведите на код камеру телефона или откройте на нём ${LANG === 'ru' ? 'bodypassport.app/test' : 'bodypassport.app' + HOME_URL}. Здесь можно загрузить 4 готовых фото.</p></div>`; }
 function pubPrep() {
   const tip = (i, t) => `<div class="row" style="gap:12px;align-items:flex-start">${ic(i, 's')}<span style="flex:1;font-size:16px;line-height:1.4">${t}</span></div>`, back = quickLog().filter(r => r.t !== Q.replace).length;
   go(`<div class="scr fade" style="padding-bottom:40px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 12px)"><div class="row" style="gap:14px"><button class="round" id="pback" aria-label="Назад">${ic('chevron-left')}</button>${back ? '' : stepBar(2)}</div>
@@ -270,7 +272,7 @@ function pubPrep() {
   track('pub_prep', null, false);
   $('#pback').onclick = () => quickLog().length || +localStorage.getItem('bp_nt') ? clientHome() : pubGoal();
   $('#sgo').onclick = () => { if (cameraBlocked()) return openInBrowserSheet(); const h = +String($('#shgt').value).replace(',', '.'); Q.client.height = h >= 100 && h <= 230 ? String(Math.round(h)) : '';
-    Q.consent = { at: Date.now(), ver: CONSENT_VER, local: 1 }; Q.wasBack = cam.back; cam.back = false; startMotion(); track('pub_quick_start', null, false); beep(660);
+    Q.consent = { at: Date.now(), ver: CONSENT_VER, local: 1 }; Q.wasBack = cam.back; cam.back = false; startMotion(); voice.unlock(); track('pub_quick_start', null, false); beep(660);
     const nx = REQ.findIndex(w => !Q.views[w.id]); shoot(nx < 0 ? 0 : nx); };
 }
 function pubCheck() {
@@ -472,7 +474,7 @@ function shoot(i, single = false) {
 }
 function next(i, single) { if (Q.self) { const nx = REQ.findIndex(w => !Q.views[w.id]); if (!single && nx >= 0) return shoot(nx); finish(); return Q.pub ? pubCheck() : selfCheck(); }
   if (single) { finish(); return editor(i); } if (i < VIEWS.length - 1 && !Q.views[VIEWS[i + 1].id]) return shoot(i + 1); finish(); track('test_done', { c: 'quick' }, false); editor(0); }
-function finish() { cam.onFrame = null; stopCamera(); if (Q && Q.wasBack != null) { cam.back = Q.wasBack; } }
+function finish() { cam.onFrame = null; stopCamera(); voice.release(); if (Q && Q.wasBack != null) { cam.back = Q.wasBack; } }
 const firstOpen = () => Math.max(0, VIEWS.findIndex(v => Q.views[v.id] && !Q.views[v.id].ok));
 // плохой кадр: показываем фото и причину, специалист решает переснять или оставить
 function review(i, single) {
@@ -564,7 +566,7 @@ function editor(i) {
     VIEWS.forEach(w => { if (Q.views[w.id]) Q.views[w.id].ok = true; }); Q.metrics = null; results(); };
 }
 const heightCm = () => +((Q && Q.client && Q.client.height) || 0) || 0;
-const num = v => String(Math.abs(v)).replace('.', ',');
+const num = v => LANG === 'ru' ? String(Math.abs(v)).replace('.', ',') : String(Math.abs(v));
 const metricRows = m => `<div class="group">${m.map(r => `<div class="row" style="min-height:52px;gap:10px;align-items:flex-start;padding:10px 14px"><span style="font:700 10px var(--font);letter-spacing:.06em;color:var(--src-measured);border:1px solid var(--line);border-radius:6px;padding:2px 5px;flex:none;margin-top:2px">ЗАМЕР</span><span style="flex:1;font-size:14px;line-height:1.35">${r.name}<br><span class="sub" style="font-size:13px">${r.dir}</span></span><b class="mt-val" style="font-size:15px;white-space:nowrap">${num(r.v)}${r.unit.trim() === '°' ? '°' : r.unit}</b></div>`).join('')}</div>`;
 
 // ---------- 5. результат: фигура в позе клиента с зонами → что видно → замеры → вывод специалиста ----------

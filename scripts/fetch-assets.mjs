@@ -39,6 +39,9 @@ for (const e of await readdir('.')) if (!SKIP.has(e) && !e.endsWith('.md')) awai
 
 // /pro: страница для специалистов из того же index.html
 { const { readFile } = await import('node:fs/promises'), { proPage } = await import('./pro-page.mjs'); await writeFile(OUT + '/pro.html', proPage(await readFile('index.html', 'utf8'))); }
+// /en и /ja: то же приложение на английском и японском
+{ const { readFile } = await import('node:fs/promises'), { langPage, langManifest } = await import('./lang-page.mjs'), html = await readFile('index.html', 'utf8'), mf = await readFile('manifest.webmanifest', 'utf8');
+  for (const l of ['en', 'ja']) { await writeFile(`${OUT}/${l}.html`, langPage(html, l)); await writeFile(`${OUT}/manifest-${l}.webmanifest`, langManifest(mf, l)); } }
 
 // Cloudflare: заголовки безопасности и кэша для статики (public/_headers) из тех же правил, что в vercel.json
 { const { readFile } = await import('node:fs/promises'); const vc = JSON.parse(await readFile('vercel.json', 'utf8')), lines = [];
@@ -68,18 +71,21 @@ try {
   const { coachPhrases } = await import('../js/coach.js');
   // фразы голосового помощника в занятии по экранам (js/pairplayer.js): названия, дозировки и шаги упражнений из data/pairs.json
   const { setPairs, pairPhrases } = await import('../js/pairs.js'); const pairsT = setPairs(JSON.parse(await readFile('data/pairs.json', 'utf8')));
-  const need = [...new Set([...ex.map(sayText), ...extra, ...coachPhrases(ex), ...pairPhrases(pairsT), ...(regen ? Object.keys(idx) : [])])].filter(t => t && (regen || !idx[t]));
+  // команды съемки теста (js/shoot-say.js) и те же фразы на английском и японском (словарь data/i18n)
+  const { SHOOT_PHRASES } = await import('../js/shoot-say.js'), { makeTr, cardPairs, spoken } = await import('../js/i18n-core.js'), J = async f => JSON.parse(await readFile(f, 'utf8')), VOICES = { en: 'en-US-GuyNeural', ja: 'ja-JP-KeitaNeural' }, voiceOf = new Map();
+  for (const l of ['en', 'ja']) { const d = await J(`data/i18n/${l}.json`), tr = makeTr({ s: { ...cardPairs(pairsT, await J(`data/moves/${l}.json`)), ...d.s }, p: d.p }, l); for (const x of [...pairPhrases(pairsT), ...SHOOT_PHRASES]) { const r = tr(x); if (r === null) { console.log('voice: нет перевода', l, x); continue; } voiceOf.set(spoken(r, l), VOICES[l]); } }
+  const need = [...new Set([...ex.map(sayText), ...extra, ...coachPhrases(ex), ...pairPhrases(pairsT), ...SHOOT_PHRASES, ...voiceOf.keys(), ...(regen ? Object.keys(idx).filter(t => /[А-Яа-яЁё]/.test(t)) : [])])].filter(t => t && (regen || !idx[t]));
   if (need.length) {
     const { MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts');
     // 4 соединения параллельно, до 15 минут на сборку: после смены адреса сервиса Microsoft (msedge-tts 2.1) озвучиваются все новые фразы за одну сборку
-    const conn = async () => { const t = new MsEdgeTTS(); await t.setMetadata(voiceName, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3); return t; };
+    const conn = async (v = voiceName) => { const t = new MsEdgeTTS(); t._v = v; await t.setMetadata(v, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3); return t; };
     const one = async (tts, text) => { const { audioStream } = tts.toStream(text); const ch = []; await new Promise((ok, bad) => { audioStream.on('data', c => ch.push(c)); audioStream.on('end', ok); audioStream.on('close', ok); audioStream.on('error', bad); }); return Buffer.concat(ch); };
     let made = 0, fails = 0; const t0 = Date.now(), queue = need.slice();
     await Promise.all(Array.from({ length: 4 }, async () => { let tts = await conn();
-      while (queue.length && Date.now() - t0 < 900000 && fails < 40) { const text = queue.shift();
+      while (queue.length && Date.now() - t0 < 900000 && fails < 40) { const text = queue.shift(), v = voiceOf.get(text) || voiceName; if (tts._v !== v) { try { tts.close(); } catch (x) {} tts = await conn(v).catch(() => { fails++; return tts; }); if (tts._v !== v) continue; }
         for (let attempt = 0; attempt < 2; attempt++) { try { const buf = await one(tts, text); if (buf.length < 2000) throw new Error('пустой ответ');
-          const f = crypto.createHash('sha1').update(voiceName + text).digest('hex').slice(0, 16) + '.mp3'; await save(OUT + '/voice/' + f, buf); idx[text] = f; made++; break; }
-          catch (e) { fails++; try { tts.close(); } catch (x) {} tts = await conn().catch(() => tts); if (attempt) console.log('voice: не озвучено', text.slice(0, 40), e.message); } } }
+          const f = crypto.createHash('sha1').update(v + text).digest('hex').slice(0, 16) + '.mp3'; await save(OUT + '/voice/' + f, buf); idx[text] = f; made++; break; }
+          catch (e) { fails++; try { tts.close(); } catch (x) {} tts = await conn(v).catch(() => tts); if (attempt) console.log('voice: не озвучено', text.slice(0, 40), e.message); } } }
       try { tts.close(); } catch (e) {} }));
     await save(OUT + '/voice/index.json', JSON.stringify(idx)); console.log(`voice: озвучено ${made} из ${need.length} (${voiceName})`);
   }

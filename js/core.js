@@ -1,4 +1,6 @@
 // Камера, MediaPipe, голос, тепловая карта (2D и 3D). Без сервера: все считается в браузере.
+import { LANG, T } from './i18n.js';
+import { spoken } from './i18n-core.js';
 import { matte } from './ds.js';
 import { P } from './analysis.js';
 import { track } from './track.js';
@@ -27,6 +29,8 @@ export async function loadContent() {
 }
 
 // ---------- голос: заранее записанный нейроголос, системный как запасной ----------
+// запись ищем по тексту на языке экрана: русский, английский или японский (js/i18n.js)
+const vx = t => spoken(T(String(t || '').trim()), LANG);
 let voiceIdx = {}, audio = null, unlocked = false;
 // Записи играем через WebAudio: встроенный браузер Telegram и другие WebView не дают играть <audio> без нажатия на каждый звук,
 // а AudioContext, разблокированный кнопкой «Начать тест», работает весь тест. <audio> остается запасным путем.
@@ -52,9 +56,9 @@ function playFile(f) { let stopped = false, src = null, el = null, res;
 // голос везде один: мужская запись DmitryNeural. Фразы без записи телефон читает только мужским голосом,
 // иначе тишина (текст все равно на экране). Женский или случайный системный голос не используем никогда.
 const MALE = /dmitr|yuri|юрий|maxim|максим|pavel|павел/i;
-function sysSay(text, done) { try { if (!window.speechSynthesis) return false; const vs = speechSynthesis.getVoices().filter(v => v.lang.startsWith('ru') && MALE.test(v.name) && !/female|жен/i.test(v.name));
+function sysSay(text, done) { try { if (!window.speechSynthesis) return false; const vs = speechSynthesis.getVoices().filter(v => LANG === 'ru' ? v.lang.startsWith('ru') && MALE.test(v.name) && !/female|жен/i.test(v.name) : v.lang.toLowerCase().startsWith(LANG));
   if (!vs.length) { try { track('voice_missing', { c: String(text).slice(0, 60) }, false); } catch (e) {} return false; }
-  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'ru-RU'; u.voice = vs[0]; if (done) u.onend = done; speechSynthesis.speak(u); return true; } catch (e) { return false; } }
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(vx(text)); u.lang = { ru: 'ru-RU', en: 'en-US', ja: 'ja-JP' }[LANG]; u.voice = vs[0]; if (done) u.onend = done; speechSynthesis.speak(u); return true; } catch (e) { return false; } }
 // звук держим только во время теста и комплекса (voice.armed): иначе телефон отдает приложению аудиосессию
 // и приглушает чужую музыку и видео (Ютуб в фоне) от любого касания
 addEventListener('pointerup', () => { if (voice.armed) voice.unlock(); }, { capture: true, passive: true });
@@ -63,9 +67,9 @@ document.addEventListener('visibilitychange', () => { if (voice.armed && documen
 export const voice = {
   async init() { voiceIdx = await fetch('voice/index.json', { cache: 'no-store' }).then(r => r.json()).catch(() => voiceIdx || {}); },
   /** Проверка перед тестом: все фразы есть в списке записей; если нет — перечитать список. */
-  async ensure(texts) { if (texts.some(t => !voiceIdx[t.trim()])) await this.init(); return texts.filter(t => !voiceIdx[t.trim()]); },
+  async ensure(texts) { if (texts.some(t => !voiceIdx[vx(t)])) await this.init(); return texts.filter(t => !voiceIdx[vx(t)]); },
   /** Есть ли запись этой фразы (тем же голосом, что в тесте). */
-  has(text) { return !!voiceIdx[String(text || '').trim()]; },
+  has(text) { return !!voiceIdx[vx(text)]; },
   // вызывать из обработчика нажатия: разблокирует звук на весь тест
   // iPhone: звук разблокируется только внутри касания, а WebAudio по умолчанию молчит при беззвучном режиме (переключатель сбоку).
   // Поэтому: сессия «playback» (iOS 17+, играет и в беззвучном), разблокировка на каждом касании, общий <audio> как запасной путь
@@ -87,15 +91,15 @@ export const voice = {
   until: 0, hardUntil: 0,
   busy() { return Date.now() < Math.min(this.until, this.hardUntil); },
   // заранее грузим только фразы теста (около 1/3 записей), фразы упражнений грузятся, когда понадобятся
-  preload(texts) { if (this._pre) return; this._pre = true; const files = [...new Set((texts || Object.keys(voiceIdx)).map(t => voiceIdx[t.trim()]).filter(Boolean))]; let i = 0;
+  preload(texts) { if (this._pre) return; this._pre = true; const files = [...new Set((texts || Object.keys(voiceIdx)).map(t => voiceIdx[vx(t)]).filter(Boolean))]; let i = 0;
     const next = () => { const batch = files.slice(i, i + 6); i += 6; if (!batch.length) return; Promise.all(batch.map(f => ctxOk() ? decode(f).catch(() => {}) : fetch('voice/' + f).catch(() => {}))).then(next); }; next(); },
   /** После разблокировки звука: раскодировать записи теста заранее, чтобы первая фраза не ждала загрузки. */
-  warm(texts) { if (!ctxOk()) return; texts.map(t => voiceIdx[t.trim()]).filter(Boolean).forEach(f => decode(f).catch(() => {})); },
+  warm(texts) { if (!ctxOk()) return; texts.map(t => voiceIdx[vx(t)]).filter(Boolean).forEach(f => decode(f).catch(() => {})); },
   /** Сказать фразу, не дожидаясь конца (подсказки по ходу). Обрывает предыдущую. */
   say(text, cueEl) {
     if (cueEl) cueEl.textContent = text;
     if (this.muted || !text) { if (audio) { audio.stop(); audio = null; } return; }
-    const f = voiceIdx[text.trim()]; if (audio) { audio.stop(); audio = null; }
+    const f = voiceIdx[vx(text)]; if (audio) { audio.stop(); audio = null; }
     const est = 400 + text.length * 70; this.until = Date.now() + est; this.hardUntil = Date.now() + est + 2500;
     if (f) { this.until = this.hardUntil = Date.now() + 15000; const h = playFile(f); audio = h; h.done.then(ok => { if (!ok && audio === h) sysSay(text); if (audio === h) this.until = 0; }); }
     else if (!sysSay(text, () => { this.until = 0; })) this.until = 0;
@@ -107,7 +111,7 @@ export const voice = {
     if (this.busy()) { const t0 = Date.now(); return new Promise(r => { const w = () => this.busy() && Date.now() - t0 < 2000 ? setTimeout(w, 80) : r(); w(); }).then(() => this.speak(text)); }
     return new Promise(res => { let done = false; const fin = () => { if (!done) { done = true; this.until = 0; res(); } };
       const est = 500 + text.length * 75; if (this.muted) return setTimeout(fin, 200);
-      const f = voiceIdx[text.trim()]; if (audio) { audio.stop(); audio = null; }
+      const f = voiceIdx[vx(text)]; if (audio) { audio.stop(); audio = null; }
       this.until = Date.now() + est; this.hardUntil = Date.now() + est + 15000;
       const tts = () => { if (!sysSay(text, () => setTimeout(fin, 150))) setTimeout(fin, est); else setTimeout(fin, est + 3000); };
       if (!f) return tts();

@@ -3,6 +3,8 @@
 // Данные на телефоне: bp_quick, bp_done, bp_pairs_fb (js/quicklog.js), область bp_goal, «нет мяча» bp_noball. Расчеты: js/personplan.js.
 import { go, esc, ic, toast, settings, clientHome, specBar } from './app.js';
 import { track, bookLink } from './track.js';
+import { LANG, T, HOME_URL } from './i18n.js';
+import { langLinks } from './lang.js';
 import { quickLog, doneLog, pairsFeedback, markPair, savePairsFeedback, mergeCabinet, clearCabinet } from './quicklog.js';
 import { loadPairs, pairHtml, wireVideos, cardSec, doseText, posterSrc, quickChanges, dayState } from './pairs.js';
 import { mountFigure, openFigure, publicTest } from './quick.js';
@@ -134,9 +136,9 @@ export async function personHome() {
     <a class="btn line" data-consult="cabinet" href="${bookLink('cabinet')}" target="_blank" rel="noopener" style="${btnLink}">Выбрать день и час · $9</a>`);
   document.body.classList.add('person');
   go(`<div class="scr fade" style="padding-bottom:40px"><div class="pad row" style="padding-top:calc(env(safe-area-inset-top) + 14px)"><h1 style="flex:1">${PROGRAM}</h1><button class="round" id="pset" aria-label="Настройки">${ic('settings')}</button></div>
-    <div class="pad" style="display:flex;flex-direction:column;gap:var(--s3);margin-top:var(--s3)">${sp && sp.a ? `<p style="font-size:16px;line-height:1.4">Программу для вас подготовил специалист: <b>${esc(sp.a)}</b>. ${sp.b ? 'Он видит, в какие дни вы занимались и был ли дискомфорт.' : ''}</p>` : ''}${programMap(s)}${nt ? `<p style="font-size:15px">Занятий: <b>${s.sessions} из ${s.total}</b></p>` : mapNote(s)}${today}${first}<div id="pask" style="display:contents"></div><div id="pfig" style="display:contents"></div>${path}${list}${hard || sp ? '' : book}
+    <div class="pad" style="display:flex;flex-direction:column;gap:var(--s3);margin-top:var(--s3)">${sp && sp.a ? `<p style="font-size:16px;line-height:1.4">Программу для вас подготовил специалист: <b>${esc(sp.a)}</b>. ${sp.b ? 'Он видит, в какие дни вы занимались и был ли дискомфорт.' : ''}</p>` : ''}${programMap(s)}${nt ? `<p style="font-size:15px">Занятий: <b>${s.sessions} из ${s.total}</b></p>` : mapNote(s)}${today}${first}<div id="pask" style="display:contents"></div><div id="pfig" style="display:contents"></div>${path}${list}${hard || sp || LANG !== 'ru' ? '' /* разбор идет на русском */ : book}
     ${saved ? '<button class="btn ghost" data-act="save" style="border:0">Сохранить или открыть на другом телефоне</button>' : ''}<button class="btn ghost" data-act="share" style="border:0">${ic('share', 's')}Отправить тест другу</button>${s.due || nt ? '' : '<button class="btn ghost" data-act="test" style="border:0">Пройти тест раньше</button>'}${LS.get('bp_reports') ? '<button class="btn ghost" id="prep" style="border:0">Отчёт и домашка от специалиста</button>' : ''}<div id="pask2" style="display:contents"></div><p class="sub" style="font-size:14px;line-height:1.4;text-align:center">Это общие упражнения${nt ? '' : ' по снимкам'}, а не лечение и не диагноз.</p></div></div>`);
-  mountFigure($('#pfig'), log); syncStats(); tellSpecialist(); const home0 = $('#pfig'); sync().then(ch => { if (ch && home0.isConnected && !document.querySelector('.sheet,.bp-pp')) personHome(); });
+  langLinks(document.querySelector('.scr')); mountFigure($('#pfig'), log); syncStats(); tellSpecialist(); const home0 = $('#pfig'); sync().then(ch => { if (ch && home0.isConnected && !document.querySelector('.sheet,.bp-pp')) personHome(); });
   // просьба о статистике после первого занятия; строка внизу, когда человек уже решил. Отключить и удалить можно всегда
   const ask = () => { const st0 = statsState(), a1 = $('#pask'), a2 = $('#pask2'); if (!a1) return; if (st0 === 'on') a2.innerHTML = statsRow(); else statsOpen().then(ok => { if (!a1.isConnected) return; if (!ok) { a2.innerHTML = ''; return; } if (!st0 && s.allDays && !nt && !rest && !hard && !sore && !LS.get('bp_stop')) a1.innerHTML = statsAsk(); else if (st0) a2.innerHTML = statsRow(); bindStats(personHome); }); bindStats(personHome); }; ask();
   if ($('#prep')) $('#prep').onclick = () => clientHome(true); specBar(document.querySelector('.scr')); $('#pset').onclick = settings; if ($('#noball')) $('#noball').onchange = e => { LS.set('bp_noball', e.target.checked ? '1' : ''); track('cab_noball', { c: e.target.checked ? 'on' : 'off' }, false); const y = scrollY; personHome().then(() => scrollTo(0, y)); };
@@ -146,14 +148,14 @@ export async function personHome() {
 }
 /** Тест раньше срока начинает новые 4 недели: предупреждаем, чтобы счет занятий не пропал неожиданно. */
 function earlyTest(s) { const d = sheet(`<h2 style="font-size:24px;line-height:1.2">Начать новые 4 недели?</h2><p style="font-size:16px;line-height:1.45;margin-top:10px">Сейчас сделано ${s.sessions} из ${s.total}. После нового теста счёт занятий начнётся заново. Сравнивать лучше ${fmtD(s.retestAt)}: за меньший срок разницу легко спутать с погрешностью камеры.</p><button class="btn" data-close style="margin-top:16px">Продолжить программу</button><button class="btn ghost" id="etgo" style="border:0;margin-top:4px">Всё равно пройти тест</button>`); d.querySelector('#etgo').onclick = () => { d.remove(); publicTest(); }; }
-function shareTest() { const url = location.origin + '/?for=me&ref=friend', text = 'Осанка: 4 недели. Бесплатная домашняя программа: тест по 4 фото, занятия до 10 минут и повторный тест через месяц.'; track('share_result', { c: 'cabinet' }, false);
-  if (navigator.share) navigator.share({ title: 'Тест осанки BodyPassport', text, url }).catch(() => {}); else navigator.clipboard.writeText(text + ' ' + url).then(() => toast('Ссылка скопирована'), () => prompt('Скопируйте ссылку', url)); }
+function shareTest() { const url = location.origin + HOME_URL + '?for=me&ref=friend', text = T('Осанка: 4 недели. Бесплатная домашняя программа: тест по 4 фото, занятия до 10 минут и повторный тест через месяц.'); track('share_result', { c: 'cabinet' }, false);
+  if (navigator.share) navigator.share({ title: T('Тест осанки BodyPassport'), text, url }).catch(() => {}); else navigator.clipboard.writeText(text + ' ' + url).then(() => toast('Ссылка скопирована'), () => prompt('Скопируйте ссылку', url)); }
 
 // ---------- сохранить кабинет ----------
 const cabinet = () => ({ v: 1, q: quickLog(), d: doneLog(), f: pairsFeedback(), g: goal(), n: skipped(), x: LS.get('bp_stop') || '', ...(from() || {}) });
 /** Программу передал специалист: { a: имя, b: ящик для отметок }. */
 const from = () => { try { return JSON.parse(LS.get('bp_me_from') || 'null'); } catch (e) { return null; } };
-export async function cabinetLink() { return location.origin + '/#me=' + await packCabinet(cabinet()); }
+export async function cabinetLink() { return location.origin + HOME_URL + '#me=' + await packCabinet(cabinet()); }
 /** Специалист видит, что программу открыли и как идут занятия: зашифровано ключом из ссылки, без замеров. */
 let sending = false;
 async function tellSpecialist() { const f = from(); if (!f || !f.b || sending || LS.get('bp_acc') === 'pro') return; const byDay = new Map(); for (const r of doneLog()) { const k = new Date(r.t).toDateString(), x = byDay.get(k) || { t: r.t, n: 0 }; x.n++; byDay.set(k, x); }
@@ -181,7 +183,7 @@ async function saveSheet() {
     ${canInstall() ? `<button class="btn line" id="svi" style="margin-top:14px">${ic('download', 's')}Поставить иконку на экран</button>` : ''}<button class="btn ghost" data-close style="border:0;margin-top:6px">Закрыть</button>`);
   const ok = c => { LS.set('bp_cab_saved', String(Date.now())); track('cab_save', { c }, false); };
   if (can) d.querySelector('#svm').onclick = () => { d.remove(); mailLogin(); };
-  if (url) d.querySelector('#svl').onclick = async () => { try { if (navigator.share) await navigator.share({ title: 'Моя программа BodyPassport', url }); else { await navigator.clipboard.writeText(url); toast('Ссылка скопирована. Вставьте её в «Избранное»'); } ok('link'); d.remove(); personHome(); }
+  if (url) d.querySelector('#svl').onclick = async () => { try { if (navigator.share) await navigator.share({ title: T('Моя программа BodyPassport'), url }); else { await navigator.clipboard.writeText(url); toast('Ссылка скопирована. Вставьте её в «Избранное»'); } ok('link'); d.remove(); personHome(); }
     catch (e) { if (e && e.name === 'AbortError') return; prompt('Скопируйте ссылку', url); ok('link'); } };
   if (d.querySelector('#svi')) d.querySelector('#svi').onclick = () => { d.remove(); track('cab_save', { c: 'icon' }, false); installGuide({ link: url || location.origin, client: true, person: true }); };
 }
@@ -193,9 +195,9 @@ function remindSheet() {
     <button class="btn" id="rmok" style="margin-top:16px">${ic('calendar', 's')}Добавить в календарь</button><button class="btn ghost" data-close style="border:0;margin-top:4px">Не сейчас</button>`);
   const paint = () => d.querySelectorAll('[data-h]').forEach(b => { const on = +b.dataset.h === hour; b.setAttribute('aria-pressed', on); b.style.background = on ? 'var(--brand)' : ''; b.style.color = on ? '#fff' : ''; }); paint();
   d.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { hour = +b.dataset.h; paint(); });
-  d.querySelector('#rmok').onclick = () => { const p = reminderPlan({ hour, doneToday: s.doneToday, retestAt: s.retestAt }), url = location.origin + '/';
-    if (android) window.open(googleCal(p, url, Intl.DateTimeFormat().resolvedOptions().timeZone), '_blank', 'noopener');
-    else if (platform().startsWith('ios') || /iPhone|iPad/.test(navigator.userAgent)) { const m = /UNTIL=(\w+)/.exec(p.rule); location.href = '/api/cabinet?' + new URLSearchParams({ a: 'ics', s: p.startS, e: p.endS, rs: p.retestS, re: p.retestE, d: p.days.join(','), u: m[1] }); }
-    else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([reminderIcs(p, url)], { type: 'text/calendar' })); a.download = 'bodypassport.ics'; a.click(); }
+  d.querySelector('#rmok').onclick = () => { const p = reminderPlan({ hour, doneToday: s.doneToday, retestAt: s.retestAt }), url = location.origin + HOME_URL;
+    if (android) window.open(googleCal(p, url, Intl.DateTimeFormat().resolvedOptions().timeZone, LANG), '_blank', 'noopener');
+    else if (platform().startsWith('ios') || /iPhone|iPad/.test(navigator.userAgent)) { const m = /UNTIL=(\w+)/.exec(p.rule); location.href = '/api/cabinet?' + new URLSearchParams({ a: 'ics', l: LANG, s: p.startS, e: p.endS, rs: p.retestS, re: p.retestE, d: p.days.join(','), u: m[1] }); }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([reminderIcs(p, url, LANG)], { type: 'text/calendar' })); a.download = 'bodypassport.ics'; a.click(); }
     LS.set('bp_cab_rem', String(Date.now())); track('cab_remind', { n: hour }, false); d.remove(); toast(android ? 'Нажмите «Сохранить» в календаре' : 'Откройте файл и добавьте события'); personHome(); };
 }

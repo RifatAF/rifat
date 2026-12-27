@@ -2,6 +2,7 @@
 // До согласия и кода на сервер не уходит ничего. Фото не уходят никогда. Сервер: api/cabinet.js.
 import { esc, toast } from './app.js';
 import { track } from './track.js';
+import { LANG } from './i18n.js';
 export const ME_CONSENT = '2026-12-25';
 const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
 const read = () => { try { const o = JSON.parse(LS.get('bp_me') || 'null'); return o && o.token ? o : null; } catch (e) { return null; } }, save = o => LS.set('bp_me', JSON.stringify(o));
@@ -37,7 +38,7 @@ export function loginSheet(sheet, { done, save: saving }) {
     box.querySelector('#mec').onchange = box.querySelector('#mee').oninput = () => err('');
     box.querySelector('#mef').onsubmit = async e => { e.preventDefault(); mail = box.querySelector('#mee').value.trim(); if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(mail)) return err('Проверьте адрес, например anna@mail.com'); if (!box.querySelector('#mec').checked) return err('Поставьте галочку: без согласия хранить нельзя');
       const b = box.querySelector('#meb'); b.disabled = true; b.textContent = 'Отправляем…'; err('');
-      try { const r = await api('code', { method: 'POST', body: JSON.stringify({ email: mail, consent: ME_CONSENT }) }), j = await r.json().catch(() => ({})); if (!r.ok && !(r.status === 429 && /минут/.test(j.error || ''))) throw new Error(j.error || 'Не получилось. Попробуйте позже'); s2(); }
+      try { const r = await api('code', { method: 'POST', body: JSON.stringify({ email: mail, consent: ME_CONSENT, l: LANG }) }), j = await r.json().catch(() => ({})); if (!r.ok && !(r.status === 429 && /минут/.test(j.error || ''))) throw new Error(j.error || 'Не получилось. Попробуйте позже'); s2(); }
       catch (x) { err(/fetch|network|load failed/i.test(x.message) ? 'Нет связи. Проверьте интернет' : x.message); b.disabled = false; b.textContent = 'Прислать код'; } }; };
   const s2 = () => { box.innerHTML = `<h2 style="font-size:24px;line-height:1.2">Введите код из письма</h2><p style="font-size:16px;line-height:1.45;margin-top:8px">Отправили на <b>${esc(mail)}</b>. Обычно приходит за минуту. Нет письма, посмотрите в «Спаме».</p>
       <form id="mef" novalidate style="margin-top:14px"><label for="mek" style="font-size:16px;font-weight:600">Код, 6 цифр</label><input id="mek" class="field" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" style="${field};font-size:28px;letter-spacing:8px;text-align:center">
