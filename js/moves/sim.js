@@ -113,17 +113,21 @@ const [M,tS,tH,tB,tE,tL]=await Promise.all([getJSON(base+'model.json'),T('skin.j
    каждый кадр натягивается между бедрами, как мембрана с закрепленным краем (тем сильнее, чем больше согнут таз). */
 function seat(mesh){const g=mesh.geometry,P=g.attributes.position,n=P.count,ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
  const key=new Map(),id=new Int32Array(n),rep=[];for(let i=0;i<n;i++){const k=[0,1,2].map(q=>Math.round(P.array[i*3+q]*200)).join();let v=key.get(k);if(v===undefined){v=rep.length;key.set(k,v);rep.push(i)}id[i]=v}
- const m=rep.length,W=new Float32Array(m),nb=Array.from({length:m},()=>new Set()),I=g.index.array,F=[];
- for(let j=0;j<m;j++){const i=rep[j],x=Math.abs(P.getX(i)),y=P.getY(i);W[j]=(1-ss(.6,1.4,x))*ss(-1.15,-.35,y)*(1-ss(.8,1.5,y))*ss(-.75,-.35,P.getZ(i))}
- for(let i=0;i<I.length;i+=3){const a=id[I[i]],b=id[I[i+1]],c=id[I[i+2]];if(a==b||b==c||a==c)continue;if(W[a]+W[b]+W[c]>0)F.push(a,b,c);nb[a].add(b).add(c);nb[b].add(a).add(c);nb[c].add(a).add(b)}
- const act=[],need=new Set();for(let j=0;j<m;j++)if(W[j]>.001){act.push(j);need.add(j);nb[j].forEach(k=>need.add(k))}for(const j of F)need.add(j);
+ const m=rep.length,B1=new Float32Array(m),RT=new Float32Array(m),B2=new Float32Array(m),W=new Float32Array(m),nb=Array.from({length:m},()=>new Set()),I=g.index.array,F=[];
+ for(let j=0;j<m;j++){const i=rep[j],x=Math.abs(P.getX(i)),y=P.getY(i);W[j]=(1-ss(.6,1.4,x))*ss(-1.15,-.35,y)*(1-ss(.8,1.5,y))*ss(-.75,-.35,P.getZ(i));
+  /* ягодицы: B1 разглаживает залом между тазом и бедром, B2 возвращает объём большой ягодичной, который скиннинг съедает при сгибании */
+  const z=P.getZ(i),bk=1-ss(-.1,.5,z),sb=1-ss(.5,1.3,z);RT[j]=.6*(1-ss(-.9,.9,z))*ss(-1,.4,y)*(1-ss(.8,1.7,x)*.7)*(1-ss(1.3,2,y));B1[j]=ss(-1.25,-.35,y)*(1-ss(1.25,1.9,y))*sb*(.22+.78*ss(.05,.3,x));B2[j]=Math.exp(-((x-.68)**2)/.4-((y-.3)**2)/.6)*bk*ss(.05,.35,x)*(1-ss(.9,1.4,y))}
+ for(let i=0;i<I.length;i+=3){const a=id[I[i]],b=id[I[i+1]],c=id[I[i+2]];if(a==b||b==c||a==c)continue;if(W[a]+W[b]+W[c]+B1[a]+B1[b]+B1[c]+B2[a]+B2[b]+B2[c]>0)F.push(a,b,c);nb[a].add(b).add(c);nb[b].add(a).add(c);nb[c].add(a).add(b)}
+ const act=[],need=new Set();for(let j=0;j<m;j++)if(W[j]>.001||B1[j]>.001||B2[j]>.01||RT[j]>.01){act.push(j);need.add(j);nb[j].forEach(k=>need.add(k))}for(const j of F)need.add(j);
  const nl=act.map(j=>[...nb[j]]),X3=new Float32Array(m*3),N3=new Float32Array(m*3),fx=new Float32Array(n*4),fn=new Float32Array(n*3),vs=[];
- for(let i=0;i<n;i++)if(W[id[i]]>.001){vs.push(i);fx[i*4+3]=ss(0,.12,W[id[i]])}
+ for(let i=0;i<n;i++){const w=Math.max(W[id[i]],B1[id[i]],B2[id[i]],RT[id[i]]);if(w>.001){vs.push(i);fx[i*4+3]=ss(0,.12,w)}}
  g.setAttribute('fx',new THREE.BufferAttribute(fx,4));g.setAttribute('fn',new THREE.BufferAttribute(fn,3));
  const SI=g.attributes.skinIndex.array,SW=g.attributes.skinWeight.array;
- return()=>{skel.update();const BM=skel.boneMatrices;for(const j of need){const i=rep[j],x=P.getX(i),y=P.getY(i),z=P.getZ(i);let a=0,b=0,c=0;for(let q=0;q<4;q++){const w=SW[i*4+q];if(!w)continue;const o=SI[i*4+q]*16;a+=w*(BM[o]*x+BM[o+4]*y+BM[o+8]*z+BM[o+12]);b+=w*(BM[o+1]*x+BM[o+5]*y+BM[o+9]*z+BM[o+13]);c+=w*(BM[o+2]*x+BM[o+6]*y+BM[o+10]*z+BM[o+14])}X3[j*3]=a;X3[j*3+1]=b;X3[j*3+2]=c}
+ return glut=>{skel.update();const BM=skel.boneMatrices;for(const j of need){const i=rep[j],x=P.getX(i),y=P.getY(i),z=P.getZ(i);let a=0,b=0,c=0;for(let q=0;q<4;q++){const w=SW[i*4+q];if(!w)continue;const o=SI[i*4+q]*16;a+=w*(BM[o]*x+BM[o+4]*y+BM[o+8]*z+BM[o+12]);b+=w*(BM[o+1]*x+BM[o+5]*y+BM[o+9]*z+BM[o+13]);c+=w*(BM[o+2]*x+BM[o+6]*y+BM[o+10]*z+BM[o+14])}const t=RT[j]*glut;if(t>.002){a+=(BM[0]*x+BM[4]*y+BM[8]*z+BM[12]-a)*t;b+=(BM[1]*x+BM[5]*y+BM[9]*z+BM[13]-b)*t;c+=(BM[2]*x+BM[6]*y+BM[10]*z+BM[14]-c)*t}X3[j*3]=a;X3[j*3+1]=b;X3[j*3+2]=c}
+  for(let it=0;it<26;it++)for(let q=0;q<act.length;q++){const j=act[q],w=B1[j]*.6;if(w<.01)continue;const L=nl[q],l=L.length;let x=0,y=0,z=0;for(const k of L){x+=X3[k*3];y+=X3[k*3+1];z+=X3[k*3+2]}X3[j*3]+=(x/l-X3[j*3])*w;X3[j*3+1]+=(y/l-X3[j*3+1])*w;X3[j*3+2]+=(z/l-X3[j*3+2])*w}
   for(let it=0;it<22;it++)for(let q=0;q<act.length;q++){const j=act[q],L=nl[q],w=W[j]*(1+.72*W[j]*(it<18));let x=0,y=0,z=0;for(const k of L){x+=X3[k*3];y+=X3[k*3+1];z+=X3[k*3+2]}const l=L.length;X3[j*3]+=(x/l-X3[j*3])*w;X3[j*3+1]+=(y/l-X3[j*3+1])*w;X3[j*3+2]+=(z/l-X3[j*3+2])*w}
-  N3.fill(0);for(let i=0;i<F.length;i+=3){const a=F[i]*3,b=F[i+1]*3,c=F[i+2]*3,ux=X3[b]-X3[a],uy=X3[b+1]-X3[a+1],uz=X3[b+2]-X3[a+2],wx=X3[c]-X3[a],wy=X3[c+1]-X3[a+1],wz=X3[c+2]-X3[a+2],x=uy*wz-uz*wy,y=uz*wx-ux*wz,z=ux*wy-uy*wx;for(const k of[a,b,c]){N3[k]+=x;N3[k+1]+=y;N3[k+2]+=z}}
+  const nrm=()=>{N3.fill(0);for(let i=0;i<F.length;i+=3){const a=F[i]*3,b=F[i+1]*3,c=F[i+2]*3,ux=X3[b]-X3[a],uy=X3[b+1]-X3[a+1],uz=X3[b+2]-X3[a+2],wx=X3[c]-X3[a],wy=X3[c+1]-X3[a+1],wz=X3[c+2]-X3[a+2],x=uy*wz-uz*wy,y=uz*wx-ux*wz,z=ux*wy-uy*wx;for(const k of[a,b,c]){N3[k]+=x;N3[k+1]+=y;N3[k+2]+=z}}};nrm();
+  for(const j of act){const k=B2[j]*.3*glut;if(k<.002)continue;const l=Math.hypot(N3[j*3],N3[j*3+1],N3[j*3+2])||1;for(let q=0;q<3;q++)X3[j*3+q]+=N3[j*3+q]/l*k}nrm();
   for(const i of vs){const j=id[i]*3,l=Math.hypot(N3[j],N3[j+1],N3[j+2])||1;for(let q=0;q<3;q++){fx[i*4+q]=X3[j+q];fn[i*3+q]=N3[j+q]/l}}
   g.attributes.fx.needsUpdate=g.attributes.fn.needsUpdate=true}}
 
@@ -240,7 +244,7 @@ function render(dt){cur=seqAt(t);const k=dt?1-Math.exp(-dt*5):1;err=mix(err,errT
  const o=applyPose(cur.x,t/total,err);U.side.value=ex.side||0;
  const f=o.level??1;CH.forEach((c,i)=>{const w=(ex.work&&ex.work[c]||0)*f,wE=(ex.workErr?(ex.workErr[c]||0):(ex.work&&ex.work[c]||0)*.6)*f,s=(ex.stretch&&ex.stretch[c]||0)*f*(1-err*.45);ACT[i>>2].value.setComponent(i%4,mix(w,wE,err));STR[i>>2].value.setComponent(i%4,s)});
  U.calf.value.set((ex.work&&ex.work.calf||0)*f*(1-err*.4),(ex.stretch&&ex.stretch.calf||0)*f*(1-err*.75));
- {const h=s=>{const v=X('lowerleg01',s).clone().sub(X('upperleg01',s)).applyQuaternion(WQ[0].clone().invert());return Math.atan2(v.z,-v.y)/D};U.hipK.value=clamp((Math.min(h('L'),h('R'))-30)/40);const sk=[WP[0],...[0,B['upperleg01.L'],B['upperleg02.L'],B['upperleg01.R'],B['upperleg02.R'],B['spine05']].map(i=>WQ[i])].map(v=>v.toArray().map(c=>c.toFixed(4))).join();/* поза та же: ткань не пересчитываем */if(U.hipK.value>0&&sk!==seatK){seatK=sk;S.updateMatrixWorld();seatFix()}}
+ {const h=s=>{const v=X('lowerleg01',s).clone().sub(X('upperleg01',s)).applyQuaternion(WQ[0].clone().invert());return Math.atan2(v.z,-v.y)/D};U.hipK.value=clamp((Math.min(h('L'),h('R'))-30)/40);const sk=[WP[0],...[0,B['upperleg01.L'],B['upperleg02.L'],B['upperleg01.R'],B['upperleg02.R'],B['spine05']].map(i=>WQ[i])].map(v=>v.toArray().map(c=>c.toFixed(4))).join();/* поза та же: ткань не пересчитываем */if(U.hipK.value>0&&sk!==seatK){seatK=sk;S.updateMatrixWorld();seatFix(clamp((Math.min(h('L'),h('R'))-40)/65))}}
  U.breath.value=.5+.5*Math.sin(t/total*Math.PI*4);
  if(goal){const a=dt?1-Math.exp(-dt*6):1;cam.position.lerp(goal,a);ctl.target.lerp(gT,a);if(cam.position.distanceTo(goal)<.004)goal=null}
  ctl.update();const d=cam.position.distanceTo(ctl.target);S.fog.near=d;S.fog.far=d+5;R.render(S,cam)}
