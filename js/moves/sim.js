@@ -122,7 +122,7 @@ function seat(mesh){const g=mesh.geometry,P=g.attributes.position,n=P.count,ss=(
  g.setAttribute('fx',new THREE.BufferAttribute(fx,4));g.setAttribute('fn',new THREE.BufferAttribute(fn,3));
  const SI=g.attributes.skinIndex.array,SW=g.attributes.skinWeight.array;
  return()=>{skel.update();const BM=skel.boneMatrices;for(const j of need){const i=rep[j],x=P.getX(i),y=P.getY(i),z=P.getZ(i);let a=0,b=0,c=0;for(let q=0;q<4;q++){const w=SW[i*4+q];if(!w)continue;const o=SI[i*4+q]*16;a+=w*(BM[o]*x+BM[o+4]*y+BM[o+8]*z+BM[o+12]);b+=w*(BM[o+1]*x+BM[o+5]*y+BM[o+9]*z+BM[o+13]);c+=w*(BM[o+2]*x+BM[o+6]*y+BM[o+10]*z+BM[o+14])}X3[j*3]=a;X3[j*3+1]=b;X3[j*3+2]=c}
-  for(let it=0;it<80;it++)for(let q=0;q<act.length;q++){const j=act[q],L=nl[q],w=W[j];let x=0,y=0,z=0;for(const k of L){x+=X3[k*3];y+=X3[k*3+1];z+=X3[k*3+2]}const l=L.length;X3[j*3]+=(x/l-X3[j*3])*w;X3[j*3+1]+=(y/l-X3[j*3+1])*w;X3[j*3+2]+=(z/l-X3[j*3+2])*w}
+  for(let it=0;it<22;it++)for(let q=0;q<act.length;q++){const j=act[q],L=nl[q],w=W[j]*(1+.72*W[j]*(it<18));let x=0,y=0,z=0;for(const k of L){x+=X3[k*3];y+=X3[k*3+1];z+=X3[k*3+2]}const l=L.length;X3[j*3]+=(x/l-X3[j*3])*w;X3[j*3+1]+=(y/l-X3[j*3+1])*w;X3[j*3+2]+=(z/l-X3[j*3+2])*w}
   N3.fill(0);for(let i=0;i<F.length;i+=3){const a=F[i]*3,b=F[i+1]*3,c=F[i+2]*3,ux=X3[b]-X3[a],uy=X3[b+1]-X3[a+1],uz=X3[b+2]-X3[a+2],wx=X3[c]-X3[a],wy=X3[c+1]-X3[a+1],wz=X3[c+2]-X3[a+2],x=uy*wz-uz*wy,y=uz*wx-ux*wz,z=ux*wy-uy*wx;for(const k of[a,b,c]){N3[k]+=x;N3[k+1]+=y;N3[k+2]+=z}}
   for(const i of vs){const j=id[i]*3,l=Math.hypot(N3[j],N3[j+1],N3[j+2])||1;for(let q=0;q<3;q++){fx[i*4+q]=X3[j+q];fn[i*3+q]=N3[j+q]/l}}
   g.attributes.fx.needsUpdate=g.attributes.fn.needsUpdate=true}}
@@ -139,7 +139,7 @@ const P=(o,k)=>patch(new THREE.MeshPhysicalMaterial(o),k),mats={
  shorts:P({color:'#23272f',roughness:.72,side:2,alphaToCoverage:true,sheen:.5,sheenRoughness:.5,sheenColor:'#8792a8'},'shorts'),
  hair:P({map:tH,alphaTest:.06,alphaToCoverage:true,side:2,roughness:.62,color:'#8a7060'},'plain'),brow:P({map:tB,transparent:true,depthWrite:false,roughness:.9,color:'#4b382c',polygonOffset:true,polygonOffsetFactor:-2},'plain'),
  eye:P({map:tE,roughness:.12},'plain'),lash:P({map:tL,transparent:true,depthWrite:false,side:2,color:'#221a16'},'plain')};
-let shortsMesh;const geos={};for(const k in mats){const g=geos[k]=geo(M.meshes[k],k=='body'||k=='tee'||k=='shorts'||k=='hair'),m=new THREE.SkinnedMesh(g,mats[k]);if(k=='shorts')shortsMesh=m;
+let shortsMesh,seatK='';const geos={};for(const k in mats){const g=geos[k]=geo(M.meshes[k],k=='body'||k=='tee'||k=='shorts'||k=='hair'),m=new THREE.SkinnedMesh(g,mats[k]);if(k=='shorts')shortsMesh=m;
  m.bind(skel,new THREE.Matrix4());m.bindMode='detached';m.frustumCulled=false;m.castShadow=k=='body'||k=='hair';m.receiveShadow=k!='brow'&&k!='lash';G.add(m)}
 const seatFix=seat(shortsMesh);
 /* с detached-привязкой матрицы костей берём в системе группы */
@@ -240,7 +240,7 @@ function render(dt){cur=seqAt(t);const k=dt?1-Math.exp(-dt*5):1;err=mix(err,errT
  const o=applyPose(cur.x,t/total,err);U.side.value=ex.side||0;
  const f=o.level??1;CH.forEach((c,i)=>{const w=(ex.work&&ex.work[c]||0)*f,wE=(ex.workErr?(ex.workErr[c]||0):(ex.work&&ex.work[c]||0)*.6)*f,s=(ex.stretch&&ex.stretch[c]||0)*f*(1-err*.45);ACT[i>>2].value.setComponent(i%4,mix(w,wE,err));STR[i>>2].value.setComponent(i%4,s)});
  U.calf.value.set((ex.work&&ex.work.calf||0)*f*(1-err*.4),(ex.stretch&&ex.stretch.calf||0)*f*(1-err*.75));
- {const h=s=>{const v=X('lowerleg01',s).clone().sub(X('upperleg01',s)).applyQuaternion(WQ[0].clone().invert());return Math.atan2(v.z,-v.y)/D};U.hipK.value=clamp((Math.min(h('L'),h('R'))-30)/40);if(U.hipK.value>0){S.updateMatrixWorld();seatFix()}}
+ {const h=s=>{const v=X('lowerleg01',s).clone().sub(X('upperleg01',s)).applyQuaternion(WQ[0].clone().invert());return Math.atan2(v.z,-v.y)/D};U.hipK.value=clamp((Math.min(h('L'),h('R'))-30)/40);const sk=[WP[0],...[0,B['upperleg01.L'],B['upperleg02.L'],B['upperleg01.R'],B['upperleg02.R'],B['spine05']].map(i=>WQ[i])].map(v=>v.toArray().map(c=>c.toFixed(4))).join();/* поза та же: ткань не пересчитываем */if(U.hipK.value>0&&sk!==seatK){seatK=sk;S.updateMatrixWorld();seatFix()}}
  U.breath.value=.5+.5*Math.sin(t/total*Math.PI*4);
  if(goal){const a=dt?1-Math.exp(-dt*6):1;cam.position.lerp(goal,a);ctl.target.lerp(gT,a);if(cam.position.distanceTo(goal)<.004)goal=null}
  ctl.update();const d=cam.position.distanceTo(ctl.target);S.fog.near=d;S.fog.far=d+5;R.render(S,cam)}
