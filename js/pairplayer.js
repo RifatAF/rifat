@@ -20,6 +20,7 @@ const CSS = `.bp-pp{position:fixed;inset:0;z-index:80;background:var(--bg,#F7F7F
 .bp-pp-3d{position:absolute;right:10px;bottom:10px;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:rgba(0,0,0,.65);color:#fff;font:600 15px/1 var(--font,system-ui);cursor:pointer}
 .bp-pp-media .nc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;font-size:15px;line-height:1.4;color:var(--sub,#6B7280)}
 .bp-pp-kind{font:700 13px/1 var(--font,system-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--sub,#6B7280);margin-top:12px}
+.bp-pp-kind{display:flex;align-items:center;gap:10px}.bp-pp-back{min-height:44px;margin:-10px 0;padding:0 14px;border:0;border-radius:22px;background:var(--surface-2,#ECEDF1);color:var(--text,#111);font:600 15px/1 var(--font,system-ui);cursor:pointer}
 .bp-pp-t{font-size:24px;line-height:1.15;font-weight:800;margin-top:6px}
 .bp-pp-dose{margin:4px 0 0;font-weight:600;font-size:17px;line-height:1.3;color:var(--sub,#4B5563)}
 .bp-pp-steps{margin:10px 0 0;padding-left:24px;font-size:18px;line-height:1.4}.bp-pp-steps li{margin-top:6px;transition:color .2s}.bp-pp-steps li.now{font-weight:700}
@@ -68,7 +69,7 @@ export async function playPairs(sess, n = 0) {
     box.innerHTML = `${top()}<div class="bp-pp-body">
       <div class="bp-pp-media">${card.noClip ? `<div class="nc">Видео этого упражнения скоро будет.<br>Слушайте подсказки и смотрите шаги ниже.</div>`
         : `<video src="${esc(videoSrc(id, card))}" poster="${esc(posterSrc(id, card))}" muted loop playsinline autoplay aria-hidden="true"></video>`}<button class="bp-pp-3d" data-3d>В 3D</button></div>
-      <div class="bp-pp-kind">Упражнение ${i + 1} из ${M} · ${KIND[card.type] || ''}</div>
+      <div class="bp-pp-kind">${i ? '<button class="bp-pp-back" data-prev aria-label="Вернуться к прошлому упражнению">‹ Назад</button>' : ''}<span>Упражнение ${i + 1} из ${M} · ${KIND[card.type] || ''}</span></div>
       <h2 class="bp-pp-t">${esc(card.title)}</h2>
       <p class="bp-pp-dose">${esc(doseText(card, side))}</p>
       <ol class="bp-pp-steps">${(card.steps || []).slice(0, 3).map(x => `<li>${esc(x)}</li>`).join('')}</ol>
@@ -165,6 +166,7 @@ export async function playPairs(sess, n = 0) {
       m.setAttribute('aria-pressed', !voice.muted); m.textContent = voice.muted ? 'Голос выкл' : 'Голос'; };
     const mic = box.querySelector('[data-mic]'); if (mic) mic.onclick = () => listen ? micOff() : micOn();
     const nx = box.querySelector('[data-next]'); if (nx) nx.onclick = () => forward(false);
+    const pv = box.querySelector('[data-prev]'); if (pv) pv.onclick = prev;
     const sk = box.querySelector('[data-skip]'); if (sk) sk.onclick = () => { if (g < 0) next(false, true); else { hush(); screen(); } };
     const d3 = box.querySelector('[data-3d]'); if (d3) d3.onclick = () => { const was = paused; if (!was) pause(true); track('move3d', { c: items[i].id }, false);
       const back = () => { if (!was && !finished && box.isConnected) pause(false); };
