@@ -87,6 +87,7 @@
   ],
   "cards": {
     "ball_pec": {
+      "need": ["мяч", "стена"],
       "title": "Мяч под ключицу",
       "type": "massage",
       "sided": true,
@@ -100,6 +101,7 @@
       "stop": "Покалывание или онемение руки."
     },
     "pec_wall_stretch": {
+      "need": ["стена"],
       "title": "Растяжка груди у стены",
       "type": "stretch",
       "sided": true,
@@ -114,6 +116,8 @@
       "stop": "Боль в плече."
     },
     "y_prone": {
+      "need": ["коврик", "полотенце"],
+      "rep": 6,
       "land": true,
       "title": "«Буква Y» лёжа",
       "type": "strength",
@@ -126,6 +130,7 @@
       "stop": "Боль в плече."
     },
     "ball_skull": {
+      "need": ["коврик", "мяч"],
       "land": true,
       "title": "Мяч под затылок",
       "type": "massage",
@@ -138,6 +143,7 @@
       "stop": "Головокружение, тошнота, онемение, головная боль."
     },
     "upper_trap_stretch": {
+      "need": ["стул"],
       "title": "Растяжка верха плеча",
       "type": "stretch",
       "sided": true,
@@ -152,6 +158,7 @@
       "stop": "Онемение руки."
     },
     "chin_nod_wall": {
+      "need": ["стена"],
       "title": "Кивок к стене",
       "type": "strength",
       "sided": false,
@@ -163,6 +170,7 @@
       "stop": "Головокружение."
     },
     "ball_quad": {
+      "need": ["коврик", "мяч"],
       "land": true,
       "title": "Мяч на переднюю часть бедра",
       "type": "massage",
@@ -177,6 +185,7 @@
       "stop": "Острая боль."
     },
     "hip_flexor_stretch": {
+      "need": ["коврик", "полотенце"],
       "title": "Растяжка в выпаде на колене",
       "type": "stretch",
       "sided": true,
@@ -191,6 +200,8 @@
       "stop": "Боль в колене."
     },
     "glute_bridge": {
+      "need": ["коврик"],
+      "rep": 5,
       "land": true,
       "title": "Ягодичный мостик",
       "type": "strength",
@@ -203,6 +214,7 @@
       "stop": "Боль в спине."
     },
     "ball_adductor": {
+      "need": ["коврик", "мяч"],
       "land": true,
       "title": "Мяч на внутреннюю часть бедра",
       "type": "massage",
@@ -217,6 +229,7 @@
       "stop": "Острая боль."
     },
     "butterfly": {
+      "need": ["коврик", "стена"],
       "land": true,
       "title": "«Бабочка» у стены",
       "type": "stretch",
@@ -230,6 +243,8 @@
       "stop": "Боль в паху."
     },
     "clamshell": {
+      "need": ["коврик"],
+      "rep": 3,
       "title": "«Ракушка»",
       "type": "strength",
       "sided": true,
@@ -243,6 +258,7 @@
       "stop": "Боль в бедре."
     },
     "ball_low_back": {
+      "need": ["коврик", "мяч"],
       "land": true,
       "title": "Мяч на поясницу",
       "type": "massage",
@@ -255,6 +271,7 @@
       "stop": "Острая боль, онемение, боль отдаёт в ногу."
     },
     "knees_to_chest": {
+      "need": ["коврик"],
       "land": true,
       "title": "Колени к груди",
       "type": "stretch",
@@ -268,6 +285,8 @@
       "stop": "Боль отдаёт в ногу."
     },
     "dead_bug": {
+      "need": ["коврик"],
+      "rep": 4,
       "land": true,
       "title": "«Мёртвый жук»",
       "type": "strength",

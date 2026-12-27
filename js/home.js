@@ -70,7 +70,7 @@ export function homePage(o) {
     <header class="hm-top"><div class="w"><nav class="hm-nav"><img src="icons/bp7-64.png" width="30" height="30" alt="" style="border-radius:8px"><b>BodyPassport</b><a href="/pro">Специалистам</a><button id="hmin">Личный кабинет</button></nav></div>
       <div class="w hm-h"><div><h1>12 коротких занятий под вашу осанку</h1>
         <p class="s">Снимите себя на 4 фото. Телефон покажет, как вы стоите, и соберёт домашнюю программу на 4 недели.</p>
-        <div class="hm-go"><button class="hm-b w1" data-test="top">Начать с теста</button><button class="hm-b w2" data-first="top">Сначала занятие, без камеры</button></div>
+        <div class="hm-go"><button class="hm-b w1" data-test="top">Пройти тест, 5 минут</button><button class="hm-b w2" data-first="top">Начать занятие без теста</button></div>
         <p class="hm-n">Бесплатно, без карты и регистрации.</p></div>
         <div class="hm-v"><video data-v muted loop playsinline preload="none" poster="video/glute_bridge.jpg" src="video/glute_bridge.mp4" aria-label="Ягодичный мостик: 3D-модель показывает движение, красным выделены работающие мышцы"></video></div></div></header>
     <main class="w">
@@ -82,7 +82,7 @@ export function homePage(o) {
         <div class="hm-les" id="hmles"></div></section>
       <section class="hm-s"><h2>${PROGRAM}</h2><p class="lead">Три занятия в неделю, каждое до 10 минут. Пропустили день, продолжаете с того же места.</p>
         <ol class="hm-wk">${Array.from({ length: WEEKS }, (_, i) => `<li>Неделя ${i + 1}<div aria-label="${PER_WEEK} занятия">${'<u></u>'.repeat(PER_WEEK)}</div></li>`).join('')}</ol>
-        <ol class="hm-way"><li><small>Сегодня, 5 минут</small><h3>Тест по 4 фото</h3><p>И сразу первое занятие по вашему результату.</p></li><li><small>Три раза в неделю</small><h3>Занятие с голосом</h3><p>Голос считает время и ведёт от упражнения к упражнению.</p></li><li><small>Когда удобно</small><h3>Напоминание</h3><p>Добавляете дни занятий в календарь телефона.</p></li><li><small>Через 4 недели</small><h3>Повторный тест</h3><p>Две фигуры рядом: тогда и сейчас.</p></li></ol></section>
+        <ol class="hm-way"><li><small>Сегодня, 5 минут</small><h3>Тест по 4 фото</h3><p>И сразу первое занятие по вашему результату.</p></li><li><small>Три раза в неделю</small><h3>Занятие с голосом</h3><p>Голос объясняет, ждёт, пока вы займёте положение, и считает время.</p></li><li><small>Когда удобно</small><h3>Напоминание</h3><p>Добавляете дни занятий в календарь телефона.</p></li><li><small>Через 4 недели</small><h3>Повторный тест</h3><p>Две фигуры рядом: тогда и сейчас.</p></li></ol></section>
       <section class="hm-s hm-cab"><div><h2>Личный кабинет без пароля</h2><p class="lead">Открываете и сразу видите, что делать сегодня.</p>
           <ul class="hm-ul">${li('Занятие на сегодня и сколько уже сделано')}${li('Ваша фигура и дата повторного теста')}${li('<span id="hmhow">Личная ссылка, чтобы открыть программу на другом телефоне</span>')}</ul><button class="hm-b l" id="hmin2" style="margin-top:24px">Войти в кабинет</button></div>
         <img src="img/lp/home-cabinet.webp" alt="Экран личного кабинета: занятие на сегодня и программа на 4 недели" width="585" height="1060" loading="lazy"></section>
@@ -92,9 +92,9 @@ export function homePage(o) {
       <section class="hm-s"><h2>Частые вопросы</h2><div class="hm-q">${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>
       <section class="hm-pro"><div><h3>Вы тренер, реабилитолог или массажист?</h3><p>Для вас отдельный кабинет: замеры клиентов, 3D-фигура и отчёт с вашим именем.</p></div><a class="hm-b w1" href="/pro">Страница для специалистов</a></section>
     </main>
-    <section class="hm-end"><div class="w"><h2>Первое занятие сегодня</h2><div class="hm-go"><button class="hm-b w1" data-test="end">Начать с теста</button><button class="hm-b w2" data-first="end">Сначала занятие, без камеры</button></div>
+    <section class="hm-end"><div class="w"><h2>Первое занятие сегодня</h2><div class="hm-go"><button class="hm-b w1" data-test="end">Пройти тест, 5 минут</button><button class="hm-b w2" data-first="end">Начать занятие без теста</button></div>
       <footer class="hm-ft"><a href="/pro">Специалистам</a><a href="/en" lang="en">English</a><a href="/ja" lang="ja">日本語</a><a href="/privacy">Конфиденциальность</a><a href="/terms">Соглашение</a><a href="https://rifataiupov.com" target="_blank" rel="noopener">Рифат Аюпов</a></footer></div></section>
-    <div class="hm-fix" id="hmfix"><button class="hm-b k" data-test="fix">Начать с теста</button></div></div>`);
+    <div class="hm-fix" id="hmfix"><button class="hm-b k" data-test="fix">Пройти тест, 5 минут</button></div></div>`);
   const $ = s => document.querySelector(s), all = (s, f) => document.querySelectorAll(s).forEach(f), root = $('.hm');
   langBar(root); specBar(root);
   // вход по почте открыт не во всех странах (closed в api/progress.js): обещаем его только там, где он работает

@@ -193,8 +193,8 @@ async function selfSend() {
 // ---------- 3б. публичный быстрый тест: человек с сайта автора снимает себя сам и сразу получает краткий отчет ----------
 // Тот же тест, что специалист отправляет клиентам: 4 фото в полный рост и необязательный полуприсед. Фото и точки остаются на телефоне, никуда не уходят.
 // Точки ставит камера (специалист их не проверял), поэтому отчет предварительный; проверка вручную и план на 4 недели идут на приеме.
-export async function publicTest() { HOME = null; pubInit();
-  const prev = quickLog().at(-1); prev ? pubPrep() : doneLog().some(r => String(r.id).startsWith('pair:')) ? pubTried() : pubIntro();
+export async function publicTest(now = false) { HOME = null; pubInit();
+  const prev = quickLog().at(-1); prev || now ? pubPrep() : doneLog().some(r => String(r.id).startsWith('pair:')) ? pubTried() : pubIntro();
   // встроенный браузер Telegram или Instagram не дает камеру: подсказку показываем поверх описания теста, а не вместо него
   if (cameraBlocked()) { track('pub_inapp'); openInBrowserSheet(); }
 }
@@ -215,7 +215,7 @@ function pubIntro() {
     <h1 style="font-size:30px;line-height:1.1;margin-top:14px">${PROGRAM}</h1><p style="margin-top:8px;font-size:17px;line-height:1.4">Домашняя программа под вашу осанку. Автор: Рифат Аюпов, кинезиотерапевт, 12 лет практики.</p>
     <p style="margin-top:10px;font-size:15px;line-height:1.45;font-weight:600">Фото не уходят с телефона. Программа бесплатная, без карты и регистрации.</p>
     <ol style="list-style:none;margin:18px 0 0;padding:0">${step('img/lp/ba-front-0.webp', 'Сейчас, 5 минут', 'Тест по 4 фото', 'Покажет, куда уходят голова, плечи и таз')}${step('video/ball_skull.jpg', 'Сразу после теста', 'Ваше первое занятие', 'Упражнения по вашему результату')}${step('video/glute_bridge.jpg', '3 раза в неделю', 'Занятия до 10 минут', 'С голосом и видео')}${step('img/lp/ba-3d-right-0.webp', 'Через 4 недели', 'Повторный тест', 'Сравните себя с сегодняшним днём', 1)}</ol></div>
-    <div class="dock"><button class="btn" id="pnext">Начать с теста</button><button class="btn line" id="pfirst" style="margin-top:8px">Сначала занятие, без камеры</button></div></div>`);
+    <div class="dock"><button class="btn" id="pnext">Пройти тест, 5 минут</button><button class="btn line" id="pfirst" style="margin-top:8px">Начать занятие без теста</button></div></div>`);
   langBar(document.querySelector('.scr')); specBar(document.querySelector('.scr')); $('#pnext').onclick = () => pubGoal(); $('#pfirst').onclick = () => pubGoal(true);
   import('./person.js').then(p => p.meOpen().then(ok => { const b = $('#plogin'); if (ok && b) { b.hidden = false; b.onclick = () => p.mailLogin(pubIntro); } })).catch(() => {});
 }
@@ -241,15 +241,15 @@ function laterTest() {
 const PREP_PIC = `<svg viewBox="0 0 320 128" role="img" aria-label="Телефон стоит на уровне пояса, вы в двух-трёх метрах от него" style="width:100%;height:auto;display:block"><rect width="320" height="128" rx="14" fill="#E9EDF5"/><path d="M14 112H306" stroke="#B4BECF" stroke-width="2"/><path d="M44 66H78V112M50 66V112" stroke="#8793AB" stroke-width="4" fill="none"/><rect x="58" y="36" width="8" height="30" rx="2.5" fill="#0B1B3B"/><path d="M68 51 252 13M68 51 252 111" stroke="#4273C0" stroke-width="1.6" stroke-dasharray="5 5"/><g fill="none" stroke="#0B1B3B" stroke-width="7" stroke-linecap="round"><path d="M262 42V72M262 72 256 108M262 72 268 108M262 46 254 70M262 46 270 70"/></g><circle cx="262" cy="26" r="9" fill="#0B1B3B"/><text x="128" y="105" text-anchor="middle" font-family="inherit" font-size="17" font-weight="700" fill="#0B1B3B">2–3 метра</text></svg>`;
 /** Камера сейчас неудобна: сначала занятие по выбранной области, потом тест. Программа под человека все равно начинается с теста. */
 async function tryFirst(back) { track('pub_try', null, false);
-  try { const m = await import('./person.js'), t = await loadPairs(); m.startSession(m.todayPlan({ by: {}, zones: [] }, t).slice(0, 1), done => done ? pubTried() : typeof back === 'function' ? back() : pubPrep()); } catch (e) { toast('Занятие не открылось: проверьте интернет'); } }
-function pubTried() {
+  try { const m = await import('./person.js'), t = await loadPairs(); m.startSession(m.todayPlan({ by: {}, zones: [] }, t).slice(0, 1), done => done ? pubTried() : doneLog().some(r => String(r.id).startsWith('pair:')) ? (m.startNoTest(), clientHome()) : typeof back === 'function' ? back() : pubPrep()); } catch (e) { toast('Занятие не открылось: проверьте интернет'); } }
+function pubTried() { import('./person.js').then(m => m.startNoTest());
   const fb = pairsFeedback().at(-1); if (fb && fb.pain === 'Сильный' && new Date(fb.t).toDateString() === new Date().toDateString()) {
     go(`<div class="scr fade"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 40px)"><h1>На сегодня хватит</h1><p style="margin-top:10px;font-size:17px;line-height:1.45">Вы отметили сильный дискомфорт. Сегодня больше не занимайтесь. Если боль сильная, не проходит или отдаёт в руку или ногу, обратитесь к врачу.</p><p style="margin-top:10px;font-size:17px;line-height:1.45">Когда всё пройдёт, возвращайтесь: начнём с теста по фото и подберём другое.</p><button class="btn line" id="tbk" style="margin-top:20px">Понятно</button></div></div>`);
     $('#tbk').onclick = HOME || pubIntro; setBack(HOME || pubIntro); return; }
   go(`<div class="scr fade" style="padding-bottom:40px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 40px)"><span style="width:56px;height:56px;border-radius:50%;background:var(--ok-s);color:var(--ok-t);display:grid;place-items:center">${ic('check')}</span>
-    <h1 style="margin-top:16px">Первое занятие сделано</h1><p style="margin-top:10px;font-size:17px;line-height:1.45">Это было общее занятие. Чтобы собрать программу на 4 недели под вас, нужен тест: 4 фото, 5 минут. Через месяц вы сравните себя с сегодняшним днём.</p>
-    <button class="btn" id="tgo" style="margin-top:20px">Пройти тест</button><button class="btn ghost" id="plater" style="border:0;margin-top:2px">Напомнить вечером в календаре</button></div></div>`);
-  $('#tgo').onclick = pubPrep; $('#plater').onclick = laterTest; setBack(HOME || pubIntro);
+    <h1 style="margin-top:16px">Первое занятие сделано</h1><p style="margin-top:10px;font-size:17px;line-height:1.45">Теперь можно подобрать упражнения под вас: 4 фото, 5 минут. Через месяц повторите тест и сравните себя с сегодняшним днём.</p>
+    <button class="btn" id="tgo" style="margin-top:20px">Пройти тест</button><button class="btn line" id="tcab" style="margin-top:8px">Продолжить без теста</button><button class="btn ghost" id="plater" style="border:0;margin-top:2px">Напомнить о тесте вечером</button></div></div>`);
+  $('#tgo').onclick = pubPrep; $('#tcab').onclick = () => { track('pub_open_cab', { c: 'notest' }, false); clientHome(); }; $('#plater').onclick = laterTest; setBack(HOME || pubIntro);
 }
 /** Ноутбук без тач-экрана: в полный рост с него не снять, даем код для телефона. */
 function phoneCard() { if (matchMedia('(pointer:coarse)').matches || innerWidth < 900) return ''; const c = qrcode(0, 'M'); c.addData('https://www.bodypassport.app/test', 'Byte'); c.make();
@@ -268,7 +268,7 @@ function pubPrep() {
     <button class="btn" id="sgo" style="margin-top:12px">${ic('camera', 's')}Включить камеру</button><p class="sub" style="font-size:15px;line-height:1.4;margin-top:10px">Нажимая, вы подтверждаете: вам есть 18 лет, и вы понимаете, что это не диагноз и не замена врачу.</p><p class="sub" style="font-size:15px;text-align:center;margin-top:18px"${back ? ' hidden' : ''}>Сейчас неудобно сниматься?</p><button class="btn line" id="ptry" style="margin-top:8px"${back ? ' hidden' : ''}>Начать с занятия без камеры</button><button class="btn ghost" id="plater" style="border:0;margin-top:2px">Напомнить вечером в календаре</button></div></div>`);
   $('#plater').onclick = laterTest; $('#ptry').onclick = tryFirst;
   track('pub_prep', null, false);
-  $('#pback').onclick = () => quickLog().length ? clientHome() : pubGoal();
+  $('#pback').onclick = () => quickLog().length || +localStorage.getItem('bp_nt') ? clientHome() : pubGoal();
   $('#sgo').onclick = () => { if (cameraBlocked()) return openInBrowserSheet(); const h = +String($('#shgt').value).replace(',', '.'); Q.client.height = h >= 100 && h <= 230 ? String(Math.round(h)) : '';
     Q.consent = { at: Date.now(), ver: CONSENT_VER, local: 1 }; Q.wasBack = cam.back; cam.back = false; startMotion(); track('pub_quick_start', null, false); beep(660);
     const nx = REQ.findIndex(w => !Q.views[w.id]); shoot(nx < 0 ? 0 : nx); };
@@ -295,18 +295,18 @@ function pubResult() {
   if (Q.replace) { dropQuick(Q.replace); Q.replace = 0; }
   const saved = saveQuick(rec), again = saved.length > 1;
   go(`<div class="scr fade" style="padding-bottom:200px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 18px)"><h1>${obs.length ? 'Вот что увидела камера' : 'Заметных перекосов камера не нашла'}</h1>
-    ${obs.length ? `<div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">${obs.map(t => `<div class="row" style="align-items:flex-start;gap:12px"><span style="flex:none;width:10px;height:10px;border-radius:50%;background:var(--brand);margin-top:8px"></span><b style="font-size:18px;line-height:1.35;flex:1">${t}</b></div>`).join('')}</div>`
+    ${obs.length ? `<div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">${obs.map(t => `<div class="row" style="align-items:flex-start;gap:12px"><span style="flex:none;width:10px;height:10px;border-radius:50%;background:var(--brand);margin-top:8px"></span><b style="font-size:18px;line-height:1.35;flex:1">${t}</b></div>`).join('')}</div><p style="font-size:17px;line-height:1.45;margin-top:12px">Это не болезнь и не диагноз, а то, как вы стояли на фото. Под это мы и подобрали упражнения.</p>`
       : '<p class="sub" style="margin-top:8px;font-size:16px;line-height:1.45">Ниже короткое занятие, для всего тела.</p>'}
     <div id="pfig" style="margin-top:18px"></div>
     <h2 id="pprogh" style="font-size:24px;line-height:1.2;margin-top:26px">${again ? 'Следующие 4 недели' : 'Под это собрана ваша программа'}</h2><div id="pprog" style="margin-top:12px"></div>
     <section class="card" id="pplan" style="margin-top:var(--s3);display:flex;flex-direction:column;gap:12px"><div class="skel" style="height:160px;border-radius:16px"></div></section>
     <p class="sub" style="font-size:14px;margin-top:14px;line-height:1.4">${LEGAL} Это наблюдение положения тела по фото, не диагноз.</p>
     <button class="btn ghost" id="pagain" style="margin-top:8px;border:0">Переснять</button></div>
-    <div class="dock"><button class="btn" id="pstart">${ic('play', 's')}Начать первое занятие</button><button class="btn ghost" id="pcab" style="border:0;margin-top:4px">${again ? 'Сравнить с прошлым тестом' : 'Позже, открыть мою программу'}</button></div></div>`);
+    <div class="dock"><button class="btn" id="pstart">${ic('play', 's')}${again ? 'Начать занятие' : 'Начать первое занятие'}</button><button class="btn ghost" id="pcab" style="border:0;margin-top:4px">${again ? 'Сравнить с прошлым тестом' : 'Позже, открыть мою программу'}</button></div></div>`);
   mountFigure($('#pfig'), [rec]); setBack(() => clientHome());
   const home = c => { track('pub_open_cab', { c }, false); clientHome(); };
   import('./person.js').then(async m => { const t = await loadPairs(), host = $('#pplan'); if (!host) return; const plan = m.todayPlan(rec, t), a = plan[0]; if (!a) { host.remove(); $('#pprogh').remove(); $('#pprog').remove(); $('#pstart').remove(); return; } $('#pprog').innerHTML = m.programCard(rec, t); const gz = goal(), f = gz && a.zone.id === gz ? `Начинаем с области, которую вы выбрали.${a.extra ? ' В следующий раз займёмся тем, что показали фото.' : ''} ` : a.fact && a.fact.n ? `У вас ${esc(a.fact.text)}. ` : '';
-    host.innerHTML = `<div class="eyebrow">Первое занятие${gz && a.zone.id === gz ? ' · ' + GOALS.find(x => x[0] === gz)[1] : ''} · ${m.planMinutes(a, t)} мин</div><b style="font-size:20px;line-height:1.25">${esc(a.zone.title)}</b><p class="sub" style="font-size:16px;line-height:1.45">${f}${esc(a.zone.plan)}</p><div style="display:flex;flex-direction:column;gap:12px">${m.planRows(a, t)}</div>`;
+    host.innerHTML = `<div class="eyebrow">${again ? 'Следующее' : 'Первое'} занятие · ${m.planMinutes(a, t)} мин</div><b style="font-size:20px;line-height:1.25">${esc(m.areaName(a.zone))}</b><p class="sub" style="font-size:16px;line-height:1.45">${f}${esc(a.zone.plan)}</p><div style="display:flex;flex-direction:column;gap:12px">${m.planRows(a, t)}</div>`;
     track('pub_pairs', null, false); $('#pstart').onclick = () => m.startSession(plan, () => home('session')); }).catch(() => { const x = $('#pplan'), st = $('#pstart'); if (x) x.innerHTML = '<p class="sub">Упражнения не загрузились. Проверьте интернет и нажмите «Начать первое занятие» ещё раз.</p>'; if (st) st.onclick = () => home('retry'); });
   $('#pcab').onclick = () => home('result');
   $('#pagain').onclick = () => { Q = { replace: rec.t, self: { pub: 1, s: '' }, pub: 1, client: { id: 'self', name: '', height: Q.client.height || '' }, views: {}, date: Date.now() }; pubPrep(); };
@@ -859,9 +859,9 @@ function handSheet(c, url, mode = 'new') {
   if (mode !== 'update') track('hw_sent', { c: 'qr_shown' }, false);
 }
 // клиенту: одна короткая фраза на показатель, без чисел (числа у специалиста и в «Измерено»)
-const PLAIN = { headForward: ['Голова выдвинута вперед', 'Голова отведена назад'], headTilt: ['Голова наклонена к правому плечу', 'Голова наклонена к левому плечу'],
+const PLAIN = { headForward: ['Голова выдвинута вперёд', 'Голова отведена назад'], headTilt: ['Голова наклонена к правому плечу', 'Голова наклонена к левому плечу'],
   shoulderTilt: ['Правое плечо ниже левого', 'Левое плечо ниже правого'], pelvicTilt: ['Таз: правая сторона ниже', 'Таз: левая сторона ниже'], trunkLateral: ['Корпус смещен вправо', 'Корпус смещен влево'],
-  shoulderShift: ['Плечи впереди таза', 'Плечи позади таза'], hipShift: ['Таз смещен вперед', 'Таз смещен назад'], kneeHyper: ['Колени уходят назад', 'Колени согнуты'],
+  shoulderShift: ['Плечи впереди таза', 'Плечи позади таза'], hipShift: ['Таз смещён вперёд', 'Таз смещён назад'], kneeHyper: ['Колени уходят назад', 'Колени согнуты'],
   kneeR: ['Правое колено уходит внутрь', 'Правое колено уходит наружу'], kneeL: ['Левое колено уходит внутрь', 'Левое колено уходит наружу'],
   squatKneeR: ['В полуприседе правое колено уходит внутрь', 'В полуприседе правое колено уходит наружу'], squatKneeL: ['В полуприседе левое колено уходит внутрь', 'В полуприседе левое колено уходит наружу'],
   squatPelvis: ['В полуприседе таз перекошен: правая сторона ниже', 'В полуприседе таз перекошен: левая сторона ниже'] };
