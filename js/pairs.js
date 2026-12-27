@@ -9,6 +9,8 @@ let T = null;
 export async function loadPairs() { if (T) return T; T = await fetch('data/pairs.json').then(r => r.json()); return T; }
 export const setPairs = t => { T = t; return t; };
 
+/** Упражнения набора по порядку: расслабить, потом укрепить (в t.extra укрепляющих бывает несколько). */
+export const zoneIds = z => [...z.relax, ...[].concat(z.strengthen || [])];
 // ---------- выбор пар по зонам анализа ----------
 const SIDE_VIEWS = new Set(['headForward', 'shoulderShift', 'hipShift', 'kneeHyper']);
 /** Среднее значение замера по видам, где он есть (бока для головы, плеч и таза; спереди и сзади для перекосов и колен). */

@@ -36,7 +36,7 @@ const mg=new THREE.ExtrudeGeometry(rr,{depth:.012,bevelSize:.003,bevelThickness:
 const mat=new THREE.Mesh(mg,occl(new THREE.MeshStandardMaterial({fog:false,color:'#e3e6ea',roughness:.92,bumpMap:bump,bumpScale:.6})));mat.receiveShadow=mat.castShadow=true;S.add(mat);bump.repeat.set(16,16);
 
 /* ---------- шейдеры ---------- */
-const U={act0:{value:new THREE.Vector4()},act1:{value:new THREE.Vector4()},act2:{value:new THREE.Vector4()},str0:{value:new THREE.Vector4()},str1:{value:new THREE.Vector4()},str2:{value:new THREE.Vector4()},side:{value:0},ball:{value:new THREE.Vector4(0,-99,0,.33)},gnd:{value:0},mus:{value:1},breath:{value:0}};
+const U={act0:{value:new THREE.Vector4()},act1:{value:new THREE.Vector4()},act2:{value:new THREE.Vector4()},str0:{value:new THREE.Vector4()},str1:{value:new THREE.Vector4()},str2:{value:new THREE.Vector4()},calf:{value:new THREE.Vector2()},side:{value:0},ball:{value:new THREE.Vector4(0,-99,0,.33)},gnd:{value:0},mus:{value:1},breath:{value:0}};
 const NOISE=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `;
@@ -50,7 +50,7 @@ function patch(m,kind){m.fog=false;m.onBeforeCompile=s=>{Object.assign(s.uniform
  {vec3 bd=transformed-ball.xyz;float bl=length(bd);if(bl<ball.w+.02)transformed=ball.xyz+bd/max(bl,1e-3)*(ball.w+.02);}${mm?'vW=transformed;':''}
  transformed.y=gnd+.5*(transformed.y-gnd+sqrt((transformed.y-gnd)*(transformed.y-gnd)+.006))${kind=='tee'?'+.03':kind=='shorts'?'+.015':''};`);
  if(!mm)return;
- s.fragmentShader=`varying vec4 vM;varying vec4 vN;varying vec4 vO;varying float vC;varying vec3 vR;varying vec3 vW;uniform vec4 act0,act1,act2,str0,str1,str2,ball;uniform float mus,side;
+ s.fragmentShader=`varying vec4 vM;varying vec4 vN;varying vec4 vO;varying float vC;varying vec3 vR;varying vec3 vW;uniform vec4 act0,act1,act2,str0,str1,str2,ball;uniform vec2 calf;uniform float mus,side;
  ${NOISE}
  float hgt(vec3 p){${kind=='body'?'float fw=length(fwidth(vR));return ns(p*30.)*.0028*(1.-smoothstep(.02,.06,fw))+ns(p*7.)*.004;':`float w=${kind=='tee'?'smoothstep(5.2,1.6,p.y)*.9+.25':'smoothstep(-1.4,1.2,p.y)*.5+.12'};
   vec3 q=p+vec3(0.,ns(p*1.1)*.9,0.);float f=ns(vec3(q.x*.7,q.y*2.6,q.z*.7));f=1.-abs(f*2.-1.);float e=smoothstep(.0,.05,vC)*(1.-smoothstep(.18,.2,vC));f=smoothstep(.0,1.,f);return f*f*.045*w+ns(p*34.)*.0025-e*.0+smoothstep(.17,.2,vC)*-.006;`}}
@@ -58,7 +58,7 @@ function patch(m,kind){m.fog=false;m.onBeforeCompile=s=>{Object.assign(s.uniform
  .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>\n${kind=='body'?'':'if(vC<-.02)discard;'}`)
  .replace('#include <color_fragment>',`#include <color_fragment>
  ${kind=='body'?`float scalp=smoothstep(8.55,8.9,vR.y+max(0.,-vR.z)*.75);diffuseColor.rgb*=mix(vec3(1.05,1.08,1.1),vec3(.94,.88,.85),smoothstep(-.5,2.5,vR.y));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1)))*vec3(1.12,.98,.88),.22);`:`float st=smoothstep(.012,.0,abs(vC-.17))*step(.35,fract((vR.x+vR.z+vR.y*.3)*7.));diffuseColor.rgb*=1.-.28*st;diffuseColor.rgb*=.94+.1*ns(vR*40.);diffuseColor.a=clamp(vC/max(fwidth(vC),1e-4)+.5,0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.31,.34),mus*step(diffuseColor.g,.1)*.35);`}
- float sd=side==0.?1.:smoothstep(-.05,.12,vR.x*side);
+ float sd=side==0.?1.:smoothstep(-.05,.12,vR.x*side);sd*=1.-step(4.2,abs(vR.x));/* кончики пальцев не красим */
  vec4 M=smoothstep(0.08,.8,vM)*sd,N1=smoothstep(.06,.6,vN)*sd,O=smoothstep(.05,.5,vO)*sd;float ax=abs(vR.x);
  float wob=ns(vR*vec3(3.,1.2,3.))*1.2;
  #define FB(q) (.55+.45*smoothstep(-.9,.7,sin(q)+.5*sin((q)*2.7+1.)))
@@ -67,7 +67,9 @@ function patch(m,kind){m.fog=false;m.onBeforeCompile=s=>{Object.assign(s.uniform
  vec4 k0=M*vec4(f1,f2,f3,f3*seg),k1=N1*vec4(f5,f2,f7,f8),k2=O*vec4(f9,FB((ax*.5+vR.y)*14.+wob),f3,FB(vR.x*30.+wob));
  #define MX(a,b,c) max(max(max(a.x,a.y),max(a.z,a.w)),max(max(max(b.x,b.y),max(b.z,b.w)),max(max(c.x,c.y),max(c.z,c.w))))
  vec4 a0=k0*act0,a1=k1*act1,a2=k2*act2,s0=k0*str0,s1=k1*str1,s2=k2*str2;
- float hw=clamp(MX(a0,a1,a2),0.,1.)*mus,hs=clamp(MX(s0,s1,s2),0.,1.)*mus;
+ /* икроножная: задняя половина голени, без отдельной метки в модели */
+ float ck=smoothstep(-6.5,-5.,vR.y)*(1.-smoothstep(-3.75,-3.2,vR.y))*smoothstep(.22,-.2,vR.z)*sd*FB((ax*.6+vR.y*.5)*17.+wob);
+ float hw=clamp(max(MX(a0,a1,a2),ck*calf.x),0.,1.)*mus,hs=clamp(max(MX(s0,s1,s2),ck*calf.y),0.,1.)*mus;
  float hm=(1.-smoothstep(.25,1.05,length(vW-ball.xyz)-ball.w*.6))*mus;
  float hot=max(hw,max(hs,hm));
  vec3 hc=mix(vec3(.75,.16,.07),vec3(.72,.012,.01),smoothstep(.15,.75,hw));
@@ -216,6 +218,7 @@ function load(n){id=n;ex=EX[n];t=0;err=errT=0;total=ex.seq.reduce((a,s)=>a+s.d,0
 function render(dt){cur=seqAt(t);const k=dt?1-Math.exp(-dt*5):1;err=mix(err,errT,k);U.mus.value=mix(U.mus.value,mus,k);
  const o=applyPose(cur.x,t/total,err);U.side.value=ex.side||0;
  const f=o.level??1;CH.forEach((c,i)=>{const w=(ex.work&&ex.work[c]||0)*f,wE=(ex.workErr?(ex.workErr[c]||0):(ex.work&&ex.work[c]||0)*.6)*f,s=(ex.stretch&&ex.stretch[c]||0)*f*(1-err*.45);ACT[i>>2].value.setComponent(i%4,mix(w,wE,err));STR[i>>2].value.setComponent(i%4,s)});
+ U.calf.value.set((ex.work&&ex.work.calf||0)*f*(1-err*.4),(ex.stretch&&ex.stretch.calf||0)*f*(1-err*.75));
  U.breath.value=.5+.5*Math.sin(t/total*Math.PI*4);
  if(goal){const a=dt?1-Math.exp(-dt*6):1;cam.position.lerp(goal,a);ctl.target.lerp(gT,a);if(cam.position.distanceTo(goal)<.004)goal=null}
  ctl.update();const d=cam.position.distanceTo(ctl.target);S.fog.near=d;S.fog.far=d+5;R.render(S,cam)}

@@ -20,7 +20,7 @@ export async function syncStats() {
   const o = read(); if (!o || !o.on || busy || /^claude-check/.test(source())) return; busy = true;
   try { const t = await loadPairs(), log = quickLog().filter(r => r.t >= (o.from || 0)), fb = pairsFeedback().filter(r => r.t >= (o.from || 0)), sent = new Set(o.sent || []), save = k => { const cur = read(); if (!cur || !cur.on || cur.id !== o.id) throw new Error('off'); sent.add(k); LS.set('bp_stats', JSON.stringify({ ...cur, sent: [...sent] })); };
     const last = log.at(-1), goal = GOALS.some(x => x[0] === LS.get('bp_goal')) ? LS.get('bp_goal') : null;
-    if (last && !sent.has('start')) { await post({ id: o.id, k: 'start', goal, found: personPairs(last, '', t).filter(p => !p.extra).map(p => p.zone.id) }); save('start'); }
+    if (last && !sent.has('start')) { await post({ id: o.id, k: 'start', goal, found: personPairs(last, '', t).filter(p => !p.extra).map(p => p.zone.of || p.zone.id) }); save('start'); }
     for (const [i, r] of fb.entries()) { const k = 's' + new Date(r.t).toDateString(); if (sent.has(k) || !log.length) continue; const base = log.filter(x => x.t <= r.t).at(-1) || log[0], w = Math.max(0, Math.floor((r.t - base.t) / (7 * 864e5))), z = r.z || null;
       await post({ id: o.id, k: 'session', n: i + 1, w: Math.min(60, w), zone: z, load: r.load, pain: r.pain, done: Math.min(6, r.done || 0) }); save(k); }
     for (let i = 1; i < log.length; i++) { const k = 'r' + log[i].t; if (sent.has(k)) continue; const a = log[i - 1], b = log[i], ch = quickChanges(a, b), n = x => ch.filter(c => c.trend === x).length;

@@ -3,16 +3,16 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 const HEAD = {
-  en: { title: 'Posture and back exercises in 3D, with common mistakes | BodyPassport', desc: '15 home exercises for the neck, upper back, glutes and core. Rotate the 3D figure, see which muscles work and what the common mistake looks like. Free, no sign-up.',
-    h1: '15 home exercises you can see from every angle', p: 'Turn the figure, switch to “Common mistake”, and compare it with what you do. Free, no sign-up.', all: 'All 15 exercises', open: 'Show in 3D', app: 'Free 4-week posture program with these exercises', font: 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif' },
-  ja: { title: '姿勢・肩こり・腰のセルフケア体操を3Dで確認｜BodyPassport', desc: '首、肩甲骨まわり、お尻、体幹の15種目。3Dの体を回して、使う筋肉とよくあるNGを確認できます。無料・登録不要。',
-    h1: '自宅でできる15の体操を、3Dで確認', p: '体を回して、いろいろな向きから見られます。「よくあるNG」に切り替えて、ご自身の動きと比べてみてください。無料・登録不要です。', all: '15種目の一覧', open: '3Dで見る', app: 'この体操を使った無料の4週間プログラムへ', font: '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif' } };
+  en: { title: 'Posture and back exercises in 3D, with common mistakes | BodyPassport', desc: '19 home exercises for the neck, back, glutes, core and knees. Rotate the 3D figure, see which muscles work and what the common mistake looks like. Free, no sign-up.',
+    h1: '19 home exercises you can see from every angle', p: 'Turn the figure, switch to “Common mistake”, and compare it with what you do. Free, no sign-up.', all: 'All 19 exercises', open: 'Show in 3D', app: 'Free 4-week posture program with these exercises', font: 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif' },
+  ja: { title: '姿勢・肩こり・腰のセルフケア体操を3Dで確認｜BodyPassport', desc: '首、肩甲骨まわり、お尻、体幹、ひざまわりの19種目。3Dの体を回して、使う筋肉とよくあるNGを確認できます。無料・登録不要。',
+    h1: '自宅でできる19の体操を、3Dで確認', p: '体を回して、いろいろな向きから見られます。「よくあるNG」に切り替えて、ご自身の動きと比べてみてください。無料・登録不要です。', all: '19種目の一覧', open: '3Dで見る', app: 'この体操を使った無料の4週間プログラムへ', font: '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif' } };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export async function page(lang) {
   const rd = f => readFile(new URL('../' + f, import.meta.url), 'utf8'), t = JSON.parse(await rd(`data/moves/${lang}.json`)), pairs = JSON.parse(await rd('data/pairs.json')), h = HEAD[lang], O = 'https://bodypassport.app';
   // importmap слово в слово как в index.html: его хэш разрешен в Content-Security-Policy (vercel.json)
   const im = (await rd('index.html')).match(/<script type="importmap">.*?<\/script>/)[0];
-  const li = pairs.zones.map(z => `<section><h3>${esc(t.zones[z.id])}</h3>${[...z.relax, z.strengthen].map(id => { const c = t.cards[id];
+  const li = [...pairs.zones, ...pairs.extra].map(z => `<section><h3>${esc(t.zones[z.id])}</h3>${[...z.relax, ...[].concat(z.strengthen)].map(id => { const c = t.cards[id];
     return `<article><h4>${esc(c.title)}</h4><p class="d">${esc(t.ui[pairs.cards[id].type])} · ${esc(c.dose)}</p><p>${esc(c.why)}</p><ol>${c.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><p><b>${esc(t.ui.notthis)}</b> ${esc(c.mistake)}</p><p><b>${esc(t.ui.stop)}</b> ${esc(c.stop)}</p><a href="#${id.replace(/_/g, '-')}" data-id="${id}">${esc(h.open)}</a></article>`; }).join('')}</section>`).join('\n');
   return `<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

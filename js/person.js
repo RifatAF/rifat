@@ -35,7 +35,7 @@ const btnLink = 'text-decoration:none;display:flex;align-items:center;justify-co
 export function todayPlan(rec, t, turn = 0) { const l = personPairs(rec, goal(), t).filter(p => sessionIds(p, t, noBall(), skipped()).length), n = l.length; if (!n) return []; const a = l[turn % n], b = n > 1 ? l[(turn + 1) % n] : null; return b ? [a, b] : [a]; }
 const minutes = (pair, t) => Math.max(1, Math.round(sessionIds(pair, t, noBall(), skipped()).reduce((s, id) => s + cardSec(t.cards[id], pair.side), 0) / 60));
 /** Область словами человека («Поясница и живот»), а не названием мышцы. */
-export const areaName = z => (GOALS.find(g => g[0] === z.id) || [])[1] || z.title;
+export const areaName = z => (GOALS.find(g => g[0] === (z.of || z.id)) || [])[1] || z.title;
 const NEED = { 'коврик': 'коврик или плед', 'мяч': 'теннисный мяч', 'стена': 'свободная стена', 'полотенце': 'полотенце', 'стул': 'стул' };
 /** Что приготовить к занятию: собирается из упражнений (поле need в data/pairs.json). */
 export const needs = (pair, t) => Object.keys(NEED).filter(k => sessionIds(pair, t, noBall(), skipped()).some(id => (t.cards[id].need || []).includes(k)));
@@ -51,7 +51,7 @@ export const planMinutes = minutes;
 export const programMap = s => `<div style="display:grid;grid-template-columns:repeat(${WEEKS},1fr);gap:8px" role="img" aria-label="Сделано занятий: ${s.sessions} из ${s.total}. Идёт неделя ${s.week + 1} из ${WEEKS}">${s.weeks.map((n, i) => `<div style="border-radius:14px;padding:9px 4px 11px;text-align:center;background:${i === s.week && !s.due ? 'var(--brand)' : 'var(--surface-2)'};color:${i === s.week && !s.due ? '#fff' : 'var(--text)'}"><span style="font-size:13px;font-weight:600">${i + 1} нед.</span><span style="display:flex;gap:5px;justify-content:center;margin-top:7px">${Array.from({ length: s.perWeek }, (_, k) => `<i style="width:11px;height:11px;border-radius:50%;background:${k < n ? '#34C759' : i === s.week && !s.due ? 'rgba(255,255,255,.3)' : '#C9D1DF'}"></i>`).join('')}</span></div>`).join('')}</div>`;
 const mapNote = s => `<div class="row" style="gap:10px;font-size:15px;flex-wrap:wrap"><span style="flex:1;white-space:nowrap">Занятий: <b>${s.sessions > s.total ? `${s.sessions}, план ${s.total}` : `${s.sessions} из ${s.total}`}</b></span><span>Повторный тест: <b>${s.due ? 'пора' : fmtD(s.retestAt)}</b></span></div>`;
 /** Карточка программы в отчете: название, ритм, что в ней и когда сравнение. */
-export function programCard(rec, t) { const s = personState({ log: [rec], done: [], fb: [] }), z = personPairs(rec, goal(), t).slice(0, 4).map(p => areaName(p.zone)), ball = !noBall() && personPairs(rec, goal(), t).some(p => p.relax.some(id => t.cards[id].type === 'massage'));
+export function programCard(rec, t) { const s = personState({ log: [rec], done: [], fb: [] }), z = [...new Set(personPairs(rec, goal(), t).map(p => areaName(p.zone)))].slice(0, 4), ball = !noBall() && personPairs(rec, goal(), t).some(p => p.relax.some(id => t.cards[id].type === 'massage'));
   return `<section class="card" style="display:flex;flex-direction:column;gap:12px"><b style="font-size:20px;line-height:1.2">${PROGRAM}</b>${programMap(s)}<p style="font-size:16px;line-height:1.45">3 раза в неделю, до 10 минут. ${fmtD(s.retestAt)} повторите тест и сравните себя с сегодняшним днём.</p>
     <p style="font-size:16px;line-height:1.45"><b>Чередуем:</b> ${esc(z.join(', ').toLowerCase())}.</p><p class="sub" style="font-size:15px;line-height:1.45">Нужны коврик или плед${ball ? ' и теннисный мяч. Мяча нет, занимайтесь без него' : ''}.</p></section>`; }
 
@@ -81,7 +81,7 @@ export async function startSession(pairs, after) {
   const fresh = !doneLog().some(r => String(r.id).startsWith('pair:'));
   const begin = () => { opening = true; const box = document.createElement('div');
     box.dataset.plan = JSON.stringify(pairs.map(p => ({ ids: sessionIds(p, t, noBall(), skipped()), side: p.side || null, zone: p.zone.title })));
-    box.addEventListener('bp-pairs-done', e => markPair(e.detail.id, e.detail.on)); box.addEventListener('bp-pairs-feedback', e => savePairsFeedback({ ...e.detail, z: pairs[0].zone.id }));
+    box.addEventListener('bp-pairs-done', e => markPair(e.detail.id, e.detail.on)); box.addEventListener('bp-pairs-feedback', e => savePairsFeedback({ ...e.detail, z: pairs[0].zone.of || pairs[0].zone.id }));
     const before = skipped(); box._skip = (bad, all) => setSkip(bad, all, before);
     box._closed = fin => after && after(fin);
     import('./pairplayer.js').then(m => m.playPairs(box, 0)).catch(() => toast('Занятие не открылось: проверьте интернет')).finally(() => { opening = false; }); };
