@@ -114,7 +114,7 @@ const [M,tS,tH,tB,tE,tL]=await Promise.all([getJSON(base+'model.json'),T('skin.j
 function seat(mesh){const g=mesh.geometry,P=g.attributes.position,n=P.count,ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
  const key=new Map(),id=new Int32Array(n),rep=[];for(let i=0;i<n;i++){const k=[0,1,2].map(q=>Math.round(P.array[i*3+q]*200)).join();let v=key.get(k);if(v===undefined){v=rep.length;key.set(k,v);rep.push(i)}id[i]=v}
  const m=rep.length,W=new Float32Array(m),nb=Array.from({length:m},()=>new Set()),I=g.index.array,F=[];
- for(let j=0;j<m;j++){const i=rep[j],x=Math.abs(P.getX(i)),y=P.getY(i);W[j]=(1-ss(.45,1.3,x))*ss(-1.15,-.35,y)*(1-ss(.7,1.4,y))}
+ for(let j=0;j<m;j++){const i=rep[j],x=Math.abs(P.getX(i)),y=P.getY(i);W[j]=(1-ss(.6,1.4,x))*ss(-1.15,-.35,y)*(1-ss(.8,1.5,y))*ss(-.75,-.35,P.getZ(i))}
  for(let i=0;i<I.length;i+=3){const a=id[I[i]],b=id[I[i+1]],c=id[I[i+2]];if(a==b||b==c||a==c)continue;if(W[a]+W[b]+W[c]>0)F.push(a,b,c);nb[a].add(b).add(c);nb[b].add(a).add(c);nb[c].add(a).add(b)}
  const act=[],need=new Set();for(let j=0;j<m;j++)if(W[j]>.001){act.push(j);need.add(j);nb[j].forEach(k=>need.add(k))}for(const j of F)need.add(j);
  const nl=act.map(j=>[...nb[j]]),X3=new Float32Array(m*3),N3=new Float32Array(m*3),fx=new Float32Array(n*4),fn=new Float32Array(n*3),vs=[];
@@ -122,7 +122,7 @@ function seat(mesh){const g=mesh.geometry,P=g.attributes.position,n=P.count,ss=(
  g.setAttribute('fx',new THREE.BufferAttribute(fx,4));g.setAttribute('fn',new THREE.BufferAttribute(fn,3));
  const SI=g.attributes.skinIndex.array,SW=g.attributes.skinWeight.array;
  return()=>{skel.update();const BM=skel.boneMatrices;for(const j of need){const i=rep[j],x=P.getX(i),y=P.getY(i),z=P.getZ(i);let a=0,b=0,c=0;for(let q=0;q<4;q++){const w=SW[i*4+q];if(!w)continue;const o=SI[i*4+q]*16;a+=w*(BM[o]*x+BM[o+4]*y+BM[o+8]*z+BM[o+12]);b+=w*(BM[o+1]*x+BM[o+5]*y+BM[o+9]*z+BM[o+13]);c+=w*(BM[o+2]*x+BM[o+6]*y+BM[o+10]*z+BM[o+14])}X3[j*3]=a;X3[j*3+1]=b;X3[j*3+2]=c}
-  for(let it=0;it<30;it++)for(let q=0;q<act.length;q++){const j=act[q],L=nl[q],w=W[j];let x=0,y=0,z=0;for(const k of L){x+=X3[k*3];y+=X3[k*3+1];z+=X3[k*3+2]}const l=L.length;X3[j*3]+=(x/l-X3[j*3])*w;X3[j*3+1]+=(y/l-X3[j*3+1])*w;X3[j*3+2]+=(z/l-X3[j*3+2])*w}
+  for(let it=0;it<80;it++)for(let q=0;q<act.length;q++){const j=act[q],L=nl[q],w=W[j];let x=0,y=0,z=0;for(const k of L){x+=X3[k*3];y+=X3[k*3+1];z+=X3[k*3+2]}const l=L.length;X3[j*3]+=(x/l-X3[j*3])*w;X3[j*3+1]+=(y/l-X3[j*3+1])*w;X3[j*3+2]+=(z/l-X3[j*3+2])*w}
   N3.fill(0);for(let i=0;i<F.length;i+=3){const a=F[i]*3,b=F[i+1]*3,c=F[i+2]*3,ux=X3[b]-X3[a],uy=X3[b+1]-X3[a+1],uz=X3[b+2]-X3[a+2],wx=X3[c]-X3[a],wy=X3[c+1]-X3[a+1],wz=X3[c+2]-X3[a+2],x=uy*wz-uz*wy,y=uz*wx-ux*wz,z=ux*wy-uy*wx;for(const k of[a,b,c]){N3[k]+=x;N3[k+1]+=y;N3[k+2]+=z}}
   for(const i of vs){const j=id[i]*3,l=Math.hypot(N3[j],N3[j+1],N3[j+2])||1;for(let q=0;q<3;q++){fx[i*4+q]=X3[j+q];fn[i*3+q]=N3[j+q]/l}}
   g.attributes.fx.needsUpdate=g.attributes.fn.needsUpdate=true}}
