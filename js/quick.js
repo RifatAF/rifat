@@ -15,9 +15,9 @@ import qrcode from './qr.js';
 import { releaseFor } from './biomechanics-engine.js';
 import { PZ, PZN, MID, mergeComplaints, painSpots, painLabel, painCompat, painPlan } from './complaints.js';
 import { PHASES, RULES, PER_WEEK, planState } from './homeplan.js';
-import { loadPairs, pickPairs, pairsSection, wireVideos, quickChanges } from './pairs.js';
-import { goal, setGoal } from './person.js';
-import { GOALS, PROGRAM } from './personplan.js';
+import { loadPairs, pickPairs, pairsSection, wireVideos, quickChanges, zoneIds } from './pairs.js';
+import { goal, setGoal, areaName } from './person.js';
+import { GOALS, PROGRAM, personPairs } from './personplan.js';
 import { langBar, langLinks } from './lang.js';
 import { quickLog, doneLog, dropQuick, saveQuick, markPair, savePairsFeedback, pairsFeedback } from './quicklog.js';
 
@@ -808,12 +808,41 @@ async function hwBlock(host, aid) {
 async function progBlock(host, aid) {
   const a = await row('assessments', aid), c = await row('clients', a.clientId); if (!host.isConnected || c.demo || c.nocard || !(a.quick && a.quick.by)) return; const p = c.prog || null, log = (p && p.log) || [], d = t => new Date(t).toLocaleDateString('ru', { day: 'numeric', month: 'long' }), lastP = log.filter(x => x.p).at(-1), other = p && p.aid !== aid;
   const plural = n => n % 10 === 1 && n % 100 !== 11 ? 'день' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'дня' : 'дней';
+  // состав по телу клиента: пары из замера, специалист выбирает главную область и убирает упражнения (g и n кабинета клиента)
+  const t = await loadPairs().catch(() => null), cfg = progCfg(c), list = t ? progList(a, cfg, t) : [], changed = p && !other && !sameCfg(cfg, p.cfg || {});
+  const comp = list.length ? `<div style="display:flex;flex-direction:column;gap:6px">${list.map(x => `<div style="font-size:14px;line-height:1.4"><b>${esc(x.area)}</b><span class="sub">${x.side ? ', ' + x.side : ''}: ${x.ids.map(id => esc(t.cards[id].title)).join(', ')}</span></div>`).join('')}</div>` : '';
   const st = !p ? 'Для клиентов, которым вы уже сделали скрининг: 12 занятий по этому замеру, голос и 3D ведут сами. Переснимать не нужно, 4 недели начнутся сегодня.'
     : !p.seen ? `<span class="mark WEAK"></span> Ссылка готова ${d(p.at)}, клиент ещё не открывал` : `<span class="mark OK"></span> Клиент открыл ${d(p.seen)}. Занимался ${log.length} ${plural(log.length)}${log.length ? `, последний раз ${d(log.at(-1).t)}` : ''}${lastP ? `. Дискомфорт: ${lastP.p.toLowerCase()}` : ''}.`;
   host.innerHTML = `<div class="card" style="display:flex;flex-direction:column;gap:10px"><b style="font-size:17px">Программа «${PROGRAM}»</b><p class="sub" style="font-size:14px;line-height:1.45">${st}</p>${log.some(x => x.p === 'Сильный') ? '<p style="font-size:14px;line-height:1.45;color:var(--over-t)"><b>Был сильный дискомфорт.</b> Свяжитесь с клиентом. Упражнение, после которого он возник, программа уже убрала.</p>' : ''}
-    <button class="btn line" id="pgo">${ic('share', 's')}${!p ? 'Отправить программу' : other ? 'Новая программа по этому замеру' : 'Отправить ссылку ещё раз'}</button></div>`;
-  const b = host.querySelector('#pgo'); b.onclick = async () => { if (p && !other) return handSheet(c, progUrl(p), 'prog'); if (!(await _pro.canTrack(c))) return; b.disabled = true; b.textContent = 'Готовлю ссылку…';
+    ${comp ? `<div class="eyebrow" style="margin:2px 0 -4px">По телу клиента${cfg.g ? ', главное: ' + esc((GOALS.find(g => g[0] === cfg.g) || [])[1]) : ''}</div>${comp}` : ''}${changed ? '<b style="font-size:14px;color:var(--short-t)">Вы изменили состав: отправьте клиенту новую ссылку.</b>' : ''}
+    <div style="display:flex;flex-direction:column;gap:8px"><button class="btn${p && !other && !changed ? ' line' : ''}" id="pgo">${ic('share', 's')}${!p ? 'Отправить программу' : other ? 'Новая программа по этому замеру' : changed ? 'Отправить новую версию' : 'Отправить ссылку ещё раз'}</button>${list.length ? `<button class="btn line" id="pged">${ic('pencil', 's')}Изменить состав</button>` : ''}</div></div>`;
+  const ed = host.querySelector('#pged'); if (ed) ed.onclick = () => progPicker(a, c, t, () => progBlock(host, aid));
+  const b = host.querySelector('#pgo'); b.onclick = async () => { if (p && !other && !changed) return handSheet(c, progUrl(p), 'prog'); if (!(await _pro.canTrack(c))) return; b.disabled = true; b.textContent = 'Готовлю ссылку…';
     try { const url = await programLink(c, a); track('prog_sent', null, false); handSheet(c, url, 'prog'); } catch (e) { toast('Не удалось подготовить: ' + e.message); } progBlock(host, aid); };
+}
+const progCfg = c => ({ g: (c.progCfg && c.progCfg.g) || '', n: ((c.progCfg && c.progCfg.n) || []).slice(0, 20) });
+const sameCfg = (x, y) => (x.g || '') === (y.g || '') && sameSet(x.n || [], y.n || []);
+const SIDE = { RIGHT: 'справа', LEFT: 'слева' };
+/** Что войдет в программу клиента: те же пары, что соберет его телефон (personPairs), без убранных специалистом упражнений. */
+export function progList(a, cfg, t) {
+  const rec = { t: a.date, by: a.quick.by, zones: a.quick.zones || [] };
+  return personPairs(rec, cfg.g || '', t).map(pr => { const all = zoneIds(pr).filter(id => t.cards[id]), ids = all.filter(id => !(cfg.n || []).includes(id));
+    return { area: areaName(pr.zone) + (pr.extra && pr.zone.of ? ', дополнительно' : ''), side: SIDE[pr.side] || '', all, ids: ids.length ? ids : all }; }).filter(x => x.all.length);
+}
+export function progPicker(a, c, t, done) {
+  const cfg = progCfg(c), d = document.createElement('div'); d.className = 'sheet';
+  const draw = () => { const list = progList(a, cfg, t);
+    d.innerHTML = `<div style="max-height:86dvh;display:flex;flex-direction:column"><h2 style="font-size:20px">Состав программы</h2><p class="sub" style="font-size:13px;margin-top:4px;line-height:1.4">Упражнения подобраны по замеру клиента. Выберите, чему уделить главное внимание, и снимите лишнее. В каждой области остается хотя бы одно упражнение.</p>
+      <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:10px">${[['', 'По замеру'], ...GOALS].map(([id, n]) => `<button data-g="${id}" style="padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:${cfg.g === id ? 'var(--ink)' : 'transparent'};color:${cfg.g === id ? 'var(--bg)' : 'inherit'};font-size:14px">${esc(n)}</button>`).join('')}</div>
+      <div style="overflow:auto;margin-top:10px;flex:1">${list.map(x => `<div style="margin-top:10px"><b style="font-size:15px">${esc(x.area)}</b>${x.side ? `<span class="sub" style="font-size:13px">, ${x.side}</span>` : ''}${x.all.map(id => `<label class="row" style="padding:7px 0;font-size:15px;gap:10px"><input type="checkbox" data-c="${id}" ${(cfg.n || []).includes(id) ? '' : 'checked'} style="width:20px;height:20px;accent-color:var(--ink)"><span style="flex:1">${esc(t.cards[id].title)}</span><span class="sub" style="font-size:12px">${esc(t.cards[id].dose || '')}</span></label>`).join('')}</div>`).join('')}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn line" id="pgauto">Как по замеру</button><button class="btn" id="pgok">Готово</button></div></div>`;
+    d.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { cfg.g = b.dataset.g; draw(); });
+    d.querySelectorAll('[data-c]').forEach(b => b.onchange = () => { const id = b.dataset.c, x = list.find(r => r.all.includes(id));
+      if (!b.checked && x.all.filter(y => !cfg.n.includes(y) && y !== id).length === 0) { b.checked = true; return toast('В области должно остаться хотя бы одно упражнение'); }
+      cfg.n = b.checked ? cfg.n.filter(y => y !== id) : [...new Set([...cfg.n, id])].slice(0, 20); });
+    d.querySelector('#pgauto').onclick = () => save({ g: '', n: [] }); d.querySelector('#pgok').onclick = () => save(cfg); };
+  const save = async v => { c.progCfg = { g: v.g || '', n: (v.n || []).slice(0, 20) }; await _pro.put('clients', c); d.remove(); done(); };
+  document.body.appendChild(d); d.onclick = e => { if (e.target === d) d.remove(); }; draw();
 }
 const hwUrl = hw => location.origin + '/#rep=' + hw.id + '.' + hw.key;
 function hwPicker(a, done) {
