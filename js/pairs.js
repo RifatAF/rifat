@@ -278,7 +278,11 @@ export function segments(card, side = null) {
       if (x.reps) out.push({ k: 'set', sec: x.reps * rep * (!c.sided && twoSides(c) ? 2 : 1), side: sd, label: [nm, x.n > 1 ? `Подход ${i + 1} из ${x.n}` : '', `${x.reps} ${plural(x.reps, 'раз', 'раза', 'раз')}${!c.sided && twoSides(c) ? ' на сторону' : ''}`].filter(Boolean).join(' · '), say });
       else out.push({ k: 'hold', sec: x.sec, side: sd, label: [nm, x.n > 1 ? `Повтор ${i + 1} из ${x.n}` : ''].filter(Boolean).join(' · ') || 'Выполняйте', say });
     } });
-  return out;
+  // 28.12.2026, Рифат: повторы, подходы и паузы внутри одной стороны путали («Отдых 0:04»). Одна сторона = одно «Начинаем» и одно время,
+  // общее время то же; как делить его на подходы, человек читает в дозировке над таймером
+  const one = []; for (const x of out) { const l = one.at(-1);
+    if (x.k !== 'change' && l && l.k !== 'change') l.sec += x.sec; else one.push(x.k === 'change' ? x : { k: 'hold', sec: x.sec, side: x.side, label: x.side ? SIDE_PART[x.side] : 'Выполняйте', say: x.say }); }
+  return one;
 }
 const SIDE_PART = { RIGHT: 'Правая сторона', LEFT: 'Левая сторона' };
 /** Длительность упражнения в секундах: все части, объяснение и время занять положение. */
