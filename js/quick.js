@@ -8,7 +8,7 @@ import { C, voice, cam, startCamera, stopCamera, detectStill, initPose, startMot
 import { poseOf } from './pose-figure.js';
 import { VIEWS as REQ, ALL_VIEWS as VIEWS, EDIT_POINTS, POINT_NAMES, quickMetrics, summaryOf, ALGO, viewMetrics, observations, frameIssue, turnIssue, mirrored, ERR as QERR, isOut, LIMIT } from './quick-metrics.js';
 import { P, analyze, levelled } from './analysis.js';
-import { track, bookLink } from './track.js';
+import { track, bookLink, RIFAT_TG } from './track.js';
 import { noteTest } from './auth.js';
 import { matte } from './ds.js';
 import qrcode from './qr.js';
@@ -360,7 +360,7 @@ export function mountQuickCab(host, log = quickLog()) {
       <p class="sub" style="font-size:14px;line-height:1.4">Здесь появится фигура «было → стало» и цифры по каждой зоне.</p>`))
     + card('Упражнения на сегодня', '<div id="qcp"><div class="skel" style="height:120px;border-radius:16px"></div></div>')
     + (fb.length ? card('Как шли занятия · 2 недели', `<div class="row" style="font-size:15px;gap:16px;flex-wrap:wrap"><span><b class="num">${fb.length}</b> <span class="sub">${plural3(fb.length, 'тренировка', 'тренировки', 'тренировок')}</span></span><span><span class="sub">тяжело</span> <b class="num">${fb.filter(r => r.load === 'Тяжело').length}</b></span><span><span class="sub">с дискомфортом</span> <b class="num">${fb.filter(r => r.pain && r.pain !== 'Нет').length}</b></span></div>
-      ${hard ? `<p style="font-size:15px;line-height:1.45;background:var(--surface-2);border-radius:12px;padding:10px 12px"><b>${fmtD(hard.t)} была сильная боль.</b> Пропускайте упражнение, которое её дало, и покажите результаты специалисту.</p><a class="btn" href="${bookLink('quick_result')}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center;color:#fff!important">Разбор с Рифатом · $9</a>` : ''}`) : '');
+      ${hard ? `<p style="font-size:15px;line-height:1.45;background:var(--surface-2);border-radius:12px;padding:10px 12px"><b>${fmtD(hard.t)} была сильная боль.</b> Пропускайте упражнение, которое её дало, и покажите результаты специалисту.</p><a class="btn" href="${RIFAT_TG}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center;color:#fff!important">Разбор с Рифатом: написать в Telegram</a>` : ''}`) : '');
   // фигуры: первый и последний тест спереди, или один тест спереди и сбоку
   const figs = two ? [[first, 'front'], [last, 'front']] : [[last, 'front'], [last, 'right']];
   (async () => { let any = false; for (const [i, [r, view]] of figs.entries()) { const slot = host.querySelector(`[data-f="${i}"]`); if (!slot || !slot.isConnected) return;

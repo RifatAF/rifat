@@ -1,7 +1,7 @@
 // Главная страница для людей (25.12.2026, Рифат): bodypassport.app открывает программу «Осанка: 4 недели», страница для специалистов живет на /pro (js/landing.js).
 // Обещания по docs/strategy/free_program.md: занятия и сравнение, без «исправим осанку» и «уберем боль». Пиксель Meta здесь не работает: событие home_view, а не page_view.
 import { go, ic, specBar } from './app.js';
-import { track, bookLink } from './track.js';
+import { track, bookLink, RIFAT_TG } from './track.js';
 import { langBar, langLinks } from './lang.js';
 import { LANG } from './i18n.js';
 import { zoneIds, loadPairs, videoSrc, posterSrc, doseText } from './pairs.js';
@@ -90,7 +90,7 @@ export function homePage(o) {
           <ul class="hm-ul">${li('Занятие на сегодня и сколько уже сделано')}${li('Ваша фигура и дата повторного теста')}${li('<span id="hmhow">Личная ссылка, чтобы открыть программу на другом телефоне</span>')}</ul><button class="hm-b l" id="hmin2" style="margin-top:24px">Войти в кабинет</button></div>
         <img src="img/lp/home-cabinet${LX}.webp" alt="Экран личного кабинета: занятие на сегодня и программа на 4 недели" width="585" height="1060" loading="lazy"></section>
       <section class="hm-s hm-au"><img src="img/rifat.jpg" alt="Рифат Аюпов" width="480" height="480" loading="lazy"><div><h2>Программу составил Рифат Аюпов</h2><p class="lead">Кинезиотерапевт, 12 лет практики, больше 500 клиентов. Работает с шеей, спиной и коленями у тех, кто много сидит.</p>
-        ${LANG !== 'ru' ? '' /* разбор идет на русском */ : `<p style="margin-top:16px"><a href="${bookLink('home')}" target="_blank" rel="noopener" data-consult="home" style="font-weight:600;text-underline-offset:4px;color:#315FA8">Разобрать результат с Рифатом лично, 30 минут за $9</a></p>`}</div></section>
+        ${LANG !== 'ru' ? '' /* разбор идет на русском */ : `<p style="margin-top:16px"><a href="${RIFAT_TG}" target="_blank" rel="noopener" data-consult="home" style="font-weight:600;text-underline-offset:4px;color:#315FA8">Разбор с Рифатом: написать в Telegram</a></p>`}</div></section>
       <section class="hm-doc"><h2>Когда сначала к врачу</h2><p>Острая боль, недавняя травма или операция, беременность, остеопороз, онемение или слабость в руке или ноге. Перед первым занятием мы спросим об этом ещё раз. Программа для взрослых от 18 лет, это упражнения, а не лечение.</p></section>
       <section class="hm-s"><h2>Частые вопросы</h2><div class="hm-q">${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>
       <section class="hm-pro"><div><h3>Вы тренер, реабилитолог или массажист?</h3><p>Для вас отдельный кабинет: замеры клиентов, 3D-фигура и отчёт с вашим именем.</p></div><a class="hm-b w1" href="/pro">Страница для специалистов</a></section>
