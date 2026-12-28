@@ -61,6 +61,8 @@ export function channel() {
 export function source() { try { const g = k => (localStorage.getItem(k) || '').replace(/[^\w.-]/g, '').slice(0, 40), r = g('bp_ref'), c = g('bp_camp');
   return (/^r[0-9a-f]{8}$/.test(r) ? 'referral' : r || 'direct') + (c ? '/' + c : ''); } catch (e) { return 'direct'; } }
 /** Ссылка на запись к автору: вместе с человеком на сайт уходит метка, откуда он пришел, чтобы путь не рвался между тестом и записью. */
+/** 28.12.2026, Рифат: разбор пока без оплаты, пишут ему в Telegram. */
+export const RIFAT_TG = 'https://t.me/rifataiupov';
 export const bookLink = camp => `https://rifataiupov.com/?book=1&utm_source=bodypassport&utm_campaign=${camp}&src=${encodeURIComponent(source())}`;
 // экраны: сколько секунд человек провел, сколько раз нажал и сколько раз мимо кнопок (признак «не понял, куда жать»)
 let scr = null;
