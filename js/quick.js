@@ -15,7 +15,7 @@ import qrcode from './qr.js';
 import { releaseFor } from './biomechanics-engine.js';
 import { PZ, PZN, MID, mergeComplaints, painSpots, painLabel, painCompat, painPlan } from './complaints.js';
 import { PHASES, RULES, PER_WEEK, planState } from './homeplan.js';
-import { loadPairs, pickPairs, pairsSection, wireVideos, quickChanges, zoneIds } from './pairs.js';
+import { loadPairs, pickPairs, pairsSection, wireVideos, quickChanges, zoneIds, cardSec } from './pairs.js';
 import { goal, setGoal, areaName } from './person.js';
 import { GOALS, PROGRAM, personPairs } from './personplan.js';
 import { langBar, langLinks } from './lang.js';
@@ -814,18 +814,22 @@ async function progBlock(host, aid) {
   const st = !p ? 'Для клиентов, которым вы уже сделали скрининг: 12 занятий по этому замеру, голос и 3D ведут сами. Переснимать не нужно, 4 недели начнутся сегодня.'
     : !p.seen ? `<span class="mark WEAK"></span> Ссылка готова ${d(p.at)}, клиент ещё не открывал` : `<span class="mark OK"></span> Клиент открыл ${d(p.seen)}. Занимался ${log.length} ${plural(log.length)}${log.length ? `, последний раз ${d(log.at(-1).t)}` : ''}${lastP ? `. Дискомфорт: ${lastP.p.toLowerCase()}` : ''}.`;
   host.innerHTML = `<div class="card" style="display:flex;flex-direction:column;gap:10px"><b style="font-size:17px">Программа «${PROGRAM}»</b><p class="sub" style="font-size:14px;line-height:1.45">${st}</p>${log.some(x => x.p === 'Сильный') ? '<p style="font-size:14px;line-height:1.45;color:var(--over-t)"><b>Был сильный дискомфорт.</b> Свяжитесь с клиентом. Упражнение, после которого он возник, программа уже убрала.</p>' : ''}
-    ${comp ? `<div class="eyebrow" style="margin:2px 0 -4px">По телу клиента${cfg.g ? ', главное: ' + esc((GOALS.find(g => g[0] === cfg.g) || [])[1]) : ''}</div>${comp}` : ''}${changed ? '<b style="font-size:14px;color:var(--short-t)">Вы изменили состав: отправьте клиенту новую ссылку.</b>' : ''}
+    ${comp ? `<div class="eyebrow" style="margin:2px 0 -4px">${modeOf(cfg, t) ? 'Особый случай: ' + modeName(modeOf(cfg, t)) : 'По телу клиента'}${cfg.g && !modeOf(cfg, t) ? ', главное: ' + esc((GOALS.find(g => g[0] === cfg.g) || [])[1]) : ''}</div>${comp}` : ''}${changed ? '<b style="font-size:14px;color:var(--short-t)">Вы изменили состав: отправьте клиенту новую ссылку.</b>' : ''}
     <div style="display:flex;flex-direction:column;gap:8px"><button class="btn${p && !other && !changed ? ' line' : ''}" id="pgo">${ic('share', 's')}${!p ? 'Отправить программу' : other ? 'Новая программа по этому замеру' : changed ? 'Отправить новую версию' : 'Отправить ссылку ещё раз'}</button>${list.length ? `<button class="btn line" id="pged">${ic('pencil', 's')}Изменить состав</button>` : ''}</div></div>`;
   const ed = host.querySelector('#pged'); if (ed) ed.onclick = () => progPicker(a, c, t, () => progBlock(host, aid));
-  const b = host.querySelector('#pgo'); b.onclick = async () => { if (p && !other && !changed) return handSheet(c, progUrl(p), 'prog'); if (!(await _pro.canTrack(c))) return; b.disabled = true; b.textContent = 'Готовлю ссылку…';
-    try { const url = await programLink(c, a); track('prog_sent', null, false); handSheet(c, url, 'prog'); } catch (e) { toast('Не удалось подготовить: ' + e.message); } progBlock(host, aid); };
+  const b = host.querySelector('#pgo'); b.onclick = async () => { if (p && !other && !changed) return handSheet(c, progUrl(p), 'prog', progMin(list, t)); if (!(await _pro.canTrack(c))) return; b.disabled = true; b.textContent = 'Готовлю ссылку…';
+    try { const url = await programLink(c, a, cfg, modeOf(cfg, t)); track('prog_sent', null, false); handSheet(c, url, 'prog', progMin(list, t)); } catch (e) { toast('Не удалось подготовить: ' + e.message); } progBlock(host, aid); };
 }
-const progCfg = c => ({ g: (c.progCfg && c.progCfg.g) || '', n: ((c.progCfg && c.progCfg.n) || []).slice(0, 20) });
-const sameCfg = (x, y) => (x.g || '') === (y.g || '') && sameSet(x.n || [], y.n || []);
+const progCfg = c => ({ g: (c.progCfg && c.progCfg.g) || '', n: ((c.progCfg && c.progCfg.n) || []).slice(0, 20), m: (c.progCfg && c.progCfg.m) || '' });
+/** Особый случай из data/pairs.json (modes): свой набор вместо подбора по замеру. */
+const modeOf = (cfg, t) => (cfg && cfg.m && t && t.modes && t.modes[cfg.m]) || null, modeName = m => `${m.title}, ${m.sub}`;
+/** Самое длинное занятие программы в минутах: в сообщении клиенту не обещаем «до 10 минут», если выходит больше. */
+const progMin = (list, t) => Math.max(0, ...list.map(x => Math.round(x.ids.reduce((s, id) => s + cardSec(t.cards[id]), 0) / 60)));
+const sameCfg = (x, y) => (x.g || '') === (y.g || '') && (x.m || '') === (y.m || '') && sameSet(x.n || [], y.n || []);
 const SIDE = { RIGHT: 'справа', LEFT: 'слева' };
 /** Что войдет в программу клиента: те же пары, что соберет его телефон (personPairs), без убранных специалистом упражнений. */
 export function progList(a, cfg, t) {
-  const rec = { t: a.date, by: a.quick.by, zones: a.quick.zones || [] };
+  const rec = { t: a.date, by: a.quick.by, zones: a.quick.zones || [], m: cfg.m || '' };
   return personPairs(rec, cfg.g || '', t).map(pr => { const all = zoneIds(pr).filter(id => t.cards[id]), ids = all.filter(id => !(cfg.n || []).includes(id));
     return { area: areaName(pr.zone) + (pr.extra && pr.zone.of ? ', дополнительно' : ''), side: SIDE[pr.side] || '', all, ids: ids.length ? ids : all }; }).filter(x => x.all.length);
 }
@@ -833,15 +837,17 @@ export function progPicker(a, c, t, done) {
   const cfg = progCfg(c), d = document.createElement('div'); d.className = 'sheet';
   const draw = () => { const list = progList(a, cfg, t);
     d.innerHTML = `<div style="max-height:86dvh;display:flex;flex-direction:column"><h2 style="font-size:20px">Состав программы</h2><p class="sub" style="font-size:13px;margin-top:4px;line-height:1.4">Упражнения подобраны по замеру клиента. Выберите, чему уделить главное внимание, и снимите лишнее. В каждой области остается хотя бы одно упражнение.</p>
-      <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:10px">${[['', 'По замеру'], ...GOALS].map(([id, n]) => `<button data-g="${id}" style="padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:${cfg.g === id ? 'var(--ink)' : 'transparent'};color:${cfg.g === id ? 'var(--bg)' : 'inherit'};font-size:14px">${esc(n)}</button>`).join('')}</div>
+      <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:10px">${[['', 'По замеру'], ...GOALS].map(([id, n]) => `<button data-g="${id}" style="padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:${!cfg.m && cfg.g === id ? 'var(--ink)' : 'transparent'};color:${!cfg.m && cfg.g === id ? 'var(--bg)' : 'inherit'};font-size:14px">${esc(n)}</button>`).join('')}</div>
+      ${t.modes ? `<div class="sub" style="font-size:13px;margin-top:10px">Особый случай: дайверы, фридайверы, вокалисты. Набор не зависит от замера.</div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${Object.entries(t.modes).map(([id, m]) => `<button data-m="${id}" aria-pressed="${cfg.m === id}" style="padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:${cfg.m === id ? 'var(--ink)' : 'transparent'};color:${cfg.m === id ? 'var(--bg)' : 'inherit'};font-size:14px">${esc(modeName(m))}</button>`).join('')}</div>` : ''}
       <div style="overflow:auto;margin-top:10px;flex:1">${list.map(x => `<div style="margin-top:10px"><b style="font-size:15px">${esc(x.area)}</b>${x.side ? `<span class="sub" style="font-size:13px">, ${x.side}</span>` : ''}${x.all.map(id => `<label class="row" style="padding:7px 0;font-size:15px;gap:10px"><input type="checkbox" data-c="${id}" ${(cfg.n || []).includes(id) ? '' : 'checked'} style="width:20px;height:20px;accent-color:var(--ink)"><span style="flex:1">${esc(t.cards[id].title)}</span><span class="sub" style="font-size:12px">${esc(t.cards[id].dose || '')}</span></label>`).join('')}</div>`).join('')}</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn line" id="pgauto">Как по замеру</button><button class="btn" id="pgok">Готово</button></div></div>`;
-    d.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { cfg.g = b.dataset.g; draw(); });
+    d.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { cfg.g = b.dataset.g; cfg.m = ''; draw(); });
+    d.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { cfg.m = cfg.m === b.dataset.m ? '' : b.dataset.m; draw(); });
     d.querySelectorAll('[data-c]').forEach(b => b.onchange = () => { const id = b.dataset.c, x = list.find(r => r.all.includes(id));
       if (!b.checked && x.all.filter(y => !cfg.n.includes(y) && y !== id).length === 0) { b.checked = true; return toast('В области должно остаться хотя бы одно упражнение'); }
       cfg.n = b.checked ? cfg.n.filter(y => y !== id) : [...new Set([...cfg.n, id])].slice(0, 20); });
     d.querySelector('#pgauto').onclick = () => save({ g: '', n: [] }); d.querySelector('#pgok').onclick = () => save(cfg); };
-  const save = async v => { c.progCfg = { g: v.g || '', n: (v.n || []).slice(0, 20) }; await _pro.put('clients', c); d.remove(); done(); };
+  const save = async v => { c.progCfg = { g: v.g || '', n: (v.n || []).slice(0, 20), ...(v.m ? { m: v.m } : {}) }; await _pro.put('clients', c); d.remove(); done(); };
   document.body.appendChild(d); d.onclick = e => { if (e.target === d) d.remove(); }; draw();
 }
 const hwUrl = hw => location.origin + '/#rep=' + hw.id + '.' + hw.key;
@@ -870,8 +876,8 @@ async function sendHw(aid) {
   } catch (e) { toast('Не удалось отправить: ' + e.message); }
 }
 /** Как отдать ссылку клиенту: QR при встрече, Telegram, WhatsApp, другое приложение, копия. Почта и телефон клиента не нужны. */
-function handSheet(c, url, mode = 'new') {
-  const first = c.name.split(' ')[0], text = mode === 'prog' ? `${first}, здравствуйте! Ваша домашняя программа на 4 недели: 3 занятия в неделю до 10 минут, голос ведёт. Откройте ссылку:` : mode === 'update' ? `${first}, я обновил ваше домашнее задание. Откройте приложение BodyPassport или ссылку:` : `${first}, здравствуйте! Ваш замер и домашнее задание. Откройте ссылку и нажмите «Установить»: когда я поменяю упражнения, они обновятся сами.`;
+function handSheet(c, url, mode = 'new', min = 0) {
+  const first = c.name.split(' ')[0], text = mode === 'prog' ? `${first}, здравствуйте! Ваша домашняя программа на 4 недели: 3 занятия в неделю ${min > 10 ? 'примерно по ' + min + ' минут' : 'до 10 минут'}, голос ведёт. Откройте ссылку:` : mode === 'update' ? `${first}, я обновил ваше домашнее задание. Откройте приложение BodyPassport или ссылку:` : `${first}, здравствуйте! Ваш замер и домашнее задание. Откройте ссылку и нажмите «Установить»: когда я поменяю упражнения, они обновятся сами.`;
   const q = qrcode(0, 'M'); q.addData(url, 'Byte'); q.make();
   const d = document.createElement('div'); d.className = 'sheet';
   const ch = (id, icon, t) => `<button class="btn line" id="${id}">${ic(icon, 's')}${t}</button>`;
@@ -1389,7 +1395,9 @@ export async function renderReport(a, c, photos) {
     g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.roundRect(PAD + tw + 16, y - 24, w2, 30, 8); g.stroke(); g.fillStyle = col; g.fillText(tag, PAD + tw + 25, y - 3); } y += 22; };
   // фигура в позе клиента с подтвержденными зонами в цветах задач (клиентская палитра).
   // Перекосы по умолчанию усилены ×2, чтобы клиент их увидел; специалист может выключить. Числа в отчете всегда реальные
-  const qz = a.quick || {}, zones = qz.zones || [], gain = qz.gainOff ? 1 : qz.gain > 1 ? qz.gain : REPORT_GAIN;
+  // особый случай программы (modes): задачи и упражнения отчета те же, что в программе клиента
+  const pt = await loadPairs().catch(() => null), md = modeOf(c.progCfg, pt);
+  const qz = a.quick || {}, zones = md ? md.zones : qz.zones || [], gain = qz.gainOff ? 1 : qz.gain > 1 ? qz.gain : REPORT_GAIN;
   const figs = []; for (const view of ['front', 'right']) { const im = await asClient(() => posedFigure(zSpots(zones), poseOf({ by: qz.by, h: qz.h || 170 }, gain), view, 400, 880)); if (im) figs.push(im); }
   if (figs.length) { y += 30; head('Положение тела', '', INK); y += 16; const fw = 300, fh = 660, gap = 60, x0 = (W - fw * figs.length - gap * (figs.length - 1)) / 2;
     figs.forEach((im, n) => { const x = x0 + n * (fw + gap); g.strokeStyle = '#F59E0B'; g.lineWidth = 2; g.setLineDash([8, 7]); g.beginPath(); g.moveTo(x + fw / 2, y); g.lineTo(x + fw / 2, y + fh); g.stroke(); g.setLineDash([]); g.drawImage(im, x, y, fw, fh);
@@ -1405,10 +1413,11 @@ export async function renderReport(a, c, photos) {
       y = wrap(g, gr.list.join(', '), PAD + 32 + tw, y, W - PAD * 2 - 32 - tw, 36) - 36; }
     if (a.note) { y += 14; g.fillStyle = INK; g.font = `400 25px ${F}`; for (const para of a.note.split('\n')) y = wrap(g, para, PAD, y + 30, W - PAD * 2, 34); }
     y += 40; }
-  const exs = exRows(hwEx(a)).slice(0, 6);
+  const exs = md ? zoneIds(md.zone).filter(id => !((c.progCfg || {}).n || []).includes(id)).map(id => pt.cards[id]) : exRows(hwEx(a)).slice(0, 6);
   if (exs.length || (a.plan && a.plan.text)) { y += 20; head('Упражнения', '', INK); y += 10; g.fillStyle = INK; g.font = `400 25px ${F}`;
     exs.forEach((e, n) => { y = wrap(g, `${n + 1}. ${e.title.split(' (')[0]}${e.dose ? ': ' + e.dose : ''}`, PAD, y + 30, W - PAD * 2, 34) - 4; });
-    if (kneeOutNote(qz.by)) { g.fillStyle = SUB; g.font = `400 23px ${F}`; y = wrap(g, kneeOutNote(qz.by), PAD, y + 34, W - PAD * 2, 32); g.fillStyle = INK; g.font = `400 25px ${F}`; }
+    if (md && md.note) { g.fillStyle = INK; g.font = `700 24px ${F}`; y = wrap(g, md.note, PAD, y + 38, W - PAD * 2, 33); g.font = `400 25px ${F}`; }
+    if (!md && kneeOutNote(qz.by)) { g.fillStyle = SUB; g.font = `400 23px ${F}`; y = wrap(g, kneeOutNote(qz.by), PAD, y + 34, W - PAD * 2, 32); g.fillStyle = INK; g.font = `400 25px ${F}`; }
     if (a.plan && a.plan.text) for (const para of a.plan.text.split('\n')) y = wrap(g, para, PAD, y + 30, W - PAD * 2, 34);
     y += 60; }
   // план на 4 недели по трем «П»: сколько раз в неделю, как растет нагрузка, когда повторный тест (js/homeplan.js)

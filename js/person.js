@@ -18,7 +18,7 @@ import { personState, personPairs, sessionIds, dayAdvice, packCabinet, unpackCab
 const $ = s => document.querySelector(s), LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 const fmtD = t => new Date(t).toLocaleDateString('ru', { day: 'numeric', month: 'long' }), wday = t => new Date(t).toLocaleDateString('ru', { weekday: 'long' });
 const pl = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? b : c;
-const KIND = { massage: 'Мячом', stretch: 'Растяжка', strength: 'Укрепление' };
+const KIND = { massage: 'Мячом', stretch: 'Растяжка', strength: 'Укрепление', breath: 'Дыхание' };
 export const goal = () => { const g = LS.get('bp_goal'); return GOALS.some(x => x[0] === g) ? g : ''; }, setGoal = g => LS.set('bp_goal', g || '');
 const noBall = () => LS.get('bp_noball') === '1';
 // упражнения, после которых был сильный дискомфорт: человек сам отметил их в конце занятия
@@ -52,7 +52,7 @@ export const programMap = s => `<div style="display:grid;grid-template-columns:r
 const mapNote = s => `<div class="row" style="gap:10px;font-size:15px;flex-wrap:wrap"><span style="flex:1;white-space:nowrap">Занятий: <b>${s.sessions > s.total ? `${s.sessions}, план ${s.total}` : `${s.sessions} из ${s.total}`}</b></span><span>Повторный тест: <b>${s.due ? 'пора' : fmtD(s.retestAt)}</b></span></div>`;
 /** Карточка программы в отчете: название, ритм, что в ней и когда сравнение. */
 export function programCard(rec, t) { const s = personState({ log: [rec], done: [], fb: [] }), z = [...new Set(personPairs(rec, goal(), t).map(p => areaName(p.zone)))].slice(0, 4), ball = !noBall() && personPairs(rec, goal(), t).some(p => p.relax.some(id => t.cards[id].type === 'massage'));
-  return `<section class="card" style="display:flex;flex-direction:column;gap:12px"><b style="font-size:20px;line-height:1.2">${PROGRAM}</b>${programMap(s)}<p style="font-size:16px;line-height:1.45">3 раза в неделю, до 10 минут. ${fmtD(s.retestAt)} повторите тест и сравните себя с сегодняшним днём.</p>
+  return `<section class="card" style="display:flex;flex-direction:column;gap:12px"><b style="font-size:20px;line-height:1.2">${PROGRAM}</b>${programMap(s)}<p style="font-size:16px;line-height:1.45">3 раза в неделю${rec.m ? '' : ', до 10 минут'}. ${fmtD(s.retestAt)} повторите тест и сравните себя с сегодняшним днём.</p>
     <p style="font-size:16px;line-height:1.45"><b>Чередуем:</b> ${esc(z.join(', ').toLowerCase())}.</p><p class="sub" style="font-size:15px;line-height:1.45">Нужны коврик или плед${ball ? ' и теннисный мяч. Мяча нет, занимайтесь без него' : ''}.</p></section>`; }
 
 // ---------- занятие ----------
@@ -190,7 +190,7 @@ async function saveSheet() {
 // ---------- напоминания ----------
 function remindSheet() {
   let hour = 19; const s = state(), android = /Android/i.test(navigator.userAgent);
-  const d = sheet(`<h2 style="font-size:24px;line-height:1.2">Когда вам удобно заниматься?</h2><p class="sub" style="font-size:16px;line-height:1.45;margin-top:8px">Три раза в неделю до 10 минут. Это события в вашем календаре: удалить их можно в любой момент.</p>
+  const d = sheet(`<h2 style="font-size:24px;line-height:1.2">Когда вам удобно заниматься?</h2><p class="sub" style="font-size:16px;line-height:1.45;margin-top:8px">Три раза в неделю${(quickLog().at(-1) || {}).m ? '' : ' до 10 минут'}. Это события в вашем календаре: удалить их можно в любой момент.</p>
     <div class="row" role="group" aria-label="Время" style="gap:8px;margin-top:14px;flex-wrap:wrap">${[[8, 'Утром, 8:00'], [13, 'Днём, 13:00'], [19, 'Вечером, 19:00'], [21, 'Поздно, 21:00']].map(([h, x]) => `<button class="pill" data-h="${h}" aria-pressed="${h === hour}" style="flex:1 1 44%;min-height:48px;font-size:16px">${x}</button>`).join('')}</div>
     <button class="btn" id="rmok" style="margin-top:16px">${ic('calendar', 's')}Добавить в календарь</button><button class="btn ghost" data-close style="border:0;margin-top:4px">Не сейчас</button>`);
   const paint = () => d.querySelectorAll('[data-h]').forEach(b => { const on = +b.dataset.h === hour; b.setAttribute('aria-pressed', on); b.style.background = on ? 'var(--brand)' : ''; b.style.color = on ? '#fff' : ''; }); paint();

@@ -6,8 +6,9 @@
 // пока ролик грузится, в окне его постер; если файла нет, короткая подпись. Как снять и добавить: docs/exercise_videos.md.
 
 let T = null;
-export async function loadPairs() { if (T) return T; T = await fetch('data/pairs.json').then(r => r.json()); return T; }
-export const setPairs = t => { T = t; return t; };
+export async function loadPairs() { if (T) return T; return setPairs(await fetch('data/pairs.json').then(r => r.json())); }
+// own: карточки особых случаев (modes). Лежат в прототипе cards: по id находятся, а в общие списки, гид и словари en/ja не попадают
+export const setPairs = t => { T = t; if (t && t.own && t.cards) t.cards = Object.assign(Object.create(t.own), t.cards); return t; };
 
 /** Упражнения набора по порядку: расслабить, потом укрепить (в t.extra укрепляющих бывает несколько). */
 export const zoneIds = z => [...z.relax, ...[].concat(z.strengthen || [])];
@@ -73,7 +74,7 @@ export const cardWords = c => [c.why, ...(c.steps || []), c.feel, c.mistake, c.s
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // по умолчанию video/<id>.mp4 и video/<id>.jpg (та же папка, куда кладет ролики скилл exercise-video); новая версия: имя с _v2 и поле video/poster в карточке
 export const videoSrc = (id, c = {}) => c.video || `video/${id}.mp4`, posterSrc = (id, c = {}) => c.poster || `video/${id}.jpg`;
-const KIND = { massage: ['Расслабить мячом', '#C2410C', '#FFF1E8'], stretch: ['Растянуть', '#B91C1C', '#FEECEC'], strength: ['Укрепить', '#1D4ED8', '#EAF0FE'] };
+const KIND = { massage: ['Расслабить мячом', '#C2410C', '#FFF1E8'], stretch: ['Растянуть', '#B91C1C', '#FEECEC'], strength: ['Укрепить', '#1D4ED8', '#EAF0FE'], breath: ['Дыхание', '#0F766E', '#E6F6F4'] };
 // Вид по образцу приложений домашней реабилитации (Physitrack, Hinge Health, Kaia): видео сверху, дозировка крупно,
 // таймер для удержаний, «Сделано» с прогрессом сессии, в конце два вопроса о самочувствии.
 const CSS = `.bp-pr-card{background:var(--surface,#fff);border-radius:20px;padding:0 0 16px;margin-top:12px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.06),0 0 0 1px rgba(16,24,40,.06);transition:opacity .2s}
@@ -153,13 +154,13 @@ export function cardHtml(id, card, { side = null, fact = null, files = false } =
 }
 const SIDE_NOTE = { RIGHT: 'справа', LEFT: 'слева' };
 export function pairHtml(p, n, t = T, { files = false } = {}) { style();
-  const z = p.zone, fact = p.fact, relaxT = z.antagonist ? `Расслабить: ${z.antagonist}` : 'Расслабить';
+  const z = p.zone, fact = p.fact, st = [].concat(p.strengthen || []).filter(id => t.cards[id]), relaxT = z.antagonist ? `Расслабить: ${z.antagonist}` : 'Расслабить';
   return `<div style="margin-top:16px"><div style="font-size:21px;font-weight:800;line-height:1.2">${n ? `Пара ${n}. ` : ''}${esc(z.title)}</div>
     <div class="sub" style="font-size:15px;line-height:1.45;margin-top:6px">${esc(z.plan)}${p.side ? ` Отклонение заметнее ${SIDE_NOTE[p.side]}: там делаем больше.` : ''}</div>
     <div class="bp-pr-h">Шаг 1. ${esc(relaxT)}</div>${p.relax.map(id => cardHtml(id, t.cards[id], { side: p.side, fact, files })).join('')}
-    ${p.strengthen ? `<div class="bp-pr-h">Шаг 2. Укрепить: ${esc(z.title.toLowerCase())}</div>${cardHtml(p.strengthen, t.cards[p.strengthen], { side: p.side, fact, files })}` : ''}</div>`;
+    ${st.length ? `<div class="bp-pr-h">Шаг 2. Укрепить: ${esc((z.work || z.title).toLowerCase())}</div>${st.map(id => cardHtml(id, t.cards[id], { side: p.side, fact, files })).join('')}` : ''}</div>`;
 }
-const pairIds = p => [...p.relax, p.strengthen].filter(Boolean);
+const pairIds = p => [...p.relax, ...[].concat(p.strengthen || [])];
 /** Блок «Ваша тренировка на сегодня»: прогресс сверху, главная пара открыта, вторая под «Есть ещё 5 минут?», в конце вопросы о самочувствии. */
 export function pairsSection(list, { day = 0, t = T } = {}) {
   const today = todayPairs(list, day); if (!today.length || !t) return '';
@@ -258,7 +259,7 @@ export function quickChanges(a, b) {
 export const PREP = 15, INTRO = 20;
 /** Дозировка карточки: { n, sec } удержания или { n, reps } подходы. Понимает и полную, и короткую запись («2 × 30 с», «2 × 15», «60 с»). */
 function parseDose(x) { const t = String(x || '').toLowerCase(); let m;
-  if ((m = t.match(/(\d+)\s*подход\S*\s*по\s*(\d+)\s*раз/))) return { n: +m[1], reps: +m[2] };
+  if ((m = t.match(/(\d+)\s*подход\S*\s*по\s*(\d+)\s*(?:раз|дыхан)/))) return { n: +m[1], reps: +m[2] };
   if ((m = t.match(/(\d+)\s*(?:раз\S*\s*по|×|x)\s*(\d+)\s*с/))) return { n: +m[1], sec: +m[2] };
   if ((m = t.match(/(\d+)\s*(?:×|x)\s*(\d+)/))) return { n: +m[1], reps: +m[2] };
   if ((m = t.match(/(\d+)\s*с/))) return { n: 1, sec: +m[1] }; return null; }
@@ -273,7 +274,7 @@ export function segments(card, side = null) {
     const nm = sd ? SIDE_PART[sd] : '';
     for (let i = 0; i < x.n; i++) {
       const pulse = x.sec && x.n > 4; // «10 раз по 10 секунд»: короткие удержания с паузой
-      if (i) out.push(x.reps ? { k: 'rest', sec: 30, label: 'Отдых', say: VOICE.rest } : { k: 'rest', sec: 5, label: 'Отдых', say: VOICE.release });
+      if (i) out.push(x.reps ? { k: 'rest', sec: c.rest || 30, label: 'Отдых', say: VOICE.rest } : { k: 'rest', sec: 5, label: 'Отдых', say: VOICE.release });
       const say = !p && !i ? (sd ? VOICE.first[sd] : VOICE.start) : x.reps && i ? VOICE.again : pulse && !p || i ? VOICE.hold : p ? VOICE.go : VOICE.start;
       if (x.reps) out.push({ k: 'set', sec: x.reps * rep * (!c.sided && twoSides(c) ? 2 : 1), side: sd, label: [nm, x.n > 1 ? `Подход ${i + 1} из ${x.n}` : '', `${x.reps} ${plural(x.reps, 'раз', 'раза', 'раз')}${!c.sided && twoSides(c) ? ' на сторону' : ''}`].filter(Boolean).join(' · '), say });
       else out.push({ k: 'hold', sec: x.sec, side: sd, label: [nm, x.n > 1 ? `Повтор ${i + 1} из ${x.n}` : ''].filter(Boolean).join(' · ') || 'Выполняйте', say });
@@ -322,6 +323,8 @@ export const VOICE = {
 const dot = x => { const t = String(x || '').trim(); return !t ? '' : /[.!?…]$/.test(t) ? t : t + '.'; };
 /** Что голос говорит в начале упражнения: номер, название, дозировка, шаги, занять положение. */
 export function voiceIntro(card, n, m, side = null) { return [VOICE.num(n, m), dot(card.title), voiceDose(card, side), ...(card.steps || []).slice(0, 3).map(dot), VOICE.ready].filter(Boolean); }
+/** Фразы карточек особых случаев: программу с ними шлет специалист, она только на русском. */
+export const ownPhrases = (t = T) => Object.values((t && t.own) || {}).flatMap(c => voiceIntro(c, 1, 1).slice(1));
 /** Все фразы помощника для озвучки при сборке. */
 export function pairPhrases(t = T) {
   if (!t) return []; const out = new Set([...Object.values(VOICE).filter(x => typeof x === 'string'), ...Object.values(VOICE.first)]);

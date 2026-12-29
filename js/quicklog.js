@@ -11,10 +11,11 @@ const MKEYS = ['key', 'name', 'v', 'err', 'unit', 'dir', 'suspect'];
 /** Тесты осанки по фото, старые первыми. */
 export const quickLog = () => read('bp_quick').filter(r => r && Number.isFinite(r.t) && r.by && Array.isArray(r.zones));
 /** Сохранить результат: замеры без лишних полей. Тот же тест (то же время) перезаписывается. */
-export function saveQuick({ t, by, zones, h, s }) {
+export function saveQuick({ t, by, zones, h, s, m }) {
   const light = {}; for (const [v, list] of Object.entries(by || {})) if (Array.isArray(list)) light[v] = list.map(m => Object.fromEntries(MKEYS.filter(k => m[k] !== undefined).map(k => [k, m[k]])));
   const z = (zones || []).map(x => ({ id: x.id, side: x.side, k: x.k, ...(x.d ? { d: x.d } : {}), ...(x.c ? { c: x.c } : {}), ...(x.key ? { key: x.key } : {}) }));
-  const l = quickLog().filter(r => r.t !== t); l.push({ t, ...(s ? { s } : {}), by: light, zones: z, h: h || 0 }); l.sort((a, b) => a.t - b.t); write('bp_quick', l, 20); return l;
+  // особый случай от специалиста (m) сохраняется и после повторного теста, который человек сделал сам
+  const all = quickLog(), md = m || (all.at(-1) || {}).m || '', l = all.filter(r => r.t !== t); l.push({ t, ...(s ? { s } : {}), ...(md ? { m: md } : {}), by: light, zones: z, h: h || 0 }); l.sort((a, b) => a.t - b.t); write('bp_quick', l, 20); return l;
 }
 /** «Переснять» сразу после отчета: неудачный тест в кабинете не остается. */
 export const dropQuick = t => write('bp_quick', quickLog().filter(r => r.t !== t), 20);
