@@ -16,6 +16,8 @@ const hold='держите, дышите спокойно';
 /* центр масс (доли сегментов по Де Леве): позу приседа ведём так, чтобы он стоял над стопой */
 const MS=[['root','spine04',.142],['spine04','spine02',.139],['spine02','spine01',.216],['neck02','head',.081]],LM=[['upperarm01','lowerarm01',.028,.436],['lowerarm01','wrist',.028,.7],['upperleg01','lowerleg01',.1,.433],['lowerleg01','foot',.0755,.67]];
 const comZ=c=>{let z=0;for(const[a,b,m]of MS)z+=(c.X(a).z+c.X(b).z)/2*m;for(const s of S2)for(const[a,b,m,f]of LM)z+=(c.X(a,s).z*(1-f)+c.X(b,s).z*f)*m;return z};
+/** Центр масс целиком, точка. */
+export const com=c=>{const m=c.V();for(const[a,b,k]of MS)m.addScaledVector(c.X(a),k/2).addScaledVector(c.X(b),k/2);for(const s of S2)for(const[a,b,k,f]of LM)m.addScaledVector(c.X(a,s),k*(1-f)).addScaledVector(c.X(b,s),k*f);return m};
 /** Стопа с опорой на носок: h: подъём пятки в градусах, B: место носка. Возвращает лодыжку и направления стопы. */
 export const toe=(c,B,h,out)=>{const a=h*c.D,d=[Math.sin(out*c.D),Math.cos(out*c.D)],L=1.5,k=L*Math.cos(a)-c.soleH*Math.sin(a);return{a:[B[0]-d[0]*k,L*Math.sin(a)+c.soleH*Math.cos(a),B[1]-d[1]*k],ff:[d[0]*Math.cos(a),-Math.sin(a),d[1]*Math.cos(a)],fu:[d[0]*Math.sin(a),Math.cos(a),d[1]*Math.sin(a)]}};
 export const EX={
