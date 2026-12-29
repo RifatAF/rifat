@@ -684,7 +684,7 @@
   "Начать тест": "Start the check",
   "Сейчас неудобно, занятие без камеры": "Not now, do a session without the camera",
   "Поставьте телефон": "Set your phone up",
-  "iPhone спросит про движение и камеру.": "iPhone will ask about motion and the camera.",
+  "iPhone спросит дважды.": "iPhone will ask twice.",
   "Оба раза нажмите «Разрешить».": "Tap Allow both times.",
   "Другие варианты": "Other options",
   "Мало места.": "Not much space?",
@@ -715,7 +715,9 @@
   "Онкология за последние 5 лет, тромбоз, препараты, разжижающие кровь": "Cancer in the last 5 years, blood clots, blood thinners",
   "Сейчас сайт открыт внутри другого приложения. Сохраните, чтобы открыть и в Safari": "This page is open inside another app. Save to open it in Safari too",
   "Нажмите кнопку. Если Safari не открылся, скопируйте ссылку и вставьте её в Safari.": "Tap the button. If Safari didn't open, copy the link and paste it into Safari.",
-  "Открыть в Safari": "Open in Safari"
+  "Открыть в Safari": "Open in Safari",
+  "Голос скажет, как встать, и снимет сам.": "A voice tells you how to stand and takes the photos.",
+  "Подойдёт одежда по фигуре.": "Fitted clothes are fine."
  },
  "p": [
   [
