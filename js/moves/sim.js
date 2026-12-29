@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {EX} from './exercises.js';
+import {EX} from './home.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),D=Math.PI/180;
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*t*(t*(t*6-15)+10);
 export async function createSim(canvas,opt={}){
@@ -36,7 +36,7 @@ const mg=new THREE.ExtrudeGeometry(rr,{depth:.012,bevelSize:.003,bevelThickness:
 const mat=new THREE.Mesh(mg,occl(new THREE.MeshStandardMaterial({fog:false,color:'#e3e6ea',roughness:.92,bumpMap:bump,bumpScale:.6})));mat.receiveShadow=mat.castShadow=true;S.add(mat);bump.repeat.set(16,16);
 
 /* ---------- шейдеры ---------- */
-const U={act0:{value:new THREE.Vector4()},act1:{value:new THREE.Vector4()},act2:{value:new THREE.Vector4()},str0:{value:new THREE.Vector4()},str1:{value:new THREE.Vector4()},str2:{value:new THREE.Vector4()},calf:{value:new THREE.Vector2()},side:{value:0},hipK:{value:0},ball:{value:new THREE.Vector4(0,-99,0,.33)},gnd:{value:0},mus:{value:1},breath:{value:0}};
+const U={act0:{value:new THREE.Vector4()},act1:{value:new THREE.Vector4()},act2:{value:new THREE.Vector4()},str0:{value:new THREE.Vector4()},str1:{value:new THREE.Vector4()},str2:{value:new THREE.Vector4()},calf:{value:new THREE.Vector2()},sp:{value:[0,1,2].map(()=>new THREE.Vector4(0,-99,0,1))},spK:{value:new THREE.Vector3()},side:{value:0},hipK:{value:0},ball:{value:new THREE.Vector4(0,-99,0,.33)},gnd:{value:0},mus:{value:1},breath:{value:0}};
 const NOISE=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `;
@@ -52,7 +52,7 @@ function patch(m,kind){m.fog=false;m.onBeforeCompile=s=>{Object.assign(s.uniform
  {vec3 bd=transformed-ball.xyz;float bl=length(bd);if(bl<ball.w+.02)transformed=ball.xyz+bd/max(bl,1e-3)*(ball.w+.02);}${mm?'vW=transformed;':''}
  transformed.y=gnd+.5*(transformed.y-gnd+sqrt((transformed.y-gnd)*(transformed.y-gnd)+.006))${kind=='tee'?'+.03':kind=='shorts'?'+.015':''};`);
  if(!mm)return;
- s.fragmentShader=`varying vec4 vM;varying vec4 vN;varying vec4 vO;varying float vC;varying vec3 vR;varying vec3 vW;uniform vec4 act0,act1,act2,str0,str1,str2,ball;uniform vec2 calf;uniform float mus,side;
+ s.fragmentShader=`varying vec4 vM;varying vec4 vN;varying vec4 vO;varying float vC;varying vec3 vR;varying vec3 vW;uniform vec4 act0,act1,act2,str0,str1,str2,ball;uniform vec2 calf;uniform vec4 sp[3];uniform vec3 spK;uniform float mus,side;
  ${NOISE}
  float hgt(vec3 p){${kind=='body'?'float fw=length(fwidth(vR));return ns(p*30.)*.0028*(1.-smoothstep(.02,.06,fw))+ns(p*7.)*.004;':`float w=${kind=='tee'?'smoothstep(5.2,1.6,p.y)*.9+.25':'smoothstep(-1.4,1.2,p.y)*.5+.12'};
   vec3 q=p+vec3(0.,ns(p*1.1)*.9,0.);float f=ns(vec3(q.x*.7,q.y*2.6,q.z*.7));f=1.-abs(f*2.-1.);float e=smoothstep(.0,.05,vC)*(1.-smoothstep(.18,.2,vC));f=smoothstep(.0,1.,f);return f*f*.045*w+ns(p*34.)*.0025-e*.0+smoothstep(.17,.2,vC)*-.006;`}}
@@ -71,7 +71,9 @@ function patch(m,kind){m.fog=false;m.onBeforeCompile=s=>{Object.assign(s.uniform
  vec4 a0=k0*act0,a1=k1*act1,a2=k2*act2,s0=k0*str0,s1=k1*str1,s2=k2*str2;
  /* икроножная: задняя половина голени, без отдельной метки в модели */
  float ck=smoothstep(-6.5,-5.,vR.y)*(1.-smoothstep(-3.75,-3.2,vR.y))*smoothstep(.22,-.2,vR.z)*sd*FB((ax*.6+vR.y*.5)*17.+wob);
- float hw=clamp(max(MX(a0,a1,a2),ck*calf.x),0.,1.)*mus,hs=clamp(max(MX(s0,s1,s2),ck*calf.y),0.,1.)*mus;
+ /* пятна для мышц без метки в модели (дельта, трицепс, широчайшая, бок шеи): шар в позе покоя, + работа, - растяжение */
+ float pw=0.,ps=0.;for(int i=0;i<3;i++){float d=length(vec3(ax,vR.yz)-sp[i].xyz)/sp[i].w,g=(1.-smoothstep(.35,1.,d))*sd*FB((ax*.6+vR.y*.8)*17.+wob*2.);float k=i==0?spK.x:i==1?spK.y:spK.z;pw=max(pw,g*k);ps=max(ps,-g*k);}
+ float hw=clamp(max(max(MX(a0,a1,a2),pw),ck*calf.x),0.,1.)*mus,hs=clamp(max(max(MX(s0,s1,s2),ps),ck*calf.y),0.,1.)*mus;
  float hm=(1.-smoothstep(.25,1.05,length(vW-ball.xyz)-ball.w*.6))*mus;
  float hot=max(hw,max(hs,hm));
  vec3 hc=mix(vec3(.75,.16,.07),vec3(.72,.012,.01),smoothstep(.15,.75,hw));
@@ -209,7 +211,9 @@ function arm(s,{w,e=[0,-1,0],hd,pn,scap=1}){const sg=s=='L'?1:-1,W=V(...w),en=M.
 /* ---------- реквизит ---------- */
 const mk=(g,o)=>{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({fog:false,...o}));m.castShadow=m.receiveShadow=true;m.visible=false;S.add(m);return m};
 const felt=tex(256,128,(g,w,h)=>{g.fillStyle='#d6e24a';g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){g.fillStyle=Math.random()<.5?'#c6d13c':'#e4ee6a';g.fillRect(Math.random()*w,Math.random()*h,2,1)}g.strokeStyle='#fff';g.lineWidth=5;g.beginPath();for(let x=0;x<=w;x++)g.lineTo(x,h/2+Math.sin(x/w*4*Math.PI)*h*.27);g.stroke()},1,1);felt.colorSpace=THREE.SRGBColorSpace;
-const pr={ball:mk(new THREE.SphereGeometry(.033,40,28),{map:felt,roughness:1}),wall:mk(new THREE.BoxGeometry(2.6,2.3,.06),{color:'#dfe4ec',roughness:.95}),towel:mk(new THREE.BoxGeometry(.3,.024,.2,1,1,1),{color:'#f3b58f',roughness:1}),seat:mk(new THREE.CylinderGeometry(.2,.19,.05,48),{color:'#e9ecf1',roughness:.7})};
+const pr={ball:mk(new THREE.SphereGeometry(.033,40,28),{map:felt,roughness:1}),wall:mk(new THREE.BoxGeometry(2.6,2.3,.06),{color:'#dfe4ec',roughness:.95}),towel:mk(new THREE.BoxGeometry(.3,.024,.2,1,1,1),{color:'#f3b58f',roughness:1}),seat:mk(new THREE.CylinderGeometry(.2,.19,.05,48),{color:'#e9ecf1',roughness:.7}),
+ roll:mk(new THREE.CylinderGeometry(1,1,1,40),{color:'#f08a4b',roughness:.85}),soft:mk(new THREE.SphereGeometry(1,40,28),{color:'#f3b53f',roughness:.55})};
+const YU=V(0,1,0),band=Array.from({length:8},()=>mk(new THREE.CylinderGeometry(1,1,1,12),{color:'#f5c542',roughness:.6})),post=[0,1].map(()=>mk(new THREE.BoxGeometry(1,2.3,1),{color:'#dfe4ec',roughness:.95}));
 const ghost=new THREE.Mesh(pr.ball.geometry,new THREE.MeshBasicMaterial({map:felt,transparent:true,opacity:.42,depthTest:false,depthWrite:false,fog:false}));ghost.renderOrder=9;pr.ball.add(ghost);
 const legsG=new THREE.Group();for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2,m=mk(new THREE.CylinderGeometry(.013,.011,.45,14),{color:'#c79a68',roughness:.6});m.visible=true;m.position.set(Math.cos(a)*.15,-.24,Math.sin(a)*.15);legsG.add(m)}pr.seat.add(legsG);
 
@@ -221,6 +225,9 @@ const iq=Q(),cb=[];
 function applyPose(x,p,e){const o=ex.pose(ctx,x,e,p)||{};
  bones[0].position.copy(WP[0]);bones.forEach((b,i)=>{b.quaternion.copy(WQ[i]);if(par[i]>=0)b.quaternion.premultiply(iq.copy(WQ[par[i]]).invert())});
  const bl=o.ball;pr.ball.visible=!!bl;U.ball.value.set(bl?bl[0]:0,bl?bl[1]:-99,bl?bl[2]:0,.33);if(bl){pr.ball.position.set(bl[0]*.1,bl[1]*.1,bl[2]*.1);const rl=o.roll||[0,0,0];pr.ball.rotation.set(rl[0]/.33,0,rl[2]/.33)}
+ const rl3=o.rollr;pr.roll.visible=!!rl3;if(rl3){pr.roll.position.set(...rl3.p.map(v=>v*.1));pr.roll.scale.set(rl3.r*.1,rl3.l*.1,rl3.r*.1);pr.roll.quaternion.setFromUnitVectors(YU,V(...rl3.ax).normalize());pr.roll.material.color.set(rl3.c||'#f08a4b')}
+ pr.soft.visible=!!o.soft;if(o.soft){const[a,b,d,w]=o.soft;pr.soft.position.set(a*.1,b*.1,d*.1);pr.soft.scale.setScalar(w*.1);U.ball.value.set(a,b,d,w)}
+ band.forEach((m,i)=>{const P=o.band,on=P&&i<P.length-1;m.visible=!!on;if(on){const a=V(...P[i]),b=V(...P[i+1]),l=a.distanceTo(b);m.position.copy(a).add(b).multiplyScalar(.05);const w=o.bandW||.09;m.scale.set(w*.1,l*.1,w*.1);m.quaternion.setFromUnitVectors(YU,b.sub(a).normalize());m.material.color.set(o.bandC||'#f5c542')}});
  pr.towel.visible=!!o.towel;if(o.towel){pr.towel.position.set(o.towel[0]*.1,o.towel[1]*.1,o.towel[2]*.1)}
  G.updateMatrixWorld(true);
  const w=(i,a,b,rd)=>{capA[i].set(a.x*.1,a.y*.1,a.z*.1,rd);capB[i].set(b.x*.1,b.y*.1+1e-3,b.z*.1)};
@@ -236,13 +243,15 @@ function frame3(k,now){vk=k;const c=ex.cam[k]||ex.cam.main,d=V(...c.d).normalize
  let tg=V();const bb=new THREE.Box3().setFromPoints(P);bb.getCenter(tg);let L=20;for(let it=0;it<6;it++){let l=1e9,rr=-1e9,u=-1e9,dn=1e9,need=0;for(const p of P){const v=p.clone().sub(tg),x=v.dot(R1),y=v.dot(U1),z=v.dot(d),q=L/(L-z);l=Math.min(l,x*q);rr=Math.max(rr,x*q);u=Math.max(u,y*q);dn=Math.min(dn,y*q)}tg.addScaledVector(R1,(l+rr)/2).addScaledVector(U1,(u+dn)/2);L=Math.max((rr-l)/2/(th*cam.aspect*pad.x),(u-dn)/2/(th*pad.y),6)}
  tg.multiplyScalar(.1);tg.y=Math.max(tg.y,.1);const cp=tg.clone().addScaledVector(d,L*.1);if(cp.y<.06)cp.y=.06;if(now){ctl.target.copy(tg);cam.position.copy(cp);goal=null}else{goal=cp;gT=tg}}
 function load(n){id=n;ex=EX[n];t=0;err=errT=0;total=ex.seq.reduce((a,s)=>a+s.d,0);ctx.cal={};ex.setup&&ex.setup(ctx);
- mat.visible=!!ex.mat;U.gnd.value=0;const w=ex.wall;pr.wall.visible=!!w;if(w){pr.wall.rotation.set(0,w.ry*D,0);pr.wall.position.set(w.p[0]*.1,1.13,w.p[2]*.1)}
+ mat.visible=!!ex.mat;floor.position.y=ex.mat?-.016:-.003;U.gnd.value=0;const w=ex.wall;pr.wall.visible=!!w;if(w){pr.wall.rotation.set(0,w.ry*D,0);pr.wall.position.set(w.p[0]*.1,1.13,w.p[2]*.1)}
  pr.seat.visible=!!ex.seat;if(ex.seat)pr.seat.position.set(ex.seat[0]*.1,ex.seat[1]*.1-.025,ex.seat[2]*.1);
- pts=bounds(0);if(ex.mat){const b=new THREE.Box3().setFromPoints(pts);mat.position.z=(b.min.z+b.max.z)*.05;mat.position.x=ex.matX||0}
+ post.forEach((m,i)=>{const p=ex.posts&&ex.posts[i];m.visible=!!p;if(p){m.position.set(p[0]*.1,1.13,p[1]*.1);m.scale.set(p[2]*.1,1,p[3]*.1)}});
+ pts=bounds(0);if(ex.ext)pts.push(...ex.ext.map(p=>V(...p)));if(ex.mat){const b=new THREE.Box3().setFromPoints(pts);mat.position.z=(b.min.z+b.max.z)*.05;mat.position.x=ex.matX||0}
  key.position.set(...(ex.key||[1.6,3.2,1.2]));frame3('main',true);render(0)}
 function render(dt){cur=seqAt(t);const k=dt?1-Math.exp(-dt*5):1;err=mix(err,errT,k);U.mus.value=mix(U.mus.value,mus,k);
  const o=applyPose(cur.x,t/total,err);U.side.value=ex.side||0;
  const f=o.level??1;CH.forEach((c,i)=>{const w=(ex.work&&ex.work[c]||0)*f,wE=(ex.workErr?(ex.workErr[c]||0):(ex.work&&ex.work[c]||0)*.6)*f,s=(ex.stretch&&ex.stretch[c]||0)*f*(1-err*.45);ACT[i>>2].value.setComponent(i%4,mix(w,wE,err));STR[i>>2].value.setComponent(i%4,s)});
+ for(let i=0;i<3;i++){const s=ex.spots&&ex.spots[i];if(s){U.sp.value[i].set(...s.p);U.spK.value.setComponent(i,s.k*f*(1-err*.5))}else U.spK.value.setComponent(i,0)}
  U.calf.value.set((ex.work&&ex.work.calf||0)*f*(1-err*.4),(ex.stretch&&ex.stretch.calf||0)*f*(1-err*.75));
  {const h=s=>{const v=X('lowerleg01',s).clone().sub(X('upperleg01',s)).applyQuaternion(WQ[0].clone().invert());return Math.atan2(v.z,-v.y)/D};U.hipK.value=clamp((Math.min(h('L'),h('R'))-30)/40);const sk=[WP[0],...[0,B['upperleg01.L'],B['upperleg02.L'],B['upperleg01.R'],B['upperleg02.R'],B['spine05']].map(i=>WQ[i])].map(v=>v.toArray().map(c=>c.toFixed(4))).join();/* поза та же: ткань не пересчитываем */if(U.hipK.value>0&&sk!==seatK){seatK=sk;S.updateMatrixWorld();seatFix(clamp((Math.min(h('L'),h('R'))-40)/65))}}
  U.breath.value=o.breath??.5+.5*Math.sin(t/total*Math.PI*4);
