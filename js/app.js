@@ -144,6 +144,9 @@ export function verdictCard(top, findings, empty = 'Явных перекосо�
 export const ex = id => C.exercises[id];
 /** Название упражнения со стороной: «Ягодичный мостик, слева». Сторону не прячем, иначе непонятно, какую ногу качать. */
 export const exSide = e => { const m = /\((левая|правая) сторона\)/.exec(e.title); return m ? (m[1] === 'левая' ? 'слева' : 'справа') : ''; };
+/** Плитки упражнений для клиента: все, что назначено; левая и правая сторона одной плиткой. */
+export const exTiles = ids => { const base = id => id.replace(/_(left|right)$/, ''), seen = new Set();
+  return ids.filter(id => !seen.has(base(id)) && seen.add(base(id))).map(id => [id, ids.some(x => x !== id && base(x) === base(id)) ? ex(id).title.split(' (')[0] : exLabel(ex(id))]); };
 export const exLabel = e => e.title.split(' (')[0] + (exSide(e) ? ', ' + exSide(e) : '');
 const exSec = e => coachSec(e) + REST_NEXT + 15; // подходы и отдых по плану тренера, переход и короткое объяснение
 export const minutes = e => Math.max(1, Math.ceil(exSec(e) / 60));
@@ -1894,7 +1897,7 @@ const REPS_KEY = 'bp_reports';
 const myReports = () => { try { const l = JSON.parse(localStorage.getItem(REPS_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
 function saveReport(code, r) {
   const s = (v, n) => String(v || '').slice(0, n), rec = { code: s(code, 80), name: s(r.name, 80), date: s(r.date, 40), author: s(r.author, 80), contact: s(r.contact, 120), at: +r.at || Date.now(),
-    ex: (Array.isArray(r.ex) ? r.ex : []).filter(id => typeof id === 'string' && ex(id)).slice(0, 8), next: +r.next || 0, note: s(r.note, 600), focus: (Array.isArray(r.focus) ? r.focus : []).map(x => s(x, 120)).slice(0, 3), saved: Date.now(),
+    ex: (Array.isArray(r.ex) ? r.ex : []).filter(id => typeof id === 'string' && ex(id)).slice(0, 200), next: +r.next || 0, note: s(r.note, 600), focus: (Array.isArray(r.focus) ? r.focus : []).map(x => s(x, 120)).slice(0, 3), saved: Date.now(),
     upd: +r.upd || 0, ...(r.box && /^[A-Za-z0-9_-]{16,64}$/.test(r.box.i || '') && /^[A-Za-z0-9_-]{43}$/.test(r.box.k || '') ? { box: { i: r.box.i, k: r.box.k } } : {}) };
   try { localStorage.setItem(REPS_KEY, JSON.stringify([...myReports().filter(x => x.code !== rec.code), rec].sort((a, b) => a.at - b.at).slice(-30))); } catch (e) {}
 }
@@ -1963,7 +1966,7 @@ export function clientHome(plain = false) {
       ${next && !ps ? `<div class="row" style="gap:10px;font-size:15px">${ic('calendar', 's')}<span style="flex:1">Повторный тест</span><b>${fmtD(next)}</b></div>` : ''}
       ${rep && rep.focus.length ? `<div style="font-size:15px;line-height:1.45"><div class="sub" style="font-size:13px;margin-bottom:4px">Над чем работаем</div>${rep.focus.map(x => `<div>• ${esc(x)}</div>`).join('')}</div>` : ''}
       ${rep && rep.note ? `<p style="font-size:15px;line-height:1.45;background:var(--surface-2);border-radius:12px;padding:10px 12px">${esc(rep.note)}</p>` : ''}`) : ''}
-    ${exIds.length ? card(assigned ? `Упражнения от специалиста${lsGet('bp_hw_new') ? ' <span class="pill" style="background:var(--brand);color:#fff;font-size:11px;padding:2px 8px;min-height:0;margin-left:6px">Обновлено</span>' : ''}` : 'Упражнения по вашему тесту', `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${exIds.slice(0, 6).map(id => `<button class="cex" data-id="${id}" style="border:0;background:var(--surface-2);border-radius:14px;padding:4px 4px 8px;text-align:center;cursor:pointer;font:inherit;color:inherit">${exThumb(id, 'display:block;width:100%;aspect-ratio:4/3')}<span style="display:block;font-size:12px;line-height:1.25;margin-top:2px">${esc(exLabel(ex(id)))}</span></button>`).join('')}</div>
+    ${exIds.length ? card(assigned ? `Упражнения от специалиста${lsGet('bp_hw_new') ? ' <span class="pill" style="background:var(--brand);color:#fff;font-size:11px;padding:2px 8px;min-height:0;margin-left:6px">Обновлено</span>' : ''}` : 'Упражнения по вашему тесту', `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${exTiles(exIds).map(([id, name]) => `<button class="cex" data-id="${id}" style="border:0;background:var(--surface-2);border-radius:14px;padding:4px 4px 8px;text-align:center;cursor:pointer;font:inherit;color:inherit">${exThumb(id, 'display:block;width:100%;aspect-ratio:4/3')}<span style="display:block;font-size:12px;line-height:1.25;margin-top:2px">${esc(name)}</span></button>`).join('')}</div>
       <button class="btn" id="cgo">${ic('play', 's')}Начать комплекс · ${totalMin(exIds.map(ex))} мин</button>
       ${assigned ? `<p class="sub" style="font-size:13px;line-height:1.45">Упражнения подобрал ваш специалист. Больно или сомневаетесь, можно ли вам упражнение, хотите добавить своё: не угадывайте, спросите его. Отметки занятий и боль до и после уходят только ему, зашифрованными.</p>${contactHref(rep.contact) || rep.box ? `<button class="btn line" id="cask">${ic('message-square', 's')}Написать специалисту</button>` : ''}` : ''}`) : ''}
     ${card('Занятия за 4 недели', `${heatmap4w(doneMinutes(JSON.parse(localStorage.getItem(K('bp_done')) || '[]')))}

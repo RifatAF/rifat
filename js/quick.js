@@ -16,6 +16,7 @@ import { releaseFor } from './biomechanics-engine.js';
 import { PZ, PZN, MID, mergeComplaints, painSpots, painLabel, painCompat, painPlan } from './complaints.js';
 import { PHASES, RULES, PER_WEEK, planState } from './homeplan.js';
 import { loadPairs, pickPairs, pairsSection, wireVideos, quickChanges, zoneIds, cardSec, posterSrc } from './pairs.js';
+import { coachSec, REST_NEXT } from './coach.js';
 import { exMove, exThumbBtn, wireEx3d, drawEx } from './exmove.js';
 import { goal, setGoal, areaName } from './person.js';
 import { GOALS, PROGRAM, personPairs } from './personplan.js';
@@ -771,12 +772,14 @@ export function chainEx(zones, max = 8, pains = null, { add = true, ban = null }
   return { ids: pp.ids, why, pain: pp };
 }
 const autoEx = a => chainEx((a.quick || {}).zones || [], 8, a.complaints || null, { ban: bansOf((a.quick || {}).by) }).ids;
-// до 8 упражнений; левая и правая версии одного упражнения считаются одним
-export const hwEx = a => { const l = (a.plan && Array.isArray(a.plan.ex) && a.plan.ex.length ? a.plan.ex : autoEx(a)).filter(id => C.exercises[id]), seen = new Set();
-  return l.filter(id => { const b = id.replace(/_(left|right)$/, ''); if (seen.has(b)) return true; if (seen.size >= 8) return false; seen.add(b); return true; }); };
+// сколько упражнений, решает специалист: потолка нет. Автоподбор по замеру по-прежнему дает до 8 разных
+export const hwEx = a => [...new Set((a.plan && Array.isArray(a.plan.ex) && a.plan.ex.length ? a.plan.ex : autoEx(a)).filter(id => C.exercises[id]))];
+const exBase = id => id.replace(/_(left|right)$/, '');
 const exLabel = id => C.exercises[id].title.split(' (')[0] + (id.endsWith('_right') ? ', правая' : id.endsWith('_left') ? ', левая' : '');
 // левая и правая версии одного упражнения в отчете одной строкой
 const exRows = ids => ids.map(id => C.exercises[id]).filter((e, i, l) => l.findIndex(x => x.title.split(' (')[0] === e.title.split(' (')[0]) === i);
+// в одной строке обе стороны; если задана только одна, так и пишем
+const rowName = (e, ids) => { const b = exBase(e.id), two = b !== e.id && ids.includes(b + '_left') && ids.includes(b + '_right'); return two ? e.title.split(' (')[0] : exLabel(e.id); };
 const sameSet = (x, y) => x.length === y.length && x.every(id => y.includes(id));
 const DAYMS = 864e5;
 /** Блок в карточке клиента: что задано, дошло ли до клиента, как он занимается. */
@@ -795,7 +798,7 @@ async function hwBlock(host, aid) {
     : `<span class="mark OK"></span> Клиент открыл ${when(hw.seen)}${fresh ? ', видит последнюю версию' : '. Новая версия появится у него, когда он откроет приложение'}.`;
   host.innerHTML = `<div class="eyebrow">Домашнее задание</div>
     <div class="card" style="display:flex;flex-direction:column;gap:10px">
-      ${ids.length ? exRows(ids).map((e, n) => `<div class="row" style="font-size:15px;gap:12px">${exThumbBtn(e)}<span style="flex:1;min-width:0">${n + 1}. ${esc(e.title.split(' (')[0])}<small class="sub" style="display:block;font-size:12px;line-height:1.35">${esc(e.dose || '')}</small></span></div>`).join('') : '<p class="sub" style="font-size:14px">Пока пусто: отметьте зоны или выберите упражнения сами.</p>'}
+      ${ids.length ? exRows(ids).map((e, n) => `<div class="row" style="font-size:15px;gap:12px">${exThumbBtn(e)}<span style="flex:1;min-width:0">${n + 1}. ${esc(rowName(e, ids))}<small class="sub" style="display:block;font-size:12px;line-height:1.35">${esc(e.dose || '')}</small></span></div>`).join('') : '<p class="sub" style="font-size:14px">Пока пусто: отметьте зоны или выберите упражнения сами.</p>'}
       ${c.demo ? '<p class="sub" style="font-size:12px">Это пример. Настоящему клиенту домашка передается ссылкой или QR-кодом.</p>' : c.nocard ? '<p class="sub" style="font-size:12px">Чтобы передать домашку, заведите карточку клиента.</p>' : `<p class="sub" style="font-size:13px;line-height:1.45">${status}${diff ? '<br><b style="color:var(--short-t)">Вы изменили список: нажмите «Обновить у клиента».</b>' : ''}${hw && hw.seen ? `<br>Занимался ${days} ${plural(days)} из ${Math.max(1, Math.ceil((Date.now() - hw.at) / DAYMS))}${pp.length ? ` · боль до ${avg('pre')}, после ${avg('post')}` : ''}` : ''}</p>`}
       <div style="display:flex;flex-direction:column;gap:8px">${c.nocard || c.demo ? '' : `<button class="btn" id="hwgo" ${ids.length ? '' : 'disabled'}>${ic(diff ? 'rotate-ccw' : 'share', 's')}${!hw ? 'Передать клиенту' : diff ? 'Обновить у клиента' : 'Передать ещё раз'}</button>`}<button class="btn line" id="hwed">${ic('pencil', 's')}Изменить список</button></div>
     </div>`;
@@ -854,18 +857,31 @@ export function progPicker(a, c, t, done) {
 }
 const hwUrl = hw => location.origin + '/#rep=' + hw.id + '.' + hw.key;
 function hwPicker(a, done) {
-  const sel = new Set(hwEx(a)), d = document.createElement('div'); d.className = 'sheet';
-  const list = Object.values(C.exercises).sort((x, y) => (sel.has(y.id) - sel.has(x.id)) || x.title.localeCompare(y.title));
-  d.innerHTML = `<div style="max-height:86dvh;display:flex;flex-direction:column"><h2 style="font-size:20px">Домашнее задание</h2><p class="sub" style="font-size:13px;margin-top:4px">До 8 упражнений. Клиент увидит шаги, дозировку, что почувствует и чего избегать.</p>
+  const cur = hwEx(a), sel = new Map(), d = document.createElement('div'); d.className = 'sheet';
+  // одна строка на упражнение: левая и правая сторона это одно упражнение, сторона выбирается под названием
+  const rows = new Map(); for (const e of Object.values(C.exercises)) { const b = exBase(e.id); if (!rows.has(b)) rows.set(b, []); rows.get(b).push(e); }
+  for (const l of rows.values()) l.sort((x, y) => x.id.localeCompare(y.id)); // left раньше right
+  for (const id of cur) { const b = exBase(id); if (!sel.has(b)) sel.set(b, new Set()); sel.get(b).add(id); }
+  const name = l => l[0].title.split(' (')[0], order = [...sel.keys()], at = b => { const i = order.indexOf(b); return i < 0 ? 1e3 : i; };
+  const list = [...rows].sort((x, y) => at(x[0]) - at(y[0]) || name(x[1]).localeCompare(name(y[1])));
+  const ids = () => [...sel].flatMap(([b, st]) => rows.get(b).map(e => e.id).filter(id => st.has(id)));
+  const sides = (b, l) => l.length < 2 ? '' : `<span class="seg" data-sides="${b}" style="display:${sel.has(b) ? 'flex' : 'none'};margin-top:6px">${[['both', 'Обе'], ['left', 'Левая'], ['right', 'Правая']].map(([k, t]) => `<button type="button" data-sd="${k}" style="min-height:44px;font-size:13px">${t}</button>`).join('')}</span>`;
+  d.innerHTML = `<div style="max-height:86dvh;display:flex;flex-direction:column"><h2 style="font-size:20px">Домашнее задание</h2><p class="sub" id="hwn" aria-live="polite" style="font-size:13px;margin-top:4px"></p>
     <input id="hwq" class="field" type="search" placeholder="Найти упражнение" style="margin-top:10px;height:44px;flex:none" aria-label="Поиск упражнения">
-    <div id="hwl" style="overflow:auto;margin-top:8px;flex:1">${list.map(e => `<label class="row" data-q="${esc([e.title, e.goal, e.category].filter(Boolean).join(' ').toLowerCase())}" style="padding:8px 0;font-size:15px;gap:10px"><input type="checkbox" data-e="${e.id}" ${sel.has(e.id) ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--ink)">${exThumbBtn(e, 'width:56px;height:42px')}<span style="flex:1">${esc(exLabel(e.id))}</span><span class="sub" style="font-size:12px">${esc(e.dose || '')}</span></label>`).join('')}</div>
+    <div id="hwl" style="overflow:auto;margin-top:8px;flex:1">${list.map(([b, l]) => `<label class="row" data-q="${esc([l[0].title, l[0].goal, l[0].category].filter(Boolean).join(' ').toLowerCase())}" style="padding:8px 0;font-size:15px;gap:10px"><input type="checkbox" data-e="${b}" ${sel.has(b) ? 'checked' : ''} style="width:20px;height:20px;flex:none;accent-color:var(--ink)">${exThumbBtn(l[0], 'width:56px;height:42px')}<span style="flex:1;min-width:0">${esc(name(l))}<small class="sub" style="display:block;font-size:12px">${esc(l[0].dose || '')}</small>${sides(b, l)}</span></label>`).join('')}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn line" id="hwauto">По замеру</button><button class="btn" id="hwok">Готово</button></div></div>`;
   document.body.appendChild(d); d.onclick = e => { if (e.target === d) d.remove(); };
+  const paint = () => { const l = ids(), n = sel.size, min = Math.round(l.reduce((s, id) => s + coachSec(C.exercises[id]) + REST_NEXT + 15, 0) / 60);
+    d.querySelector('#hwn').textContent = n ? `Выбрано: ${n}, занятие около ${Math.max(1, min)} мин` : 'Ничего не выбрано: клиент получит подбор по замеру.';
+    d.querySelectorAll('[data-sides]').forEach(g => { const st = sel.get(g.dataset.sides); g.style.display = st ? 'flex' : 'none'; if (!st) return;
+      const k = st.size > 1 ? 'both' : [...st][0].endsWith('_left') ? 'left' : 'right'; g.querySelectorAll('[data-sd]').forEach(x => { x.classList.toggle('on', x.dataset.sd === k); x.setAttribute('aria-pressed', x.dataset.sd === k); }); }); };
   wireEx3d(d, id => C.exercises[id], { fail: toast });
   d.querySelector('#hwq').oninput = e => { const q = e.target.value.trim().toLowerCase(); d.querySelectorAll('[data-q]').forEach(l => { l.hidden = !!q && !l.dataset.q.includes(q); }); };
-  d.querySelectorAll('[data-e]').forEach(b => b.onchange = () => { if (b.checked && sel.size >= 8) { b.checked = false; return toast('Не больше 8 упражнений'); } b.checked ? sel.add(b.dataset.e) : sel.delete(b.dataset.e); });
+  d.querySelectorAll('[data-e]').forEach(b => b.onchange = () => { const k = b.dataset.e; b.checked ? sel.set(k, new Set(rows.get(k).map(e => e.id))) : sel.delete(k); paint(); });
+  d.querySelectorAll('[data-sd]').forEach(x => x.onclick = ev => { ev.preventDefault(); const b = x.closest('[data-sides]').dataset.sides, k = x.dataset.sd; sel.set(b, new Set(rows.get(b).map(e => e.id).filter(id => k === 'both' || id.endsWith('_' + k)))); paint(); });
+  paint();
   const save = async ex => { a.plan = { text: '', ...(a.plan || {}), ex }; await _pro.put('assessments', a); d.remove(); done(); };
-  d.querySelector('#hwauto').onclick = () => save([]); d.querySelector('#hwok').onclick = () => save([...sel]);
+  d.querySelector('#hwauto').onclick = () => save([]); d.querySelector('#hwok').onclick = () => save(ids());
 }
 /** Отчет и домашка одной ссылкой. Первый раз ссылку отправляет специалист, дальше содержимое меняется по ней само. */
 async function sendHw(aid) {
@@ -1384,7 +1400,7 @@ export async function renderReport(a, c, photos) {
   try { await Promise.all([document.fonts.load(`600 24px ${MN}`), document.fonts.load(`700 24px ${F}`)]); } catch (e) {}
   const author = (await _pro.meta('profile')) || _pro.author(), contact = (await _pro.meta('contact')) || '';
   const imgs = {}; for (const v of VIEWS) if (photos[v.id]) imgs[v.id] = await loadImg(photos[v.id].photo);
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = 7000; const g = cv.getContext('2d'), breaks = [];
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = 7000 + Math.max(0, hwEx(a).length - 6) * 142; const g = cv.getContext('2d'), breaks = [];
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, cv.height); g.textBaseline = 'alphabetic';
   let y = 90; g.fillStyle = SUB; g.font = `700 22px ${F}`; g.fillText('ЗАМЕР ОСАНКИ ПО ФОТО', PAD, y);
   y += 58; g.fillStyle = INK; g.font = `800 48px ${F}`; g.fillText(c.nocard ? 'Замер' : c.name, PAD, y);
@@ -1416,11 +1432,11 @@ export async function renderReport(a, c, photos) {
       y = wrap(g, gr.list.join(', '), PAD + 32 + tw, y, W - PAD * 2 - 32 - tw, 36) - 36; }
     if (a.note) { y += 14; g.fillStyle = INK; g.font = `400 25px ${F}`; for (const para of a.note.split('\n')) y = wrap(g, para, PAD, y + 30, W - PAD * 2, 34); }
     y += 40; }
-  const exs = md ? zoneIds(md.zone).filter(id => !((c.progCfg || {}).n || []).includes(id)).map(id => pt.cards[id]) : exRows(hwEx(a)).slice(0, 6);
+  const exs = md ? zoneIds(md.zone).filter(id => !((c.progCfg || {}).n || []).includes(id)).map(id => pt.cards[id]) : exRows(hwEx(a));
   if (exs.length || (a.plan && a.plan.text)) { y += 20; head('Упражнения', '', INK); y += 10; g.fillStyle = INK; g.font = `400 25px ${F}`;
     // картинка движения рядом с названием: та же 3D-фигура, что в занятии
     const pics = await Promise.all(exs.map(e => { const m = md ? { poster: posterSrc(Object.keys(pt.own).find(id => pt.own[id] === e), e) } : exMove(e.id); return m ? loadImg(m.poster).then(img => ({ img, mirror: m.mirror })).catch(() => null) : null; }));
-    exs.forEach((e, n) => { breaks.push(y + 6); const p = pics[n] && pics[n].img ? pics[n] : null, x = PAD + (p ? 184 : 0); if (p) drawEx(g, p.img, p.mirror, PAD, y + 14, 160, 120); g.fillStyle = INK; g.font = `700 26px ${F}`; const y2 = wrap(g, `${n + 1}. ${e.title.split(' (')[0]}`, x, y + (p ? 62 : 44), W - PAD - x, 34);
+    exs.forEach((e, n) => { breaks.push(y + 6); const p = pics[n] && pics[n].img ? pics[n] : null, x = PAD + (p ? 184 : 0); if (p) drawEx(g, p.img, p.mirror, PAD, y + 14, 160, 120); g.fillStyle = INK; g.font = `700 26px ${F}`; const y2 = wrap(g, `${n + 1}. ${md ? e.title.split(' (')[0] : rowName(e, hwEx(a))}`, x, y + (p ? 62 : 44), W - PAD - x, 34);
       g.fillStyle = SUB; g.font = `500 24px ${F}`; if (e.dose) wrap(g, e.dose, x, y2, W - PAD - x, 32); g.fillStyle = INK; g.font = `400 25px ${F}`; y += p ? 142 : 96; }); y += 10;
     if (md && md.note) { g.fillStyle = INK; g.font = `700 24px ${F}`; y = wrap(g, md.note, PAD, y + 38, W - PAD * 2, 33); g.font = `400 25px ${F}`; }
     if (!md && kneeOutNote(qz.by)) { g.fillStyle = SUB; g.font = `400 23px ${F}`; y = wrap(g, kneeOutNote(qz.by), PAD, y + 34, W - PAD * 2, 32); g.fillStyle = INK; g.font = `400 25px ${F}`; }

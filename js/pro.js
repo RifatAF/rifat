@@ -1051,7 +1051,7 @@ export async function result(aid, view = 'measured') {
     $('#mf').onclick = () => { bk = false; $('#mf').classList.add('on'); $('#mb2').classList.remove('on'); dh(); }; $('#mb2').onclick = () => { bk = true; $('#mb2').classList.add('on'); $('#mf').classList.remove('on'); dh(); };
     if ($('#tohyp')) $('#tohyp').onclick = () => { HYPOPEN = true; result(aid, 'hyp'); };
     if ($('#toplan')) $('#toplan').onclick = () => $('#planh').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if ($('#mkplan')) $('#mkplan').onclick = async () => { await savePlan(a); a.plan = a.plan || { ex: [], text: '' }; a.plan.ex = [...new Set([...a.plan.ex, ...muscleRecs(a).flatMap(r => r.all)])].slice(0, 8); await put('assessments', a); result(aid, 'plan'); };
+    if ($('#mkplan')) $('#mkplan').onclick = async () => { await savePlan(a); a.plan = a.plan || { ex: [], text: '' }; a.plan.ex = [...new Set([...a.plan.ex, ...muscleRecs(a).flatMap(r => r.all)])]; await put('assessments', a); result(aid, 'plan'); };
     if ($('#after')) $('#after').onclick = async () => { a.draft = false; await put('assessments', a); newAssessment(a.clientId, a.id); };
     $('#send').onclick = async () => { track('report_sent'); await savePlan(a); a.draft = false; await put('assessments', a); report(aid); };
     $('#rt').onclick = async () => { const c0 = await get('clients', a.clientId); if (!c0 || !(await retestSheet(c0, a)) || !a.nextDate) return; $('#rt').innerHTML = ic('check'); $('#rt').setAttribute('aria-label', 'Ретест ' + fmtDate(a.nextDate) + ' назначен'); }; }
@@ -1435,7 +1435,7 @@ async function report(aid) {
     b.disabled = false; b.innerHTML = ic('file-text', 's') + 'PDF'; };
   d.querySelector('#rpng').onclick = async () => send(await new Promise(r => cv.toBlob(r, 'image/png')), base + '.png', 'image/png', 'png');
   d.querySelector('#rweb').onclick = async () => { if (!gate('weblink')) return; const b = d.querySelector('#rweb'); b.disabled = true; b.textContent = 'Создаю ссылку…';
-    try { const url = await reportLink(cv, { name: c.name, date: fmtDate(a.date), author, contact: contact || '', at: a.date, ex: (pl.ex || []).slice(0, 8), next: Number.isFinite(+a.nextDate) ? +a.nextDate : 0, note: String(pl.text || '').slice(0, 600), focus: v.slice(0, 3).map(x => `${x.verb}: ${x.what}`) }); track('report_link', {}, false);
+    try { const url = await reportLink(cv, { name: c.name, date: fmtDate(a.date), author, contact: contact || '', at: a.date, ex: pl.ex || [], next: Number.isFinite(+a.nextDate) ? +a.nextDate : 0, note: String(pl.text || '').slice(0, 600), focus: v.slice(0, 3).map(x => `${x.verb}: ${x.what}`) }); track('report_link', {}, false);
       const text = `${c.name.split(' ')[0]}, здравствуйте! Ваш паспорт движения по ссылке:`;
       if (navigator.share) await navigator.share({ text, url }).catch(() => {}); else { await navigator.clipboard.writeText(text + ' ' + url); toast('Ссылка скопирована'); } }
     catch (e) { toast('Не удалось создать ссылку: ' + e.message); }
