@@ -496,6 +496,7 @@ test('программа на почте: согласие, код, вход, к
     assert.equal((await call(cab, { headers: { 'x-me-token': l.j.token.slice(0, -2) + 'xx' } })).code, 401); assert.equal((await P('save', { rev: s.j.rev, cabinet: { v: 1, q: [] } }, h)).code, 400);
     assert.equal(await sweepCabinets(Date.now() + 100 * 864e5) >= 1, true); assert.ok([...store.keys()].some(k => k.startsWith('me/')), 'кабинет живет год');
     assert.equal((await call(cab, { method: 'DELETE', headers: h })).code, 200); assert.ok(![...store.keys()].some(k => k.startsWith('me/')));
+    const later = await call(cab, { query: { a: 'later', s: '20261229T200000', e: '20261229T201000', l: 'ru' } }); assert.equal(later.code, 200); assert.match(later.body, /DTSTART:20261229T200000/); assert.equal((await call(cab, { query: { a: 'later', s: 'x', e: 'y' } })).code, 400);
     const ics = await call(cab, { query: { a: 'ics', s: '20261225T190000', e: '20261225T191500', rs: '20270121T190000', re: '20270121T191500', d: 'FR,SU,TU', u: '20270121T235900' } }); assert.equal(ics.code, 200); assert.match(ics.body, /BYDAY=FR,SU,TU/); assert.equal((await call(cab, { query: { a: 'ics', s: 'x\r\nATTACH:1' } })).code, 400);
   } finally { globalThis.fetch = f0; delete process.env.RESEND_API_KEY; }
 });

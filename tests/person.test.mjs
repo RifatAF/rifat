@@ -78,3 +78,17 @@ test('разметка снимка: стоящий человек проход�
   const ok = { 7: [.5, .15], 8: [.5, .15], 11: [.47, .25], 12: [.47, .25], 23: [.5, .49], 24: [.5, .49], 27: [.5, .85], 28: [.5, .85] };
   assert.equal(plausible(L(ok)), true); assert.equal(plausible(L({ ...ok, 7: [.67, .46], 8: [.67, .46], 11: [.51, .35], 12: [.51, .35], 23: [-.3, .2], 24: [-.3, .2] })), false, 'как на снимке Рифата'); assert.equal(plausible(null), false);
 });
+
+// ---------- путь новичка с ролика, 29.12.2026 ----------
+test('короткий список противопоказаний закрывает все признаки полного', () => { const s = rd('js/person.js'), a = rd('js/auth.js');
+  const full = [...a.slice(a.indexOf('export const FLAGS'), a.indexOf('const RF_DAYS')).matchAll(/\['(\w+)', '/g), ...s.slice(s.indexOf('const PFLAGS'), s.indexOf('export const doctor')).matchAll(/\['(\w+)', '/g)].map(m => m[1]);
+  const short = [...s.slice(s.indexOf('export const SAFE_SHORT'), s.indexOf('function safety(cont)')).matchAll(/\['([a-z ]+)', '/g)].flatMap(m => m[1].split(' '));
+  assert.equal(full.length, 12); assert.deepEqual([...new Set(short)].sort(), [...full].sort()); });
+test('съемка новичка: отказ в камере не тупик, модель качается заранее, после чистых снимков сразу отчет', () => { const q = rd('js/quick.js'), c = rd('js/core.js');
+  for (const id of ['chagain', 'chup', 'chtry']) assert.ok(q.includes(`id="${id}"`) && q.includes(`'#${id}'`), id);
+  assert.match(q.slice(q.indexOf('function pubPrep()'), q.indexOf('function pubCheck()')), /prefetchPose\(\)/); assert.match(q, /&& !Q\.views\[w\.id\]\.issue\) \? pubResult\(\) : pubCheck\(\)/);
+  // экран человека без инклинометра и «Свет», у специалиста они остаются
+  const pub = q.slice(q.indexOf('function camPub('), q.indexOf('function camHelp(')); assert.ok(!/qinc|qlight/.test(pub)); assert.ok(/id="qhint"/.test(pub) && /id="qlevel"/.test(pub) && /id="qfile"/.test(pub));
+  assert.match(c, /device\.iosWeb && !device\.camera/); });
+test('напоминание о тесте на вечер: одно событие, свой язык и адрес', async () => { const { laterIcs } = await import('../js/cabinetdata.js'), x = laterIcs('20261229T200000', '20261229T201000', 'ru');
+  assert.equal(x.match(/BEGIN:VEVENT/g).length, 1); assert.ok(x.includes('URL:https://bodypassport.app/test') && x.includes('DTSTART:20261229T200000') && x.includes('5 минут') && x.includes('осанки BodyPassport\\, 5')); assert.ok(laterIcs('a', 'b', 'en').includes('https://bodypassport.app/en')); });

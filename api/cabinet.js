@@ -8,7 +8,7 @@
 import crypto from 'node:crypto';
 import { put, get, del, list } from './_store.js';
 import { closed } from './progress.js';
-import { cleanCabinet, reminderIcs } from '../js/cabinetdata.js';
+import { cleanCabinet, reminderIcs, laterIcs } from '../js/cabinetdata.js';
 
 export const ME_CONSENT = '2026-12-25', KEEP_DAYS = 365, TOKEN_DAYS = 180, MAX = 250e3;
 const S = () => process.env.SESSION_SECRET || '', mailKey = () => process.env.RESEND_API_KEY || '', EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/;
@@ -53,6 +53,10 @@ export default async function handler(req, res) {
     if (req.method === 'GET' && a === 'ics') { const q = req.query, T = /^\d{8}T\d{6}$/; if (![q.s, q.e, q.rs, q.re, q.u].every(x => T.test(x || '')) || !/^(SU|MO|TU|WE|TH|FR|SA)(,(SU|MO|TU|WE|TH|FR|SA)){0,6}$/.test(q.d || '')) return fail(400, 'bad');
       res.setHeader('Content-Type', 'text/calendar; charset=utf-8'); res.setHeader('Content-Disposition', 'inline; filename="bodypassport.ics"');
       return res.status(200).end(reminderIcs({ startS: q.s, endS: q.e, retestS: q.rs, retestE: q.re, rule: `FREQ=WEEKLY;BYDAY=${q.d};UNTIL=${q.u}` }, 'https://' + (/^[\w.:-]{3,80}$/.test(req.headers.host || '') ? req.headers.host : 'bodypassport.app') + (lang(q.l) === 'ru' ? '/' : '/' + lang(q.l)), lang(q.l))); }
+    // одно напоминание о тесте на вечер (iPhone): время приходит с телефона, остальное собирает сервер
+    if (req.method === 'GET' && a === 'later') { const q = req.query, T = /^\d{8}T\d{6}$/; if (![q.s, q.e].every(x => T.test(x || ''))) return fail(400, 'bad');
+      res.setHeader('Content-Type', 'text/calendar; charset=utf-8'); res.setHeader('Content-Disposition', 'inline; filename="bodypassport-test.ics"');
+      return res.status(200).end(laterIcs(q.s, q.e, lang(q.l))); }
     const origin = req.headers.origin; let oh = null; try { oh = origin ? new URL(origin).host : null; } catch (e) { oh = '?'; } if (origin && oh !== req.headers.host) return fail(403, 'origin');
     let b = req.body; if (typeof b === 'string') { if (b.length > MAX) return fail(413, 'too large'); try { b = JSON.parse(b); } catch (e) { b = null; } }
     if (req.method === 'POST' && (a === 'code' || a === 'login')) { if (closed(req)) return fail(451, 'В вашей стране вход по почте пока не работает'); if (!b) return fail(400, 'bad');

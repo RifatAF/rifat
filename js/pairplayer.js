@@ -2,13 +2,13 @@
 // потом части упражнения (подход, отдых, смена стороны: segments в js/pairs.js) идут сами и экран переходит к следующему упражнению. «Далее» на экране или слово «дальше» вслух (где браузер умеет распознавать речь).
 // Состояние дня общее со списком карточек (js/pairs.js): отметки «Сделано» и ответы после занятия видны и там.
 import { loadPairs, segments, PREP, voiceIntro, VOICE, doseText, videoSrc, posterSrc, feedbackTip, dayState, saveDayState } from './pairs.js';
-import { voice } from './core.js';
+import { voice, device } from './core.js';
 import { track } from './track.js';
 import { LANG, T } from './i18n.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KIND = { massage: 'Самомассаж', stretch: 'Растяжка', strength: 'Укрепление', breath: 'Дыхание' };
-const SR = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null, SRX = SR && navigator.standalone !== true; // в иконке на iPhone распознавание речи не работает
+const SR = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null, SRX = SR && navigator.standalone !== true && !(device && device.iosWeb); // в иконке на iPhone и внутри чужих приложений распознавание речи не работает
 // слова голосового управления: дальше, назад, пауза, продолжить
 const CMD = { ru: [/дальше|далее/, /назад/, /пауз|стоп|подожди/, /продолж|поехали/], en: [/\bnext\b/, /\bback\b/, /\bpause\b|\bstop\b|\bwait\b/, /\bcontinue\b|\bresume\b/], ja: [/次へ|つぎへ/, /戻る|もどる/, /一時停止|ストップ|待って/, /再開|続ける/] };
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.max(0, s % 60)).padStart(2, '0')}`;
