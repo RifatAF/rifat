@@ -59,11 +59,11 @@ export async function mountMove3d(host, { t = RU, head = '', tail = '' } = {}) {
     if (!document.hidden && sim.cur) { const c = sim.tick(dt); if (sim.play) $('input').value = sim.time * 1000;
       const l = esc(tr(c.label)) + (c.sub && !wrong ? `<span>${esc(tr(c.sub))}</span>` : ''); if (l !== lab) $('.m3-ph').innerHTML = lab = l; } raf = requestAnimationFrame(loop); };
   const show = (id0, card) => { const id = card.move || id0, x = EX[id]; if (!x || dead) return; flip = !!card.mirror; $('canvas').style.transform = flip ? 'scaleX(-1)' : ''; sim.load(id); setErr(0);
-    $('h2').textContent = card.title; $('.m3-ds').textContent = card.dose || ''; er.innerHTML = `<b>${esc(ui.notthis)}</b> ${esc(card.mistake)}`;
+    $('h2').textContent = card.title; $('.m3-ds').textContent = card.dose || ''; er.innerHTML = card.watch ? `<b>Следите:</b> ${esc(card.watch)}` : `<b>${esc(ui.notthis)}</b> ${esc(card.mistake)}`;
     $('.m3-ol').innerHTML = (card.steps || []).map(s => `<li>${esc(s)}</li>`).join(''); $('.m3-fe').innerHTML = `<b>${esc(ui.feel)}</b> ${esc(card.feel)}`; $('.m3-sp').innerHTML = `<b>${esc(ui.stop)}</b> ${esc(card.stop)}`;
     $('.m3-vw').innerHTML = Object.entries(sim.views).map(([k, v], i) => `<button type="button" data-k="${esc(k)}" aria-pressed="${!i}">${esc(vw(v))}</button>`).join('');
     const ms = card.type === 'massage';
-    $('.m3-ky').innerHTML = [has(x.work) && ['#d92c1c', ui.works], has(x.stretch) && ['#0a8f88', ms ? ui.releasing : ui.stretches], ms && ['#d98308', ui.ball]].filter(Boolean).map(([k, v]) => `<b style="--k:${k}">${esc(v)}</b>`).join('');
+    $('.m3-ky').innerHTML = [(has(x.work) || (x.spots || []).some(s => s.k > 0)) && ['#d92c1c', ui.works], (has(x.stretch) || (x.spots || []).some(s => s.k < 0)) && ['#0a8f88', ms ? ui.releasing : ui.stretches], ms && /ball/.test(id) && ['#d98308', ui.ball]].filter(Boolean).map(([k, v]) => `<b style="--k:${k}">${esc(v)}</b>`).join('');
     $('.m3-ld').hidden = true; $('.m3-ld').style.display = 'none'; setPlay(!matchMedia('(prefers-reduced-motion:reduce)').matches); cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop); };
   return { show, stop, get sim() { return sim; } };
 }

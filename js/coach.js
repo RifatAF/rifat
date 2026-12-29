@@ -10,15 +10,17 @@ const r5 = s => Math.max(5, Math.round(s / 5) * 5);
 export function coachPlan(e) {
   const d = String(e.dose || '').toLowerCase().replace(/\s+/g, ' '), cat = e.category || '';
   let sets = 1, reps = 0, hold = 0, m;
-  if ((m = d.match(/(\d+)\s*(?:подход[а-яё]*|раз[а-яё]*)?\s*(?:×|x|по)\s*(\d+)\s*(?:с(?![а-яё])|сек)/))) { sets = +m[1]; hold = +m[2]; }
-  else if ((m = d.match(/(\d+)\s*(?:подход[а-яё]*)?\s*(?:×|x|по)\s*(\d+)/))) { sets = +m[1]; reps = +m[2]; }
+  // «1 минута на стопу», «по 1 минуте на сторону»: это время, а не один повтор
+  if ((m = d.match(/(\d+)\s*минут/))) hold = +m[1] * 60;
+  else if ((m = d.match(/(\d+)\s*(?:подход[а-яё]*|раз[а-яё]*)?\s*(?:×|x|по)\s*(\d+)\s*(?:с(?![а-яё])|сек)/))) { sets = +m[1]; hold = +m[2]; }
+  else if ((m = d.match(/(\d+)\s*(?:подход[а-яё]*|раз[а-яё]*)?\s*(?:×|x|по)\s*(\d+)/))) { sets = +m[1]; reps = +m[2]; }
   else if ((m = d.match(/(\d+)/))) { reps = +m[1]; sets = e.sets || 1; }
   else { hold = Math.max(10, e.durationSec || 30); }
   // 10 × 5 с, 4 × 10 с: это не подходы, а серия коротких удержаний с расслаблением между ними
   let holdReps = 0, relax = 0; if (hold && hold <= 10 && sets >= 4) { holdReps = sets; sets = 1; relax = hold <= 5 ? 3 : 5; }
-  sets = Math.max(1, Math.min(3, sets));
+  sets = Math.max(1, Math.min(5, sets));
   const slow = /медленн/.test(d) || cat === 'подвижность' || cat === 'растяжка';
-  const tempo = reps ? (slow ? 3 : 2.5) : 0;
+  const tempo = reps ? (/дыхан|вдох/.test(d) ? 7 : slow ? 3 : 2.5) : 0; // вдох с выдохом занимает около 7 секунд
   const work = holdReps ? holdReps * (hold + relax) : reps ? r5(reps * tempo) : hold;
   const rest = sets < 2 ? 0 : reps && cat === 'укрепление' ? 30 : hold ? 10 : 15;
   return { sets, reps, hold, holdReps, relax, tempo: reps ? work / reps : 0, work, rest };

@@ -15,7 +15,8 @@ import qrcode from './qr.js';
 import { releaseFor } from './biomechanics-engine.js';
 import { PZ, PZN, MID, mergeComplaints, painSpots, painLabel, painCompat, painPlan } from './complaints.js';
 import { PHASES, RULES, PER_WEEK, planState } from './homeplan.js';
-import { loadPairs, pickPairs, pairsSection, wireVideos, quickChanges, zoneIds, cardSec } from './pairs.js';
+import { loadPairs, pickPairs, pairsSection, wireVideos, quickChanges, zoneIds, cardSec, posterSrc } from './pairs.js';
+import { exMove, exThumbBtn, wireEx3d, drawEx } from './exmove.js';
 import { goal, setGoal, areaName } from './person.js';
 import { GOALS, PROGRAM, personPairs } from './personplan.js';
 import { langBar, langLinks } from './lang.js';
@@ -794,10 +795,11 @@ async function hwBlock(host, aid) {
     : `<span class="mark OK"></span> Клиент открыл ${when(hw.seen)}${fresh ? ', видит последнюю версию' : '. Новая версия появится у него, когда он откроет приложение'}.`;
   host.innerHTML = `<div class="eyebrow">Домашнее задание</div>
     <div class="card" style="display:flex;flex-direction:column;gap:10px">
-      ${ids.length ? exRows(ids).map((e, n) => `<div class="row" style="font-size:15px;gap:10px;align-items:baseline"><b class="mono" style="color:var(--sub);width:18px">${n + 1}</b><span style="flex:1;min-width:0">${esc(e.title.split(' (')[0])}<small class="sub" style="display:block;font-size:12px;line-height:1.35">${esc(e.dose || '')}</small></span></div>`).join('') : '<p class="sub" style="font-size:14px">Пока пусто: отметьте зоны или выберите упражнения сами.</p>'}
+      ${ids.length ? exRows(ids).map((e, n) => `<div class="row" style="font-size:15px;gap:12px">${exThumbBtn(e)}<span style="flex:1;min-width:0">${n + 1}. ${esc(e.title.split(' (')[0])}<small class="sub" style="display:block;font-size:12px;line-height:1.35">${esc(e.dose || '')}</small></span></div>`).join('') : '<p class="sub" style="font-size:14px">Пока пусто: отметьте зоны или выберите упражнения сами.</p>'}
       ${c.demo ? '<p class="sub" style="font-size:12px">Это пример. Настоящему клиенту домашка передается ссылкой или QR-кодом.</p>' : c.nocard ? '<p class="sub" style="font-size:12px">Чтобы передать домашку, заведите карточку клиента.</p>' : `<p class="sub" style="font-size:13px;line-height:1.45">${status}${diff ? '<br><b style="color:var(--short-t)">Вы изменили список: нажмите «Обновить у клиента».</b>' : ''}${hw && hw.seen ? `<br>Занимался ${days} ${plural(days)} из ${Math.max(1, Math.ceil((Date.now() - hw.at) / DAYMS))}${pp.length ? ` · боль до ${avg('pre')}, после ${avg('post')}` : ''}` : ''}</p>`}
       <div style="display:flex;flex-direction:column;gap:8px">${c.nocard || c.demo ? '' : `<button class="btn" id="hwgo" ${ids.length ? '' : 'disabled'}>${ic(diff ? 'rotate-ccw' : 'share', 's')}${!hw ? 'Передать клиенту' : diff ? 'Обновить у клиента' : 'Передать ещё раз'}</button>`}<button class="btn line" id="hwed">${ic('pencil', 's')}Изменить список</button></div>
     </div>`;
+  wireEx3d(host, id => C.exercises[id], { fail: toast });
   host.querySelector('#hwed').onclick = () => hwPicker(a, () => hwBlock(host, aid));
   const go = host.querySelector('#hwgo'); if (go) go.onclick = async () => { if (hw && !diff) return handSheet(c, hwUrl(hw), hw.seen ? 'again' : 'new');
     go.disabled = true; go.textContent = 'Готовлю ссылку…'; await sendHw(aid); hwBlock(host, aid); };
@@ -855,10 +857,11 @@ function hwPicker(a, done) {
   const sel = new Set(hwEx(a)), d = document.createElement('div'); d.className = 'sheet';
   const list = Object.values(C.exercises).sort((x, y) => (sel.has(y.id) - sel.has(x.id)) || x.title.localeCompare(y.title));
   d.innerHTML = `<div style="max-height:86dvh;display:flex;flex-direction:column"><h2 style="font-size:20px">Домашнее задание</h2><p class="sub" style="font-size:13px;margin-top:4px">До 8 упражнений. Клиент увидит шаги, дозировку, что почувствует и чего избегать.</p>
-    <input id="hwq" class="field" type="search" placeholder="Найти упражнение" style="margin-top:10px;height:44px" aria-label="Поиск упражнения">
-    <div id="hwl" style="overflow:auto;margin-top:8px;flex:1">${list.map(e => `<label class="row" data-q="${esc([e.title, e.goal, e.category].filter(Boolean).join(' ').toLowerCase())}" style="padding:8px 0;font-size:15px;gap:10px"><input type="checkbox" data-e="${e.id}" ${sel.has(e.id) ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--ink)"><span style="flex:1">${esc(exLabel(e.id))}</span><span class="sub" style="font-size:12px">${esc(e.dose || '')}</span></label>`).join('')}</div>
+    <input id="hwq" class="field" type="search" placeholder="Найти упражнение" style="margin-top:10px;height:44px;flex:none" aria-label="Поиск упражнения">
+    <div id="hwl" style="overflow:auto;margin-top:8px;flex:1">${list.map(e => `<label class="row" data-q="${esc([e.title, e.goal, e.category].filter(Boolean).join(' ').toLowerCase())}" style="padding:8px 0;font-size:15px;gap:10px"><input type="checkbox" data-e="${e.id}" ${sel.has(e.id) ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--ink)">${exThumbBtn(e, 'width:56px;height:42px')}<span style="flex:1">${esc(exLabel(e.id))}</span><span class="sub" style="font-size:12px">${esc(e.dose || '')}</span></label>`).join('')}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn line" id="hwauto">По замеру</button><button class="btn" id="hwok">Готово</button></div></div>`;
   document.body.appendChild(d); d.onclick = e => { if (e.target === d) d.remove(); };
+  wireEx3d(d, id => C.exercises[id], { fail: toast });
   d.querySelector('#hwq').oninput = e => { const q = e.target.value.trim().toLowerCase(); d.querySelectorAll('[data-q]').forEach(l => { l.hidden = !!q && !l.dataset.q.includes(q); }); };
   d.querySelectorAll('[data-e]').forEach(b => b.onchange = () => { if (b.checked && sel.size >= 8) { b.checked = false; return toast('Не больше 8 упражнений'); } b.checked ? sel.add(b.dataset.e) : sel.delete(b.dataset.e); });
   const save = async ex => { a.plan = { text: '', ...(a.plan || {}), ex }; await _pro.put('assessments', a); d.remove(); done(); };
@@ -1203,11 +1206,11 @@ function showClient(st, name) {
     ${groups.length ? `<div style="display:flex;gap:18px;margin-top:16px;font-size:16px;font-weight:600"><span><i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${TCOL.SHORT};margin-right:8px;vertical-align:-1px"></i>Расслабить</span><span><i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${TCOL.WEAK};margin-right:8px;vertical-align:-1px"></i>Укрепить</span></div>
       ${groups.map(g => `<div style="margin-top:14px"><div style="font-size:14px;font-weight:800;letter-spacing:.04em;color:${TCOL[g.k]}">${g.t.toUpperCase()}</div><div style="font-size:20px;font-weight:600;line-height:1.35;margin-top:2px">${esc(g.list.join(', '))}</div></div>`).join('')}`
       : obs.length ? `<div style="font-size:14px;opacity:.7;margin-top:18px">Что видно на фото</div>${obs.map(t => `<div style="font-size:20px;font-weight:700;line-height:1.3;margin-top:6px">${t}</div>`).join('')}` : ''}
-    ${exs.length ? `<div style="font-size:14px;font-weight:800;letter-spacing:.04em;opacity:.7;margin-top:20px">УПРАЖНЕНИЯ</div>${exs.map((x, n) => `<div style="font-size:18px;line-height:1.35;margin-top:8px"><b>${n + 1}. ${esc(x.title.split(' (')[0])}</b>${x.dose ? `<span style="opacity:.7"> · ${esc(x.dose)}</span>` : ''}</div>`).join('')}` : ''}
+    ${exs.length ? `<div style="font-size:14px;font-weight:800;letter-spacing:.04em;opacity:.7;margin-top:20px">УПРАЖНЕНИЯ</div>${exs.map((x, n) => `<div style="display:flex;gap:14px;align-items:center;font-size:18px;line-height:1.35;margin-top:10px">${exThumbBtn(x, 'width:104px;height:78px')}<span><b>${n + 1}. ${esc(x.title.split(' (')[0])}</b>${x.dose ? `<span style="opacity:.7;display:block;font-size:16px">${esc(x.dose)}</span>` : ''}</span></div>`).join('')}` : ''}
     ${st.noEx ? '<div style="font-size:16px;line-height:1.4;margin-top:18px;opacity:.85">Упражнения на сегодня с видео ждут под отчетом: закройте это окно.</div>' : ''}
     ${kno ? `<div style="font-size:16px;line-height:1.4;margin-top:14px;opacity:.85">${esc(kno)}</div>` : ''}
     <div style="font-size:13px;opacity:.55;margin-top:22px">Типовая фигура в вашей позе по фото. Не диагноз.</div>`;
-  document.body.appendChild(d); let v3 = null; d.querySelector('#scx').onclick = () => { if (v3) v3.dispose(); d.remove(); };
+  document.body.appendChild(d); let v3 = null; wireEx3d(d, id => C.exercises[id], { fail: toast }); d.querySelector('#scx').onclick = () => { if (v3) v3.dispose(); d.remove(); };
   asClient(() => body3D(d.querySelector('#sc3'), zSpots(st.zones), null, { pose: poseOf({ by: st.by, h: st.h || 170 }, st.gain), noMarks: true }))
     .then(api => { v3 = api; d.querySelectorAll('[data-vw]').forEach(b => b.onclick = () => { d.querySelectorAll('[data-vw]').forEach(x => x.classList.toggle('on', x === b)); api.look(b.dataset.vw); }); })
     .catch(() => { d.querySelector('#sc3').remove(); d.querySelector('#scv').remove(); });
@@ -1415,7 +1418,10 @@ export async function renderReport(a, c, photos) {
     y += 40; }
   const exs = md ? zoneIds(md.zone).filter(id => !((c.progCfg || {}).n || []).includes(id)).map(id => pt.cards[id]) : exRows(hwEx(a)).slice(0, 6);
   if (exs.length || (a.plan && a.plan.text)) { y += 20; head('Упражнения', '', INK); y += 10; g.fillStyle = INK; g.font = `400 25px ${F}`;
-    exs.forEach((e, n) => { y = wrap(g, `${n + 1}. ${e.title.split(' (')[0]}${e.dose ? ': ' + e.dose : ''}`, PAD, y + 30, W - PAD * 2, 34) - 4; });
+    // картинка движения рядом с названием: та же 3D-фигура, что в занятии
+    const pics = await Promise.all(exs.map(e => { const m = md ? { poster: posterSrc(Object.keys(pt.own).find(id => pt.own[id] === e), e) } : exMove(e.id); return m ? loadImg(m.poster).then(img => ({ img, mirror: m.mirror })).catch(() => null) : null; }));
+    exs.forEach((e, n) => { breaks.push(y + 6); const p = pics[n] && pics[n].img ? pics[n] : null, x = PAD + (p ? 184 : 0); if (p) drawEx(g, p.img, p.mirror, PAD, y + 14, 160, 120); g.fillStyle = INK; g.font = `700 26px ${F}`; const y2 = wrap(g, `${n + 1}. ${e.title.split(' (')[0]}`, x, y + (p ? 62 : 44), W - PAD - x, 34);
+      g.fillStyle = SUB; g.font = `500 24px ${F}`; if (e.dose) wrap(g, e.dose, x, y2, W - PAD - x, 32); g.fillStyle = INK; g.font = `400 25px ${F}`; y += p ? 142 : 96; }); y += 10;
     if (md && md.note) { g.fillStyle = INK; g.font = `700 24px ${F}`; y = wrap(g, md.note, PAD, y + 38, W - PAD * 2, 33); g.font = `400 25px ${F}`; }
     if (!md && kneeOutNote(qz.by)) { g.fillStyle = SUB; g.font = `400 23px ${F}`; y = wrap(g, kneeOutNote(qz.by), PAD, y + 34, W - PAD * 2, 32); g.fillStyle = INK; g.font = `400 25px ${F}`; }
     if (a.plan && a.plan.text) for (const para of a.plan.text.split('\n')) y = wrap(g, para, PAD, y + 30, W - PAD * 2, 34);

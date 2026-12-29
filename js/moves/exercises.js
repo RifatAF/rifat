@@ -1,23 +1,23 @@
 // Позы упражнений BodyPassport. id совпадают с карточками data/pairs.json.
 // pose(c, x, e, p): x: фаза движения (0..1 или -1..1), e: 0 правильно, 1 частая ошибка, p: доля цикла. Единица 10 см, y вверх, лёжа голова к -z.
-const S2=['L','R'],sg=s=>s=='L'?1:-1;
+export const S2=['L','R'],sg=s=>s=='L'?1:-1;
 /* лёжа на спине: лопатки и затылок на коврике */
-function lay(c,o){const go=n=>{c.body({...o,neck:[n,...(o.neck||[0,0]).slice(-2)]});c.move(-c.X('spine01').x,-c.low('upper')+(o.lift??-.1),-c.X('spine01').z)};
+export function lay(c,o){const go=n=>{c.body({...o,neck:[n,...(o.neck||[0,0]).slice(-2)]});c.move(-c.X('spine01').x,-c.low('upper')+(o.lift??-.1),-c.X('spine01').z)};
  if(o.neckFix!==undefined){go(o.neckFix);return}let lo=-60,hi=60;for(let k=0;k<10;k++){const a=(lo+hi)/2;go(a);c.low('head')>(o.headY??-.06)?hi=a:lo=a}}
-const flatArms=(c,ab=.75)=>S2.forEach(s=>{const h=c.X('upperarm01',s),n=4.88/Math.hypot(ab*1.9,4.9);c.arm(s,{w:[h.x+sg(s)*ab*1.9*n,.42,h.z+4.9*n],e:[sg(s),-.35,0],hd:[sg(s)*.05,.12,1],pn:[0,-1,0],scap:0})});
-const feet=(c,z,x=1.2)=>S2.forEach(s=>c.leg(s,{a:[sg(s)*x,c.soleH,z],ff:[sg(s)*.06,0,1]}));
+export const flatArms=(c,ab=.75)=>S2.forEach(s=>{const h=c.X('upperarm01',s),n=4.88/Math.hypot(ab*1.9,4.9);c.arm(s,{w:[h.x+sg(s)*ab*1.9*n,.42,h.z+4.9*n],e:[sg(s),-.35,0],hd:[sg(s)*.05,.12,1],pn:[0,-1,0],scap:0})});
+export const feet=(c,z,x=1.2)=>S2.forEach(s=>c.leg(s,{a:[sg(s)*x,c.soleH,z],ff:[sg(s)*.06,0,1]}));
 /* лёжа на спине с прогибом ar (частая ошибка): наклон таза подбираем так, чтобы таз остался на коврике */
-function layArch(c,pit,lum,tho,ar){const P=p=>lay(c,{q:c.pit(p),lum:[lum-ar*1.05,0,0],tho:[tho-ar*.25,0,0]});P(pit);if(ar>.3){let lo=-40,hi=12;for(let k=0;k<7;k++){const m=(lo+hi)/2;P(m);c.low('pelvis')>-.2?hi=m:lo=m}}}
+export function layArch(c,pit,lum,tho,ar){const P=p=>lay(c,{q:c.pit(p),lum:[lum-ar*1.05,0,0],tho:[tho-ar*.25,0,0]});P(pit);if(ar>.3){let lo=-40,hi=12;for(let k=0;k<7;k++){const m=(lo+hi)/2;P(m);c.low('pelvis')>-.2?hi=m:lo=m}}}
 /* лёжа на животе с опорой на предплечья */
-function prone(c,{pit=0,lum=-30,tho=-18,y=1.3,z=0,x=0,neck=-18,sh=0}){const go=f=>c.body({q:c.PRO.clone().multiply(c.E(pit,0,0)),lum:[lum*f,0,0],tho:[tho*f,0,0],neck:[neck,0,0],at:[x,y,z]});go(1);
+export function prone(c,{pit=0,lum=-30,tho=-18,y=1.3,z=0,x=0,neck=-18,sh=0}){const go=f=>c.body({q:c.PRO.clone().multiply(c.E(pit,0,0)),lum:[lum*f,0,0],tho:[tho*f,0,0],neck:[neck,0,0],at:[x,y,z]});go(1);
  if(sh){let a=0,b=1.4;for(let k=0;k<9;k++){const m=(a+b)/2;go(m);c.X('upperarm01','L').y<sh?a=m:b=m}}}
-const forearms=(c,z,x=0)=>S2.forEach(s=>{const k=-sg(s);c.arm(s,{w:[x+k*1.45,.25,z-2.35],e:[k*.15,-1,.25],hd:[-k*.12,.22,-1],pn:[0,-1,0],scap:.2})});
+export const forearms=(c,z,x=0)=>S2.forEach(s=>{const k=-sg(s);c.arm(s,{w:[x+k*1.45,.25,z-2.35],e:[k*.15,-1,.25],hd:[-k*.12,.22,-1],pn:[0,-1,0],scap:.2})});
 const hold='держите, дышите спокойно';
 /* центр масс (доли сегментов по Де Леве): позу приседа ведём так, чтобы он стоял над стопой */
 const MS=[['root','spine04',.142],['spine04','spine02',.139],['spine02','spine01',.216],['neck02','head',.081]],LM=[['upperarm01','lowerarm01',.028,.436],['lowerarm01','wrist',.028,.7],['upperleg01','lowerleg01',.1,.433],['lowerleg01','foot',.0755,.67]];
 const comZ=c=>{let z=0;for(const[a,b,m]of MS)z+=(c.X(a).z+c.X(b).z)/2*m;for(const s of S2)for(const[a,b,m,f]of LM)z+=(c.X(a,s).z*(1-f)+c.X(b,s).z*f)*m;return z};
 /** Стопа с опорой на носок: h: подъём пятки в градусах, B: место носка. Возвращает лодыжку и направления стопы. */
-const toe=(c,B,h,out)=>{const a=h*c.D,d=[Math.sin(out*c.D),Math.cos(out*c.D)],L=1.5,k=L*Math.cos(a)-c.soleH*Math.sin(a);return{a:[B[0]-d[0]*k,L*Math.sin(a)+c.soleH*Math.cos(a),B[1]-d[1]*k],ff:[d[0]*Math.cos(a),-Math.sin(a),d[1]*Math.cos(a)],fu:[d[0]*Math.sin(a),Math.cos(a),d[1]*Math.sin(a)]}};
+export const toe=(c,B,h,out)=>{const a=h*c.D,d=[Math.sin(out*c.D),Math.cos(out*c.D)],L=1.5,k=L*Math.cos(a)-c.soleH*Math.sin(a);return{a:[B[0]-d[0]*k,L*Math.sin(a)+c.soleH*Math.cos(a),B[1]-d[1]*k],ff:[d[0]*Math.cos(a),-Math.sin(a),d[1]*Math.cos(a)],fu:[d[0]*Math.sin(a),Math.cos(a),d[1]*Math.sin(a)]}};
 export const EX={
 ball_pec:{contact:['стопаL','стопаR'],plant:['L','R'],seq:[{n:'Рука вверх по стене',s:'мяч прижат грудью',d:2.6,to:1},{n:'Рука вниз',s:'дышите медленно',d:2.6,to:0}],wall:{p:[0,0,2.35],ry:0},key:[2,3,-1.7],side:1,stretch:{pec:.55},
  cam:{main:{n:'Сбоку',d:[1,.16,-.22]},near:{n:'Мяч ближе',d:[1,.25,-.1],near:{at:()=>[1,14.3,1],r:4.2}},back:{n:'Сзади',d:[.55,.22,-1]}},
