@@ -23,6 +23,8 @@ export function personState({ log = [], done = [], fb = [], now = Date.now() } =
 /** Пары по тесту: первой идет область, которую выбрал сам человек (мы обещаем это до теста), дальше найденное камерой.
  *  Перекосов нет: поддерживающие пары, чтобы человек не остался без занятия. Растяжку длинной мышцы убираем, как в pickPairs. */
 export function personPairs(rec, goal, t) {
+  // особый случай, который выбрал специалист (t.modes): один и тот же набор каждое занятие, замер по фото состав не меняет
+  const md = rec.m && t.modes && t.modes[rec.m]; if (md) return [{ zone: md.zone, side: null, fact: null, extra: 1, strengthen: md.zone.strengthen, relax: md.zone.relax }];
   // дополнительный набор выбранной области (t.extra: поясница, колени) идет сразу за ее парой. По фото он не назначается: только когда человек сам выбрал область
   const list = basePairs(rec, goal, t), i = list.findIndex(p => p.zone.id === goal), long = longOf(rec);
   const add = i < 0 ? [] : (t.extra || []).filter(z => z.of === goal).map(z => ({ zone: z, side: null, fact: null, extra: 1, strengthen: z.strengthen, relax: z.relax.filter(c => okCard(t.cards[c], long)) })).filter(p => zoneIds(p).length);

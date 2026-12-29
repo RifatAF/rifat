@@ -1450,12 +1450,12 @@ async function reportLink(cv, info) {
 /** Домашка клиенту: одна ссылка на клиента. Обновление перезаписывает шифр по той же ссылке, у клиента она обновится сама.
  *  В ссылке ящик клиента: отметки занятий и боль до и после возвращаются в карточку тем же зашифрованным каналом. */
 /** Программа «Осанка: 4 недели» для своего клиента по уже сделанному быстрому тесту: переснимать не нужно, 4 недели считаются с сегодня. */
-export async function programLink(c, a, cfg = c.progCfg || {}) {
+export async function programLink(c, a, cfg = c.progCfg || {}, md = null) {
   const box = await freshBox(c.invite); if (box !== c.invite) c.invite = box; const now = Date.now(), author = (await meta('profile')) || defaultAuthor() || '', { packCabinet } = await import('./personplan.js');
-  const code = await packCabinet({ v: 1, q: [{ t: a.date, s: now, by: a.quick.by, zones: a.quick.zones, h: +c.height || 0 }], d: [], f: [], n: (cfg.n || []).slice(0, 20), x: '', g: cfg.g || '', a: String(author).replace(/[^\p{L}\d\s.,\-]/gu, ' ').trim().slice(0, 60), b: { i: box.id, k: box.key } });
+  const code = await packCabinet({ v: 1, q: [{ t: a.date, s: now, ...(md ? { m: cfg.m } : {}), by: a.quick.by, zones: md ? md.zones : a.quick.zones, h: +c.height || 0 }], d: [], f: [], n: (cfg.n || []).slice(0, 20), x: '', g: cfg.g || '', a: String(author).replace(/[^\p{L}\d\s.,\-]/gu, ' ').trim().slice(0, 60), b: { i: box.id, k: box.key } });
   // короткая ссылка: на сервере лежит шифр, ключ только в самой ссылке (как у отчета с домашкой)
   const k = await seal.key(), r = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: await seal.encrypt(k, { type: 'program', me: code }) }), j = await r.json().catch(() => ({})); if (!r.ok || !j.id) throw new Error(j.error || r.status);
-  c.prog = { at: now, aid: a.id, id: j.id, key: k, cfg: { g: cfg.g || '', n: (cfg.n || []).slice(0, 20) } }; await put('clients', c); return progUrl(c.prog); }
+  c.prog = { at: now, aid: a.id, id: j.id, key: k, cfg: { g: cfg.g || '', n: (cfg.n || []).slice(0, 20), ...(md ? { m: cfg.m } : {}) } }; await put('clients', c); return progUrl(c.prog); }
 export const progUrl = p => location.origin + '/#rep=' + p.id + '.' + p.key;
 export async function homeworkLink(c, cv, info) {
   const box = await freshBox(c.invite); if (box !== c.invite) c.invite = box;

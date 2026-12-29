@@ -40,11 +40,13 @@ export async function mountMove3d(host, { t = RU, head = '', tail = '' } = {}) {
       <div class="m3-ky"></div><p class="m3-er" hidden></p><ol class="m3-ol"></ol><p class="m3-fe"></p><p class="m3-er m3-sp"></p>
       <button type="button" class="m3-mu" aria-pressed="true">${esc(ui.muscles)}</button><p class="m3-fn">${esc(ui.fine)}</p>${tail}</div>`;
   const $ = s => host.querySelector(s), st = $('.m3-st'), er = $('.m3-er'), press = (box, b) => { for (const x of box.children) x.setAttribute('aria-pressed', x === b); };
-  let sim, EX, dead = false, raf = 0, ro = null, wrong = 0, mus = true;
+  let sim, EX, dead = false, raf = 0, ro = null, wrong = 0, mus = true, flip = false;
   const stop = () => { if (dead) return; dead = true; cancelAnimationFrame(raf); if (ro) ro.disconnect(); if (sim) try { sim.dispose(); } catch (e) {} };
   try { const m = await import('./moves/sim.js'); if (dead) return { stop }; EX = m.EX;
     sim = await m.createSim($('canvas'), { base: 'data/moves/', pad: { x: .9, y: .66 }, onOrbit: () => press($('.m3-vw'), null) }); } catch (e) { $('.m3-ld').textContent = ui.fail; $('.m3-md').hidden = $('.m3-rw').hidden = $('.m3-mu').hidden = true; host.dataset.fail = '1'; console.warn('move3d', e); return { show(id, card) { $('h2').textContent = card.title; }, stop }; }
   if (!host.isConnected) { stop(); return { stop }; }
+  // зеркальное упражнение (другая сторона): отражен холст, поэтому палец отражаем тоже, иначе фигура крутится навстречу
+  for (const k of ['pointerdown', 'pointermove']) st.addEventListener(k, e => { if (!flip || e.target !== $('canvas')) return; const r = st.getBoundingClientRect(), x = r.left + r.right - e.clientX; Object.defineProperty(e, 'clientX', { value: x }); Object.defineProperty(e, 'pageX', { value: x + scrollX }); }, true);
   const setErr = e => { wrong = e; sim.err = e; press($('.m3-md'), $(`[data-e="${e}"]`)); er.hidden = !e; $('.m3-ol').hidden = !!e; $('.m3-fe').hidden = !!e; };
   const setPlay = v => { sim.play = v; $('.m3-pl').textContent = v ? ui.pause : ui.play; };
   $('.m3-md').onclick = e => { const b = e.target.closest('button'); if (b) setErr(+b.dataset.e); };
@@ -56,7 +58,7 @@ export async function mountMove3d(host, { t = RU, head = '', tail = '' } = {}) {
   const loop = n => { if (dead) return; if (!host.isConnected) return stop(); const dt = Math.min(.05, (n - last) / 1000); last = n;
     if (!document.hidden && sim.cur) { const c = sim.tick(dt); if (sim.play) $('input').value = sim.time * 1000;
       const l = esc(tr(c.label)) + (c.sub && !wrong ? `<span>${esc(tr(c.sub))}</span>` : ''); if (l !== lab) $('.m3-ph').innerHTML = lab = l; } raf = requestAnimationFrame(loop); };
-  const show = (id, card) => { const x = EX[id]; if (!x || dead) return; sim.load(id); setErr(0);
+  const show = (id0, card) => { const id = card.move || id0, x = EX[id]; if (!x || dead) return; flip = !!card.mirror; $('canvas').style.transform = flip ? 'scaleX(-1)' : ''; sim.load(id); setErr(0);
     $('h2').textContent = card.title; $('.m3-ds').textContent = card.dose || ''; er.innerHTML = `<b>${esc(ui.notthis)}</b> ${esc(card.mistake)}`;
     $('.m3-ol').innerHTML = (card.steps || []).map(s => `<li>${esc(s)}</li>`).join(''); $('.m3-fe').innerHTML = `<b>${esc(ui.feel)}</b> ${esc(card.feel)}`; $('.m3-sp').innerHTML = `<b>${esc(ui.stop)}</b> ${esc(card.stop)}`;
     $('.m3-vw').innerHTML = Object.entries(sim.views).map(([k, v], i) => `<button type="button" data-k="${esc(k)}" aria-pressed="${!i}">${esc(vw(v))}</button>`).join('');

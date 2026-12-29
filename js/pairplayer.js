@@ -7,7 +7,7 @@ import { track } from './track.js';
 import { LANG, T } from './i18n.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const KIND = { massage: 'Самомассаж', stretch: 'Растяжка', strength: 'Укрепление' };
+const KIND = { massage: 'Самомассаж', stretch: 'Растяжка', strength: 'Укрепление', breath: 'Дыхание' };
 const SR = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null, SRX = SR && navigator.standalone !== true; // в иконке на iPhone распознавание речи не работает
 // слова голосового управления: дальше, назад, пауза, продолжить
 const CMD = { ru: [/дальше|далее/, /назад/, /пауз|стоп|подожди/, /продолж|поехали/], en: [/\bnext\b/, /\bback\b/, /\bpause\b|\bstop\b|\bwait\b/, /\bcontinue\b|\bresume\b/], ja: [/次へ|つぎへ/, /戻る|もどる/, /一時停止|ストップ|待って/, /再開|続ける/] };

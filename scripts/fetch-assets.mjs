@@ -70,11 +70,11 @@ try {
   const regen = process.env.VOICE_REGEN_ALL === '1', voiceName = process.env.VOICE_TTS || 'ru-RU-DmitryNeural';
   const { coachPhrases } = await import('../js/coach.js');
   // фразы голосового помощника в занятии по экранам (js/pairplayer.js): названия, дозировки и шаги упражнений из data/pairs.json
-  const { setPairs, pairPhrases } = await import('../js/pairs.js'); const pairsT = setPairs(JSON.parse(await readFile('data/pairs.json', 'utf8')));
+  const { setPairs, pairPhrases, ownPhrases } = await import('../js/pairs.js'); const pairsT = setPairs(JSON.parse(await readFile('data/pairs.json', 'utf8')));
   // команды съемки теста (js/shoot-say.js) и те же фразы на английском и японском (словарь data/i18n)
   const { SHOOT_PHRASES } = await import('../js/shoot-say.js'), { makeTr, cardPairs, spoken } = await import('../js/i18n-core.js'), J = async f => JSON.parse(await readFile(f, 'utf8')), VOICES = { en: 'en-US-GuyNeural', ja: 'ja-JP-KeitaNeural' }, voiceOf = new Map();
   for (const l of ['en', 'ja']) { const d = await J(`data/i18n/${l}.json`), tr = makeTr({ s: { ...cardPairs(pairsT, await J(`data/moves/${l}.json`)), ...d.s }, p: d.p }, l); for (const x of [...pairPhrases(pairsT), ...SHOOT_PHRASES]) { const r = tr(x); if (r === null) { console.log('voice: нет перевода', l, x); continue; } voiceOf.set(spoken(r, l), VOICES[l]); } }
-  const need = [...new Set([...ex.map(sayText), ...extra, ...coachPhrases(ex), ...pairPhrases(pairsT), ...SHOOT_PHRASES, ...voiceOf.keys(), ...(regen ? Object.keys(idx).filter(t => /[А-Яа-яЁё]/.test(t)) : [])])].filter(t => t && (regen || !idx[t]));
+  const need = [...new Set([...ex.map(sayText), ...extra, ...coachPhrases(ex), ...pairPhrases(pairsT), ...ownPhrases(pairsT), ...SHOOT_PHRASES, ...voiceOf.keys(), ...(regen ? Object.keys(idx).filter(t => /[А-Яа-яЁё]/.test(t)) : [])])].filter(t => t && (regen || !idx[t]));
   if (need.length) {
     const { MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts');
     // 4 соединения параллельно, до 15 минут на сборку: после смены адреса сервиса Microsoft (msedge-tts 2.1) озвучиваются все новые фразы за одну сборку

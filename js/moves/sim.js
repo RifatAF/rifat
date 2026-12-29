@@ -245,7 +245,7 @@ function render(dt){cur=seqAt(t);const k=dt?1-Math.exp(-dt*5):1;err=mix(err,errT
  const f=o.level??1;CH.forEach((c,i)=>{const w=(ex.work&&ex.work[c]||0)*f,wE=(ex.workErr?(ex.workErr[c]||0):(ex.work&&ex.work[c]||0)*.6)*f,s=(ex.stretch&&ex.stretch[c]||0)*f*(1-err*.45);ACT[i>>2].value.setComponent(i%4,mix(w,wE,err));STR[i>>2].value.setComponent(i%4,s)});
  U.calf.value.set((ex.work&&ex.work.calf||0)*f*(1-err*.4),(ex.stretch&&ex.stretch.calf||0)*f*(1-err*.75));
  {const h=s=>{const v=X('lowerleg01',s).clone().sub(X('upperleg01',s)).applyQuaternion(WQ[0].clone().invert());return Math.atan2(v.z,-v.y)/D};U.hipK.value=clamp((Math.min(h('L'),h('R'))-30)/40);const sk=[WP[0],...[0,B['upperleg01.L'],B['upperleg02.L'],B['upperleg01.R'],B['upperleg02.R'],B['spine05']].map(i=>WQ[i])].map(v=>v.toArray().map(c=>c.toFixed(4))).join();/* поза та же: ткань не пересчитываем */if(U.hipK.value>0&&sk!==seatK){seatK=sk;S.updateMatrixWorld();seatFix(clamp((Math.min(h('L'),h('R'))-40)/65))}}
- U.breath.value=.5+.5*Math.sin(t/total*Math.PI*4);
+ U.breath.value=o.breath??.5+.5*Math.sin(t/total*Math.PI*4);
  if(goal){const a=dt?1-Math.exp(-dt*6):1;cam.position.lerp(goal,a);ctl.target.lerp(gT,a);if(cam.position.distanceTo(goal)<.004)goal=null}
  ctl.update();const d=cam.position.distanceTo(ctl.target);S.fog.near=d;S.fog.far=d+5;R.render(S,cam)}
 if(!('environmentIntensity' in new THREE.Scene()))S.traverse(o=>{if(o.material&&'envMapIntensity' in o.material)o.material.envMapIntensity=.42}); // three до r163

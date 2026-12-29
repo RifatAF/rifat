@@ -144,3 +144,23 @@ test('отметки дня привязаны к аккаунту', async () =>
   usePairsKey(k => k + ':b'); assert.deepEqual(dayState().done, []);
   usePairsKey(k => k + ':a'); assert.deepEqual(dayState().done, ['ball_quad']); usePairsKey(k => k);
 });
+
+test('особый случай «Сильная диафрагма»: свой набор, карточки, движения и ролики на месте, доезжает до телефона клиента', async () => {
+  const { ownPhrases, cardSec, voiceIntro, segments } = await import('../js/pairs.js'), { personPairs, packCabinet, unpackCabinet, sessionIds } = await import('../js/personplan.js');
+  const src = readFileSync(new URL('../js/moves/exercises.js', import.meta.url), 'utf8'), ph = ownPhrases(T), zid = JSON.parse(readFileSync(new URL('../data/muscles.json', import.meta.url), 'utf8')).muscles;
+  assert.equal(ph.length > 40, true); assert.ok(ph.every(x => !/дальше|далее/i.test(x)));
+  for (const [id, c] of Object.entries(T.own)) { assert.equal(T.cards[id], c); assert.ok(!Object.keys(T.cards).includes(id), id + ' не в общих списках');
+    for (const e of ['mp4', 'jpg']) assert.ok(existsSync(new URL(`../video/${id}.${e}`, import.meta.url)), id + '.' + e);
+    assert.match(src, new RegExp(`^${c.move || id}:\\{`, 'm'), id); assert.ok(voiceIntro(c, 1, 5).slice(1).every(x => ph.includes(x))); assert.ok(!segments(c).some(x => x.k === 'free' || x.k === 'change'), id);
+    assert.equal(!!c.mirror, id.endsWith('_right') !== (c.move === 'clamshell'), id + ': сторона ролика'); if (/_(left|right)$/.test(id)) assert.match([c.title, c.dose, ...c.steps].join(' '), /лев|прав/i); }
+  for (const [m, d] of Object.entries(T.modes)) { const zones = [{ id: 'rectus_fem', side: 'LEFT', k: 'SHORT' }], l = personPairs({ m, by: {}, zones }, 'core', T); assert.equal(l.length, 1); const ids = sessionIds(l[0], T);
+    assert.equal(ids.length, 5); assert.ok(!ids.includes('ball_quad') && !ids.includes('knees_to_chest') && !ids.includes('ball_low_back')); assert.ok(ids.reduce((s, id) => s + cardSec(T.cards[id]), 0) < 18 * 60);
+    assert.ok(d.zones.every(z => zid[z.id])); const L = m.endsWith('left') ? 'left' : 'right'; assert.ok(ids.filter(x => /ab_press|clam|bridge/.test(x)).every(x => x.endsWith(L)));
+    const back = await unpackCabinet(await packCabinet({ v: 1, q: [{ t: Date.now() - 1e6, m, by: { front: [] }, zones: d.zones, h: 180 }], d: [{ id: 'pair:exhale_long', t: Date.now() - 1e3 }], f: [], n: [], x: '', g: '' })); assert.equal(back.q[0].m, m); assert.equal(back.q[0].zones.length, d.zones.length); assert.equal(back.d.length, 1); }
+  assert.equal(personPairs({ m: 'нет такого', by: {}, zones: [] }, '', T).length, 2);
+});
+
+test('дополнительные наборы с несколькими укрепляющими карточками открываются в «Все мои упражнения»', async () => {
+  const { pairHtml, zoneIds } = await import('../js/pairs.js'), { personPairs } = await import('../js/personplan.js');
+  for (const g of ['core', 'glute_side']) for (const p of personPairs({ by: {}, zones: [] }, g, T)) { const h = pairHtml(p, 1, T); for (const id of zoneIds(p)) assert.ok(h.includes(`data-card="${id}"`), g + ' ' + id); }
+});
