@@ -10,7 +10,8 @@ export const MOVE = {
   ex_soleus_stretch: ['soleus', 'left'], ex_supraspinatus_scaption: ['scaption', 'left'], ex_deep_squat_hold: ['squat_heels'], ex_lunge_tilt: ['hip_flexor_stretch'], ex_band_glute_bridge: ['band_bridge'], ex_tva_breath: ['tva_breath'],
   ex_plank_neutral: ['plank'], ex_standing_knee_raise: ['knee_raise'], ex_band_row_one: ['band_row_one', 'left'], ex_pec_ball_mfr: ['ball_pec'], ex_face_pull: ['face_pull'], ex_band_row_low: ['band_row_low'], ex_sleeper_stretch: ['sleeper'],
   ex_lat_roll_mfr: ['lat_roll'], ex_band_ext_rot: ['band_ext_rot'], ex_wall_er_iso: ['wall_er_iso'], ex_calf_wall_stretch: ['calf_wall_stretch'], ex_it_roll_mfr: ['it_roll'], ex_quad_set: ['quad_set'], ex_adductor_squeeze: ['adductor_squeeze'],
-  ex_shin_roll_mfr: ['shin_roll'], ex_short_foot: ['short_foot'], ex_calf_raise_axis: ['calf_both'], ex_9090_hip_lift: ['hip_9090'], ex_lateral_breath: ['lateral_breath', 'right'], ex_plantar_mfr: ['plantar_ball', 'left'], ex_knee_to_wall: ['knee_wall', 'left'] };
+  ex_shin_roll_mfr: ['shin_roll'], ex_short_foot: ['short_foot'], ex_calf_raise_axis: ['calf_both'], ex_9090_hip_lift: ['hip_9090'], ex_lateral_breath: ['lateral_breath', 'right'], ex_plantar_mfr: ['plantar_ball', 'left'], ex_knee_to_wall: ['knee_wall', 'left'],
+  ex_rdl_knee_drive: ['rdl_knee', 'left'] };
 // движения программы сняты раньше под своими именами, остальные лежат как video/m_<движение>
 const OWN = { clamshell: 1, hip_flexor_stretch: 1, upper_trap_stretch: 1, chin_nod_wall: 1, y_prone: 1, dead_bug: 1, squat_heels: 1, ball_pec: 1, calf_wall_stretch: 1, heel_bridge: 'heel_bridge_left' };
 /** { move, mirror, video, poster } или null. */
