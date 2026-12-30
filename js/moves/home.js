@@ -37,6 +37,10 @@ const row=(c,x,e,{w0,w1,el,A,pn,tw=0,one,cl=6})=>{stand(c,{q:c.E(3-e*x*13,0,tw*x
  return{level:.1+.9*x,band:one?[P[0],[0,A,POST-.4]]:[P[0],[0,A,POST-.4],P[1]]}};
 /* ---------- у стены лицом ---------- */
 const palms=(c,z,y=12.7,x=1.85)=>S2.forEach(s=>c.arm(s,{w:[sg(s)*x,y,z],e:[sg(s)*.8,-1,-.2],hd:[0,1,.03],pn:[0,0,1],scap:.3}));
+/* плавная кривая через опорные точки (монотонная, без перелётов) */
+const keys=(x,X,Y)=>{const n=X.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((Y[i+1]-Y[i])/(X[i+1]-X[i]));for(let i=0;i<n;i++)m.push(i==0?0:i==n-1?0:d[i-1]*d[i]<=0?0:2*d[i-1]*d[i]/(d[i-1]+d[i]));let i=0;while(i<n-2&&x>X[i+1])i++;const h=X[i+1]-X[i],t=(x-X[i])/h,q=t*t,k=q*t;return(2*k-3*q+1)*Y[i]+(k-2*q+t)*h*m[i]+(3*q-2*k)*Y[i+1]+(k-q)*h*m[i+1]};
+/* гантель: половина длины до торца, радиус торца */
+const DH=1.25,DR=.37;
 const NEAR_FOOT=at(3,c=>[c.X('foot','L').x,1.3,c.X('foot','L').z+.7]);
 
 const HOME={
@@ -188,19 +192,24 @@ lateral_breath:{contact:['таз'],seq:[T(2.6,1,'Вдох в верхний бо
 plantar_ball:{contact:['стопаR'],plant:['R'],seq:[T(2.4,1,'К пальцам','медленно по своду'),T(1.4,1,'Замрите','плотное место'),T(2.4,0,'К пятке','')],seat:SEAT,side:1,spots:[{p:[1.8,-7.95,.8,1.1],k:-1}],
  cam:{main:I([1,.18,.5],'Стопа ближе',at(3.6,()=>[1,1.6,4.9])),all:I([1,.18,.6]),side:I([1,.05,0],'Сбоку')},
  pose(c,x,e){sit(c,{q:c.E(4+e*8,0,0)},'L');const z=c.mix(4.95,4.05,x);c.leg('L',{a:[1.3,c.soleH+.62,z],k:[.12,1,.6],ff:[.05,-.03,1]});S2.forEach(s=>lap(c,s));return{ball:[1.33,.33,4.95+x*.2],roll:[0,0,0]}}},
-/* румынская тяга на одной ноге с опорой рукой и подъёмом колена: опора на левую, гантель в правой. x: 0 колено наверху, 1 нижняя точка */
-rdl_knee:{contact:['стопаL','кистьL'],plant:['L'],seq:[T(2.4,1,'Таз назад, корпус вниз','спина ровная, вдох'),T(.6,1,'Внизу','гантель у середины голени'),T(1.8,0,'Вверх, колено вперёд','толкайтесь опорной пяткой, выдох'),T(1,0,'Удержание','колено на уровне таза')],pole:[6.9,1.7],side:1,work:{glute:1,ham:1,gmed:.45,erector:.25},workErr:{glute:.35,ham:.45,erector:1},key:[2,3.2,1.2],
- cam:{main:I([-.8,.14,1]),back:I([1,.16,-.75],'Сзади'),side:I([-1,.05,.05],'Сбоку')},
- pose(c,x,e){const F=[.9,c.soleH,0],P=c.ex.pole,GY=11,kf=c.mix(7,31,x)*c.D,r=c.LT**2+c.LS**2+2*c.LT*c.LS*Math.cos(kf),fi=c.mix(92,-34,x)*c.D,sh=fi-c.mix(90,84,x)*c.D,ss=u=>u*u*(3-2*u);
-  const put=(hx,hz)=>{c.body({q:c.E(c.mix(3,81-e*20,x),0,0).multiply(c.E(0,0,e*x*14)),at:[hx,8.5,hz],lum:[-1+e*x*24,0,0],tho:[-1+e*x*16,0,0],neck:[c.mix(0,-12,x)+e*x*20,0,0]});
+/* румынская тяга на одной ноге с опорой рукой: опора на левую, гантель в правой. x: 0 колено наверху, .38 гантель встала на колено (корпус уже ровный), 1 нижняя точка.
+   Вверх от .38 до 0 гантель стоит на бедре у колена и едет вместе с ним: толкает колено, а не рука. Вниз тем же путём */
+rdl_knee:{contact:['стопаL','кистьL'],plant:['L'],seq:[{...T(.9,.38,'Опустите колено','гантель едет на колене'),e:'in'},{...T(1.9,1,'Таз назад, корпус вниз','спина ровная, вдох'),e:'out'},T(.6,1,'Внизу','гантель чуть ниже колена'),{...T(1.4,.38,'Встаньте ровно, колено вперёд','гантель ставится на колено'),e:'in'},{...T(.9,0,'Толкайте гантель коленом вверх','корпус крепкий, выдох'),e:'out'},T(1,0,'Удержание','гантель стоит на колене')],pole:[6.9,1.7],side:1,absBoth:1,work:{glute:1,ham:1,gmed:.45,erector:.25,abs:.75},workErr:{glute:.35,ham:.45,erector:1,abs:.2},key:[2,3.2,1.2],
+ cam:{main:I([-.8,.14,1]),back:I([1,.16,-.75],'Сзади'),side:I([-1,.05,.05],'Сбоку'),near:I([-.9,.2,.75],'Гантель ближе',at(4.6,()=>[-.8,10.6,2.4]))},
+ pose(c,x,e){const X4=[0,.38,.7,1],F=[.9,c.soleH,0],P=c.ex.pole,GY=11,ss=u=>u*u*(3-2*u),up=ss(c.clamp(1-x/.38)),b=e*up,FC=62,
+   fd=keys(x,X4,[98,FC,6,-34]),th=keys(x,X4,[1,6,40,81-e*20])-b*9,kf=keys(x,X4,[6,8,18,31])*c.D,fi=fd*c.D,sh=fi-keys(x,X4,[92,92,90,84])*c.D,r=c.LT**2+c.LS**2+2*c.LT*c.LS*Math.cos(kf),
+   /* угол бедра под гантелью: до касания бедро поднимается к ней снизу, дальше ведёт её */
+   fk=(FC+.5*((fd-FC)+Math.sqrt((fd-FC)**2+4)))*c.D,v=ss(c.clamp((.86-x)/.48)),wk=[-1.2,9.6,2.6];
+  const put=(hx,hz)=>{c.body({q:c.E(th,0,0).multiply(c.E(0,0,e*x*14)),at:[hx,8.5,hz],lum:[-1+e*x*24-b*17,0,0],tho:[-1+e*x*16-b*6,0,0],neck:[c.mix(0,-12,x)+e*x*20+b*12,0,0]});
    const h=c.X('upperleg01','L');c.move(0,F[1]+Math.sqrt(Math.max(1,r-(h.x-F[0])**2-(h.z-F[2])**2))-h.y,0);c.leg('L',{a:F,k:[.04,0,1],ff:[.06,0,1]});
    c.legDir('R',{t:[-.02,-Math.cos(fi),Math.sin(fi)],sh:[0,-Math.cos(sh),Math.sin(sh)],ff:[-.02,Math.sin(sh)+.24*(1-x),Math.cos(sh)+.12],fu:[0,Math.cos(sh),-Math.sin(sh)-.24*(1-x)]});
-   /* гантель: от груди вниз вдоль внутренней стороны опорной голени */
-   const g=c.X('upperarm01','R'),v=ss(c.clamp((x-.1)/.7)),rk=loc(c,'spine01',-1.6,.3,2.75),dx=F[0]-1.35,dz=c.mix(g.z+.4,2.3,x),dn=[dx,g.y-Math.sqrt(4.82**2-(dx-g.x)**2-(dz-g.z)**2),dz];
-   c.arm('R',{w:[c.mix(rk.x,dn[0],v),c.mix(rk.y,dn[1],v),c.mix(rk.z,dn[2],v)+Math.sin(v*Math.PI)*.9],e:[-.35,-1+.2*v,-.5-v],hd:[.05,c.mix(.95,-1,v),.25*Math.sin(v*Math.PI)+.12],pn:[1,0,0],scap:.2});
+   const g=c.X('upperarm01','R').clone(),dx=F[0]-1.35,dz=c.mix(g.z+1.1,2.3,x),dn=[dx,g.y-Math.sqrt(4.82**2-(dx-g.x)**2-(dz-g.z)**2),dz],hk=[.02,c.mix(-.12,-.45,x/.38),1],ek=[-.4,-1,-.35];
+   if(v>0){/* торец гантели на бедре у колена */const H=c.X('upperleg01','R'),t=c.V(-.02,-Math.cos(fk),Math.sin(fk)),n=c.V(0,Math.sin(fk),Math.cos(fk)),S=H.clone().addScaledVector(t,c.LT*.8).addScaledVector(n,c.mix(.69,.6,ss(c.clamp((fk/c.D-FC-5)/21))));
+    for(let k=0;k<6;k++){c.arm('R',{w:wk,e:ek,hd:hk,pn:[1,0,0],scap:0});const q=c.grip('R'),a=q.ax.y<0?q.ax.negate():q.ax,k1=a.dot(n),p=S.clone().addScaledVector(n,DR*Math.sqrt(Math.max(0,1-k1*k1))).addScaledVector(a,DH);/* центр торца над точкой опоры */wk[0]+=p.x-q.p.x;wk[1]+=p.y-q.p.y;wk[2]+=p.z-q.p.z}}
+   c.arm('R',{w:dn.map((a,i)=>c.mix(a,wk[i],v)+(i==2?Math.sin(v*Math.PI)*.5:0)),e:[-.35,-1,c.mix(-1.5,-.35,v)],hd:[c.mix(.05,hk[0],v),c.mix(-1,hk[1],v),c.mix(.12,hk[2],v)],pn:[1,0,0],scap:0});
    /* опорная рука: кулак всё время на одном месте стойки */
    const w=[P[0]-.84,GY,P[1]-.4],H=[1,0,.15];for(let k=0;k<12;k++){const o=c.arm('L',{w,e:[.1,-1,c.mix(-.2,.1,x)],hd:H,pn:[-H[2],0,H[0]],scap:0}),q=c.grip('L').p,f=o.A.clone().sub(o.J),l=Math.hypot(f.x,f.z);if(k<8){const a=f.x/l+H[0],b=f.z/l+H[2],n=Math.hypot(a,b);H[0]=a/n;H[2]=b/n}w[0]+=P[0]-q.x;w[1]+=GY-q.y;w[2]+=P[1]-q.z}};
-  let hx=.25,hz=-.5;for(let k=0;k<7;k++){put(hx,hz);const m=com(c);hx+=F[0]-.25-m.x;hz+=F[2]+.55-m.z}c.miss.length=0;put(hx,hz);return{level:.3+.7*x,grip:{L:.9,R:1},dumb:'R'}}},
+  let hx=.25,hz=-.5;for(let k=0;k<7;k++){put(hx,hz);const m=com(c);hx+=F[0]-.25-m.x;hz+=F[2]+.55-m.z}c.miss.length=0;put(hx,hz);return{level:.3+.7*x,lv:{abs:.25+.75*up},grip:{L:.9,R:1},dumb:'R'}}},
 };
 Object.assign(EX,HOME);
 export {EX};
