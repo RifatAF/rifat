@@ -28,9 +28,9 @@ nav{display:flex;gap:4px;margin:0 auto}nav a{text-decoration:none;font-weight:50
 .right .txt{grid-column:2;margin-left:8%}.right .stage{left:0;right:47%}
 h1{font-size:clamp(40px,6.1vw,80px);white-space:nowrap}h2{font-size:clamp(36px,5.1vw,66px)}
 .lead{font-size:20px;margin-top:24px;max-width:27em;opacity:.8}
-.act{display:flex;align-items:center;gap:22px;margin-top:30px}.act p,.act a{font-size:16px;line-height:1.4;max-width:19em;opacity:.8}.act a{color:var(--cause);opacity:1;text-underline-offset:3px}.act .btn{flex:none}
+.act{display:flex;align-items:center;gap:22px;margin-top:30px}.act p,.act a{font-size:16px;line-height:1.4;max-width:19em;opacity:.8}.act a{color:var(--cause);opacity:1;text-underline-offset:3px}.act .btn{flex:none;opacity:1;color:#04232B;font-size:18px;max-width:none}.lt .act .btn{color:#fff}
 .pick{margin-top:34px;max-width:500px}.pick p{font-size:17px;margin-bottom:12px}.pick p b{font-weight:600;font-size:20px}.pick p span{opacity:.8}.pick div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.pick button,.spot{border:2px solid #7FB6C2;border-radius:16px;background:#0C3A46;color:#fff;font-weight:600;box-shadow:0 3px 0 #02090c;transition:background .25s,color .25s,border-color .25s,transform .12s,box-shadow .12s}.pick button{min-height:56px;font-size:18px;padding:0 6px}
+.pick button,.spot{border:2px solid #7FB6C2;border-radius:16px;background:#0C3A46;color:#fff;font-weight:600;box-shadow:0 3px 0 #02090c;transition:transform .12s,box-shadow .12s}.pick button{min-height:56px;font-size:18px;padding:0 6px}
 .pick button:active,.spot:active{transform:translateY(3px);box-shadow:none}.pick [aria-pressed=true],.spot[aria-pressed=true]{background:var(--pain);border-color:var(--pain);color:#1B0A02}
 .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .5s}.ready .poster{opacity:0}
 .cap{display:none}.slots{font-size:16px;font-weight:500;color:var(--cause);margin-top:18px}.d3.lt .slots,.no3d .walk .slots{color:var(--causeD)}[hidden]{display:none!important}
@@ -99,10 +99,10 @@ dialog{border:0;border-radius:22px;padding:28px;color:#0A2A33;background:#fff}di
   .bar{display:block;position:fixed;z-index:5;left:0;right:0;bottom:0;padding:28px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#04181ef0 42%);pointer-events:none}.lt .bar{background:linear-gradient(transparent,#e4eff1f0 42%)}.bar .btn{width:100%;pointer-events:auto}
   .wide{display:none!important}
   .in,.price .in{display:flex;flex-direction:column;align-items:stretch;padding:68px 20px 104px;max-width:600px;min-height:100svh}.txt,.walk .txt,.right .txt{display:contents;width:auto;margin:0}
-  .d3 .txt>[data-f]::before,.d3 .note::before{content:"";position:absolute;z-index:-1;inset:-22px -20px;background:linear-gradient(transparent,var(--glow) 24px,var(--glow) calc(100% - 24px),transparent);opacity:.7;pointer-events:none}.d3 .price .txt>[data-f]::before{display:none}
+  .d3 .txt>[data-f]::before,.d3 .note::before{content:"";position:absolute;z-index:-1;inset:-22px -20px;background:linear-gradient(transparent,var(--glow) 24px,var(--glow) calc(100% - 24px),transparent);opacity:.6;pointer-events:none}.d3 .price .txt>[data-f]::before{display:none}
   .stage,.right .stage{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex:1 1 0;min-height:220px;margin:8px -20px}
   h1{font-size:clamp(34px,11vw,50px)}h2{font-size:clamp(31px,10.2vw,46px)}h1,h2,.lead,.pick,.act,.pairs,.note,.steps{position:relative;z-index:1}.lead{font-size:17px;margin-top:12px;opacity:.88}
-  .pick{margin-top:16px}.pick p{font-size:min(15.5px,3.95vw);margin-bottom:9px;line-height:1.3}.pick p b{font-size:min(17px,4.3vw)}.pick div{gap:8px}.pick button{font-size:17px;min-height:52px;padding:0 2px}
+  .pick{margin-top:16px}.pick p{font-size:min(15.5px,3.7vw);margin-bottom:9px;line-height:1.3}.pick p b{font-size:min(17px,4.15vw)}.pick div{gap:8px}.pick button{font-size:17px;min-height:52px;padding:0 2px}
   .in>.stage{order:-1}[data-s=pairs] .stage,.walk .stage{order:0}
   .no3d .first .in::before,.no3d .right .in::before{content:"";position:absolute;left:-50vw;right:-50vw;bottom:0;height:56%;background:linear-gradient(transparent,var(--ink) 34%);z-index:0}
   .lab b{font-size:18px}.lab span{font-size:15px}

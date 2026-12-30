@@ -7,7 +7,7 @@ const back = 'Массаж и мази работают там, где боли�
 const T = {
   neck: { day: 'К&nbsp;вечеру шея каменная', dayP: 'После массажа легче, но к&nbsp;понедельнику всё возвращается. Лечили место, где болит, а&nbsp;нагрузка пришла из&nbsp;соседнего.', why: 'Шея работает за&nbsp;соседа', whyP: 'Часто мышцы груди зажаты, а&nbsp;мышцы спины между лопатками недорабатывают, и&nbsp;шея держит голову за&nbsp;них.', move: 'Сосед работает.<br>Шея отдыхает.', l: { pain: ['Болит', 'шея'], cause: ['Причина', 'грудной отдел'], pain2: ['Шея', 'держит за двоих'], cause2: ['Между лопатками', 'мышцы недорабатывают'], cause3: ['Между лопатками', 'мышцы снова в работе'] } },
   back: { day: 'Через час ноет поясница', dayP: back, why: 'Поясница работает за&nbsp;бёдра', whyP: 'Часто передняя поверхность бедра зажата, а&nbsp;задняя слабая, и&nbsp;поясница работает за&nbsp;них.', move: 'Бёдра работают. Поясница отдыхает.', l: { pain: ['Болит', 'поясница'], cause: ['Причина', 'бёдра и таз'], pain2: ['Поясница', 'работает за двоих'], cause2: ['Задняя часть бедра', 'недорабатывает'], cause3: ['Задняя часть бедра', 'снова в работе'] } },
-  knee: { day: 'Колено ноет в&nbsp;приседе', dayP: back, why: 'Колено работает за&nbsp;соседей', whyP: 'Колено стоит между стопой и&nbsp;тазом и&nbsp;принимает на&nbsp;себя то, что они недоделали.', move: 'Соседи работают. Колено&nbsp;отдыхает.', l: { pain: ['Болит', 'колено'], cause: ['Причина', 'стопа и таз'], pain2: ['Колено', 'держит чужую нагрузку'], cause2: ['Стопа и таз', 'недорабатывают'], cause3: ['Стопа и таз', 'снова в работе'] } },
+  knee: { day: 'Колено ноет в&nbsp;приседе', dayP: back, why: 'Колено работает за&nbsp;соседей', whyP: 'Колено стоит между стопой и&nbsp;тазом и&nbsp;принимает на&nbsp;себя то, что они недоделали.', move: 'Соседи работают. Колено отдыхает.', l: { pain: ['Болит', 'колено'], cause: ['Причина', 'стопа и таз'], pain2: ['Колено', 'держит чужую нагрузку'], cause2: ['Стопа и таз', 'недорабатывают'], cause3: ['Стопа и таз', 'снова в работе'] } },
 };
 let pick = 'neck', onPick = () => {};
 function setPick(p) {
@@ -67,7 +67,7 @@ async function start() {
     const l = mk(S.hero, b, a, P, (a, m, r) => m ? [r.x + r.w - 14, a[1], 'r'] : [a[0] + 120, a[1]], 1); l.p = p; return l;
   });
   /* place(a, m, r) → [x, y, сторона, подложка]: a точка на теле, r рамка фигуры */
-  mk(S.hero, 'cause', 'cause', C, (a, m, r) => m ? [r.x + 12, a[1], 'l'] : [a[0] - 130, a[1] + 26, 'r']);
+  mk(S.hero, 'cause', 'cause', C, (a, m, r) => m ? [r.x + 12, a[1], 'l'] : [a[0] - Math.max(130, r.w * .27), a[1] + 26, 'r']);
   mk(S.why, 'pain2', 'pain', P, (a, m) => m ? [a[0] - 58, a[1] - 44, 'r', 1] : [a[0] - 90, a[1] - 78, 'r']);
   mk(S.why, 'cause2', 'cause', C, (a, m) => m ? [a[0] + 34, a[1] + 40, 'l', 1] : [a[0] + 90, a[1] + 100, 'l', 1]);
   mk(S.move, 'cause3', 'cause', CD, (a, m) => m ? null : [a[0] + 150, a[1] + 70]);
@@ -103,7 +103,7 @@ async function start() {
     for (const e of faders) {
       const c = (e.top + Math.min(e.h, 120) / 2 - y) / vh, b = (e.top + e.h - y) / vh; if (c > 1.3 || b < -.3) { if (e.o !== 0) e.el.style.opacity = e.o = 0; continue; }
       /* снизу появляется, у шапки гаснет; высокие и раскрытые блоки гаснут, только когда уходят целиком */
-      const t = e.top - y, d = (y - e.sec.a) / vh; let o = smooth((1.04 - c) / .12) * (e.h > 230 || e.mode === 'e' ? smooth((b + .02) / .12) : smooth((t - (m ? 34 : 22)) / (m ? 74 : 60)));
+      const t = e.top - y, d = (y - e.sec.a) / vh; let o = smooth((1.04 - c) / .12) * (e.h > 230 || e.mode === 'e' ? smooth((b + .02) / .12) : smooth((t - (m ? 26 : 20)) / 40));
       if (m && e.mode === 't') o *= 1 - smooth((-d - .16) / .30);
       o = Math.round(o * 50) / 50; if (o !== e.o) { e.o = o; e.el.style.opacity = o; e.el.style.pointerEvents = o < .3 ? 'none' : ''; }
     }
@@ -127,7 +127,7 @@ async function start() {
   function tick(now) {
     if (stop) return; requestAnimationFrame(tick);
     const dt = Math.min(.1, (now - last) / 1000 || .016), y = scrollY; last = now;
-    if (hidden(y)) { if (!off) { off = true; labs.forEach(l => { l.on = 0; l.el.style.visibility = 'hidden'; l.g.style.display = 'none'; }); } const L = y < faq.a ? 1 : 0; if (lt !== !!L) root.classList.toggle('lt', lt = !!L); return; }
+    if (hidden(y)) { if (!off) { off = true; labs.forEach(l => { l.on = 0; l.el.style.visibility = 'hidden'; l.g.style.display = 'none'; }); } const L = y < faq.a ? 1 : 0; if (lt !== !!L) root.style.setProperty('--light', L); if (lt !== !!L) root.classList.toggle('lt', lt = !!L); return; }
     const goal = target(y); goal.az += Math.sin(now / 2600) * .07;
     cur = !cur || off ? goal : approach(cur, goal, 1 - Math.exp(-dt * 13)); off = false;
     const fr = frameOf(rig, W3, cur, pick, W, H, now / 1000); E.draw({ ...fr, dpr });
