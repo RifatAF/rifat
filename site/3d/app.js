@@ -112,7 +112,7 @@ async function start() {
     const m = mq.matches;
     for (const l of labs) {
       const s = l.sec, dd = (y - s.a) / vh, d = Math.abs(dd); let o = 1 - smooth(m && s === S.pairs ? (d - .03) / .11 : (d - .10) / .22); if (l.kind === 'cause' && s === S.why) o *= smooth((cur.hot[1].k - .5) * 2);
-      const q0 = o > .02 && project(fr.cam, fr.at(A[anchor[l.kind] ? anchor[l.kind][pick] : l.kind])), q = q0 && l.place(q0, m, s.box);
+      const q0 = o > .02 && project(fr.cam, fr.at(A[m && s === S.hero && pick === 'knee' && l.kind === 'cause' ? 'hip' : anchor[l.kind] ? anchor[l.kind][pick] : l.kind])), q = q0 && l.place(q0, m, s.box);
       if (!q) { if (l.on !== 0) { l.on = 0; l.el.style.visibility = 'hidden'; l.g.style.display = 'none'; } continue; }
       if (l.on !== 1) { l.on = 1; l.el.style.visibility = 'visible'; l.g.style.display = ''; }
       const a = q0, right = q[2] === 'r', x = clamp(q[0] - (right ? l.w : 0), m ? 6 : 12, W - l.w - (m ? 6 : 12)), mid = l.key ? 14 : l.h / 2, lo = Math.max(58, s.box.y), yy = clamp(q[1] - mid, lo, Math.max(lo, s.box.y + s.box.h - l.h));
