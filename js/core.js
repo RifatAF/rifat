@@ -144,13 +144,15 @@ export const device = (() => {
   const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   // встроенные браузеры соцсетей часто не дают камеру
   const inApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|VKClient|TikTok|Snapchat|Telegram-Android/i.test(ua);
+  // iPhone: страница открыта внутри другого приложения (YouTube и подобные). Имени приложения в строке браузера может не быть, но нет и слова Safari
+  const iosWeb = ios && navigator.standalone !== true && !/Safari\//.test(ua);
   const tg = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
   const weak = mem <= 3 || cores <= 4;
   // встроенный браузер (Telegram, Android WebView): памяти меньше, чем у Chrome, и при тяжелой модели позы вкладку молча выгружало.
   // Здесь облегченный режим: быстрая модель, камера 720p, без записи видео теста
   const wv = tg || inApp || /Telegram|; wv\)/i.test(ua);
   let webgl2 = false; try { webgl2 = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
-  return { ios, inApp, tg, wv, weak, webgl2, camera: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) };
+  return { ios, iosWeb, inApp, tg, wv, weak, webgl2, camera: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) };
 })();
 
 // экран не гаснет во время теста и тренировки (телефон стоит на полу и его никто не трогает)
@@ -197,7 +199,8 @@ export function prefetchPose() { if (prefetched || landmarker) return; prefetche
 export const cam = { video: null, stream: null, back: localStorage.getItem('bp_back') === '1', frame: null, running: false };
 // встроенные браузеры соцсетей и Telegram: камера не работает или открывает галерею (ТЗ v4, п. 4.3). До камеры не пускаем
 // Telegram Mini App на iPhone камеру дает (там работаем как раньше), на Android поле камеры открывает галерею
-export const cameraBlocked = () => device.inApp || (device.tg && /Android/i.test(navigator.userAgent));
+// iPhone внутри чужого приложения: если камеры там нет совсем, тоже сразу зовем в Safari; если есть, пробуем снимать
+export const cameraBlocked = () => device.inApp || (device.tg && /Android/i.test(navigator.userAgent)) || (device.iosWeb && !device.camera);
 export function openInBrowserSheet() {
   if (document.getElementById('inappsheet')) return; track('cam_err', { c: 'inapp' }, false);
   const url = location.href.split('#')[0], android = /Android/i.test(navigator.userAgent);
@@ -205,9 +208,9 @@ export function openInBrowserSheet() {
   const d = document.createElement('div'); d.className = 'sheet'; d.id = 'inappsheet';
   d.innerHTML = `<div><h2 style="font-size:24px;line-height:1.2">Откройте ссылку в ${android ? 'Chrome' : 'Safari'}</h2>
     <p class="sub" style="font-size:16px;margin-top:10px;line-height:1.45">Встроенный браузер ${device.tg ? 'Telegram' : 'соцсети'} не дает приложению камеру. В ${android ? 'Chrome' : 'Safari'} все заработает.</p>
-    <p style="font-size:15px;margin-top:12px;line-height:1.45">${android ? 'Нажмите «Открыть в Chrome» или меню ⋮ → «Открыть в браузере».' : 'Нажмите ⋯ вверху → «Открыть в Safari» или скопируйте ссылку и вставьте в Safari.'}</p>
-    ${android ? `<a class="btn" href="${intent}" style="margin-top:16px;text-decoration:none">Открыть в Chrome</a>` : ''}
-    <button class="btn${android ? ' ghost' : ''}" id="iacopy" style="margin-top:${android ? 8 : 16}px">Копировать ссылку</button>
+    <p style="font-size:15px;margin-top:12px;line-height:1.45">${android ? 'Нажмите «Открыть в Chrome» или меню ⋮ → «Открыть в браузере».' : 'Нажмите кнопку. Если Safari не открылся, скопируйте ссылку и вставьте её в Safari.'}</p>
+    ${android ? `<a class="btn" href="${intent}" style="margin-top:16px;text-decoration:none">Открыть в Chrome</a>` : `<a class="btn" href="x-safari-${url}" style="margin-top:16px;text-decoration:none">Открыть в Safari</a>`}
+    <button class="btn ghost" id="iacopy" style="margin-top:8px">Копировать ссылку</button>
     <button class="btn ghost" id="iax" style="margin-top:8px;border:0">Закрыть</button></div>`;
   document.body.appendChild(d);
   d.querySelector('#iax').onclick = () => d.remove();

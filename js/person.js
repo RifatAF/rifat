@@ -11,7 +11,7 @@ import { mountFigure, openFigure, publicTest } from './quick.js';
 import { FLAGS, safetyOk } from './auth.js';
 import { statsState, statsAsk, statsRow, bindStats, syncStats, statsOpen } from './share-stats.js';
 import { platform, installGuide, canInstall } from './grow.js';
-import { seal } from './core.js';
+import { seal, device } from './core.js';
 import { meMail, meOpen, meOut, meDelete, syncMe, loginSheet } from './me-cloud.js';
 import { personState, personPairs, sessionIds, dayAdvice, packCabinet, unpackCabinet, cleanCabinet, reminderPlan, reminderIcs, googleCal, GOALS, WEEKS, PROGRAM } from './personplan.js';
 
@@ -59,18 +59,27 @@ export function programCard(rec, t) { const s = personState({ log: [rec], done: 
 /** Перед первым занятием и раз в 30 дней: признаки, с которыми сначала к врачу. */
 const PFLAGS = [...FLAGS, ['clot', 'Тромбоз сейчас или раньше, приём препаратов, разжижающих кровь'], ['neckhead', 'Недавняя травма шеи или внезапная сильная головная боль']];
 export const doctor = urgent => sheet(`<h2 style="font-size:24px;line-height:1.2">${urgent ? 'Нужен врач сегодня' : 'Сначала к врачу'}</h2><p style="font-size:16px;line-height:1.45;margin-top:10px">${urgent ? 'С такими признаками обратитесь за неотложной помощью. Упражнения отложите.' : 'С такими признаками упражнения сейчас могут навредить. Покажитесь врачу. Когда он разрешит нагрузку, возвращайтесь: программа останется здесь.'}</p><button class="btn" data-close style="margin-top:16px">Понятно</button>`);
+/** Те же признаки, что в PFLAGS, коротко и на одном экране: человек без них нажимает одну кнопку, список с галочками видит только тот, у кого что-то есть. ids: какие ключи PFLAGS закрывает строка (проверяет tests/person.test.mjs). */
+export const SAFE_SHORT = [['urgent neuro', 'Онемение, покалывание или слабость в руке, ноге или в паху'], ['urgent', 'Проблемы с контролем мочеиспускания'], ['night', 'Сильная боль в покое или ночью, боль растёт с каждым днём'], ['radic', 'Боль в спине отдаёт в ногу ниже колена'], ['neckhead', 'Внезапная сильная головная боль, недавняя травма шеи'],
+  ['injury', 'Травма, перелом или операция за последние 3 месяца'], ['cardio', 'Головокружение, обмороки, проблемы с сердцем или давлением'], ['fever', 'Температура, недомогание, резкая потеря веса'], ['preg osteo', 'Беременность, остеопороз, переломы от небольшой нагрузки'], ['onco clot', 'Онкология за последние 5 лет, тромбоз, препараты, разжижающие кровь']];
 function safety(cont) {
   // отметка «сначала к врачу» помнится на телефоне: снять галочку и начать заново нельзя, нужен ответ врача
   const stop = LS.get('bp_stop');
   if (stop) { const d = sheet(`<h2 style="font-size:24px;line-height:1.2">Врач разрешил вам упражнения?</h2><p style="font-size:16px;line-height:1.45;margin-top:10px">В прошлый раз вы отметили признак, с которым сначала к врачу.</p><button class="btn line" id="psno" style="margin-top:16px">Ещё нет</button><button class="btn line" id="psyes" style="margin-top:8px">Да, врач разрешил</button>`);
     d.querySelector('#psno').onclick = () => { d.remove(); doctor(stop === 'urgent'); }; d.querySelector('#psyes').onclick = () => { d.remove(); LS.set('bp_stop', ''); LS.set('bp_rf', String(Date.now())); cont(); }; return; }
   if (safetyOk()) return cont(); track('pub_safety', null, false);
+  const pass = () => { track('safety_ok'); LS.set('bp_rf', String(Date.now())); cont(); };
+  const d0 = sheet(`<h2 style="font-size:22px;line-height:1.2">Есть что-то из этого?</h2><ul style="margin:10px 0 0;padding-left:20px;font-size:15px;line-height:1.35;display:grid;gap:5px">${SAFE_SHORT.map(x => `<li>${x[1]}</li>`).join('')}</ul>
+    <button class="btn" id="psnone" style="margin-top:14px">Ничего нет, мне есть 18</button><button class="btn line" id="pssome" style="margin-top:8px">Что-то есть</button><p class="sub" style="font-size:14px;line-height:1.35;margin-top:8px;text-align:center">Это общие упражнения, а не лечение.</p>`);
+  d0.querySelector('#psnone').onclick = () => { d0.remove(); pass(); }; d0.querySelector('#pssome').onclick = () => { d0.remove(); which(pass); };
+}
+function which(pass) {
   const sel = new Set(), d = sheet(`<h2 style="font-size:24px;line-height:1.2">Есть ли у вас сейчас что-то из этого?</h2><p class="sub" style="font-size:15px;margin-top:6px">Отметьте, если есть. Спросим раз в месяц. Ответ остаётся на телефоне.</p>
     <div class="group" style="margin-top:12px">${PFLAGS.map(([k, x]) => `<label class="chk-row"><input type="checkbox" class="check" value="${k}"><span>${x}</span></label>`).join('')}</div>
     <p style="font-size:15px;line-height:1.45;margin-top:12px">Программа для взрослых от 18 лет. Это общие упражнения, а не лечение.</p>
     <button class="btn" id="psok" style="margin-top:12px">Ничего нет, мне есть 18</button><button class="btn ghost" data-close style="border:0;margin-top:4px">Не сейчас</button>`);
   d.addEventListener('change', e => { e.target.checked ? sel.add(e.target.value) : sel.delete(e.target.value); d.querySelector('#psok').textContent = sel.size ? 'Продолжить' : 'Ничего нет, мне есть 18'; });
-  d.querySelector('#psok').onclick = () => { d.remove(); if (!sel.size) { track('safety_ok'); LS.set('bp_rf', String(Date.now())); return cont(); }
+  d.querySelector('#psok').onclick = () => { d.remove(); if (!sel.size) return pass();
     const u = sel.has('urgent'); LS.set('bp_stop', u ? 'urgent' : '1'); LS.set('bp_rf', ''); doctor(u); };
 }
 /** Занятие по экранам с голосом (js/pairplayer.js). after(finished) вызывается, когда человек закрыл занятие. */
@@ -124,7 +133,7 @@ export async function personHome() {
       <button class="btn" data-act="go">${ic('play', 's')}Начать занятие</button>`, 'border:1.5px solid var(--brand)') : off.length ? card(`${eye('Сегодня')}<b style="font-size:20px;line-height:1.25">Все упражнения убраны</b><p style="font-size:16px;line-height:1.45">После них был сильный дискомфорт. Покажите их врачу или специалисту. Если разрешат, верните.</p><button class="btn line" data-act="unskip">Вернуть упражнения</button>`) : '';
   // 2. первые шаги: пока человек не закрепился
   const saved = !!LS.get('bp_cab_saved') || !!meMail(), rem = +LS.get('bp_cab_rem') >= last.t;
-  const steps = [nt ? ['Тест осанки', 0, 'ptest', '4 фото, 5 минут. Подберём упражнения под вас'] : ['Тест осанки', 1], ['Первое занятие', s.allDays > 0], ...(nt ? [] : [['Сохранить программу', saved, 'save', 'На почту или ссылкой себе, чтобы не потерять']]), ['Поставить в календарь', rem, 'rem', '3 раза в неделю, без рекламы']], nd = steps.filter(x => x[1]).length;
+  const steps = [nt ? ['Тест осанки', 0, 'ptest', '4 фото, 5 минут. Подберём упражнения под вас'] : ['Тест осанки', 1], ['Первое занятие', s.allDays > 0], ...(nt ? [] : [['Сохранить программу', saved, 'save', device.iosWeb ? 'Сейчас сайт открыт внутри другого приложения. Сохраните, чтобы открыть и в Safari' : 'На почту или ссылкой себе, чтобы не потерять']]), ['Поставить в календарь', rem, 'rem', '3 раза в неделю, без рекламы']], nd = steps.filter(x => x[1]).length;
   const stepRow = ([h, ok, act, sub], i) => `<div class="row" style="gap:12px;align-items:center;min-height:44px"><span style="flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:${ok ? 'var(--ok-s)' : 'var(--surface-2)'};color:${ok ? 'var(--ok-t)' : 'inherit'}">${ok ? ic('check', 's') : i + 1}</span><span style="flex:1;font-size:16px;${ok ? 'opacity:.6' : ''}">${h}${sub && !ok ? `<small class="sub" style="display:block;font-size:14px;line-height:1.35">${sub}</small>` : ''}</span>${act && !ok ? `<button class="pill" data-act="${act}">${{ save: 'Сохранить', ptest: 'Пройти' }[act] || 'Поставить'}</button>` : ''}</div>`;
   const first = nd < steps.length && !sore ? card(`<div class="row"><b style="flex:1;font-size:18px">Первые шаги</b><span class="sub num" style="font-size:14px">${nd} из ${steps.length}</span></div>${steps.map(stepRow).join('')}`) : '';
   // 3. фигура, 4. путь до повторного теста, 5. все упражнения, 6. разбор

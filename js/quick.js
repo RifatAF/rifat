@@ -4,7 +4,7 @@ import { _pro, proHome, clientCard, homeworkLink, programLink, progUrl, pullResu
 import { go, esc, ic, toast, spots, topOf, asClient, clientHome, setBack, specBar } from './app.js';
 import { SELF_SAY, selfSay } from './shoot-say.js';
 import { LANG, T, HOME_URL } from './i18n.js';
-import { C, voice, cam, startCamera, stopCamera, detectStill, initPose, startMotion, phone, cameraBlocked, openInBrowserSheet, posedFigure, body3D, seal } from './core.js';
+import { C, voice, cam, startCamera, stopCamera, detectStill, initPose, startMotion, phone, cameraBlocked, openInBrowserSheet, prefetchPose, device, posedFigure, body3D, seal } from './core.js';
 import { poseOf } from './pose-figure.js';
 import { VIEWS as REQ, ALL_VIEWS as VIEWS, EDIT_POINTS, POINT_NAMES, quickMetrics, summaryOf, ALGO, viewMetrics, observations, frameIssue, turnIssue, mirrored, ERR as QERR, isOut, LIMIT } from './quick-metrics.js';
 import { P, analyze, levelled } from './analysis.js';
@@ -21,6 +21,7 @@ import { exMove, exThumbBtn, wireEx3d, drawEx } from './exmove.js';
 import { goal, setGoal, areaName } from './person.js';
 import { GOALS, PROGRAM, personPairs } from './personplan.js';
 import { langBar, langLinks } from './lang.js';
+import { laterIcs } from './cabinetdata.js';
 import { quickLog, doneLog, dropQuick, saveQuick, markPair, savePairsFeedback, pairsFeedback } from './quicklog.js';
 
 const $ = s => document.querySelector(s);
@@ -129,6 +130,34 @@ function camMatte(i, v) {
       ${Q.pub ? '' : '<div style="text-align:center;font:400 11.5px Inter,system-ui;color:#98989D;margin-top:8px">Снимок с поправкой на крен телефона</div>'}</div>
     <div id="qflash" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s"></div></div>`;
 }
+/** Съемка для человека, который снимает себя сам и впервые (29.12.2026): человек в кадре целиком над панелью, одна крупная подсказка, без инклинометра и «Свет». */
+function camPub(i, v) {
+  return `<div class="cam qcam mt-cam" style="display:flex;flex-direction:column"><style>${CAM_CSS}</style>
+    <div style="position:relative;flex:1;min-height:0"><video id="qv" playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000"></video>
+      <svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid meet" style="position:absolute;left:50%;top:3%;height:94%;transform:translateX(-50%);fill:none;stroke:rgba(14,165,233,.75);stroke-width:.6;stroke-dasharray:2 1.6;pointer-events:none" aria-hidden="true">${v.id === 'front' || v.id === 'back' ? SIL.front : SIL.side}</svg>
+      <div id="qlevel" style="position:absolute;left:50%;top:50%;width:120px;height:3px;margin-left:-60px;border-radius:2px;background:rgba(255,255,255,.7);transition:transform .1s;pointer-events:none"></div>
+      <button class="cam-btn mt-glass" id="qx" aria-label="Закрыть" style="position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 10px);width:44px;height:44px;padding:0;border-radius:50%">${ic('x', 's')}</button></div>
+    <div style="padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);background:#161617">
+      <div style="font-size:15px;font-weight:600;color:#C7C7CC">${v.opt ? 'Необязательный снимок' : `Фото ${i + 1} из 4`}</div>
+      <div style="font-weight:700;font-size:20px;line-height:1.25;margin-top:2px">${sayOf(v)}</div>
+      <div id="qhint" aria-live="polite" style="font-weight:700;font-size:20px;line-height:1.25;min-height:50px;margin-top:6px;color:#FDE68A">Включаю камеру</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><label class="mt-glass" style="height:52px;padding:0 16px;border-radius:9999px;display:grid;place-items:center;font-weight:500;font-size:16px;cursor:pointer">Загрузить<input type="file" id="qfile" accept="image/*" style="display:none"></label>
+        <button id="qshot" class="mt-shot" aria-label="Сделать снимок" style="height:52px">${ic('camera', 's')}Снять через 5 секунд</button></div>
+      ${v.opt ? '<button id="qskip" class="mt-glass" style="width:100%;height:48px;margin-top:8px;border-radius:9999px;color:#fff;font-weight:600;font-size:16px;cursor:pointer">Пропустить</button>' : ''}</div>
+    <div id="qflash" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s"></div></div>`;
+}
+/** Камера не включилась. Раньше тут была одна строка поверх черного экрана; теперь что нажать и куда идти без камеры. */
+function camHelp(name) {
+  const d = document.createElement('div'), no = name === 'NotAllowedError'; d.className = 'cam-confirm'; d.id = 'camhelp'; d.setAttribute('role', 'alert');
+  d.innerHTML = `<div style="width:100%"><h2 style="font-size:24px;line-height:1.2">${no ? 'Нужен доступ к камере' : 'Камера не включилась'}</h2>
+    <p style="font-size:17px;line-height:1.45;margin-top:10px">${no ? 'Нажмите «Попробовать снова» и выберите «Разрешить». Фото останутся на вашем телефоне.' : 'Закройте другие приложения с камерой и попробуйте снова.'}</p>
+    ${no ? `<p style="font-size:15px;line-height:1.45;margin-top:8px;color:#C7C7CC">${device.ios ? 'Вопрос не появился? Откройте меню страницы у адреса сайта, «Настройки веб-сайта», «Камера», «Разрешить».' : 'Вопрос не появился? Нажмите значок слева от адреса сайта, «Разрешения», «Камера».'}</p>` : ''}
+    <button class="btn white" id="chagain" style="margin-top:16px">Попробовать снова</button><button class="cam-btn" id="chup" style="width:100%;margin-top:8px">Загрузить готовые фото</button><button class="cam-btn" id="chtry" style="width:100%;margin-top:8px">Начать занятие без камеры</button></div>`;
+  ($('.qcam') || document.body).appendChild(d);
+  // Safari после отказа спрашивает снова только на перезагруженной странице, поэтому перезагружаем и сразу открываем подготовку
+  d.querySelector('#chagain').onclick = () => { try { sessionStorage.setItem('bp_again', '1'); } catch (e) {} location.href = HOME_URL + '?for=me'; };
+  d.querySelector('#chup').onclick = () => d.remove(); d.querySelector('#chtry').onclick = () => { finish(); tryFirst(); };
+}
 // ---------- 3а. по ссылке: клиент снимает себя сам (онлайн-работа) ----------
 // Фронтальная камера, телефон стоит на полке; кадр в контуре 1,2 с, и снимок делается сам после отсчета. Точки ставит модель,
 // клиент их не правит и замеров не видит: фото и точки шифруются на его телефоне и уходят специалисту, тот проверяет точки в кабинете.
@@ -197,7 +226,8 @@ async function selfSend() {
 // Тот же тест, что специалист отправляет клиентам: 4 фото в полный рост и необязательный полуприсед. Фото и точки остаются на телефоне, никуда не уходят.
 // Точки ставит камера (специалист их не проверял), поэтому отчет предварительный; проверка вручную и план на 4 недели идут на приеме.
 export async function publicTest(now = false) { HOME = null; pubInit();
-  const prev = quickLog().at(-1); prev || now ? pubPrep() : doneLog().some(r => String(r.id).startsWith('pair:')) ? pubTried() : pubIntro();
+  let again = ''; try { again = sessionStorage.getItem('bp_again'); sessionStorage.removeItem('bp_again'); } catch (e) {}
+  const prev = quickLog().at(-1); prev || now || again ? pubPrep() : doneLog().some(r => String(r.id).startsWith('pair:')) ? pubTried() : pubIntro();
   // встроенный браузер Telegram или Instagram не дает камеру: подсказку показываем поверх описания теста, а не вместо него
   if (cameraBlocked()) { track('pub_inapp'); openInBrowserSheet(); }
 }
@@ -211,22 +241,24 @@ function pubInit() {
   const prev = quickLog().at(-1);
   Q = { self: { pub: 1, s: '' }, pub: 1, client: { id: 'self', name: '', height: prev && prev.h ? String(prev.h) : '' }, views: {}, date: Date.now() }; document.body.classList.add('person');
   track('pub_quick_open', null, false); }
-/** Первый экран после ролика: это программа, а не разовый тест. Четыре шага по времени, одна кнопка. Область и подготовка на следующих экранах. */
+/** Первый экран после ролика (упрощен 29.12.2026): что получу, что делать, одна главная кнопка. Язык внизу, подробности на следующих экранах. */
 function pubIntro() {
-  const step = (img, when, h, x, last) => `<li style="display:flex;gap:14px;position:relative;padding-bottom:${last ? 0 : 14}px">${last ? '' : '<i style="position:absolute;left:29px;top:58px;bottom:0;width:2px;background:var(--line)"></i>'}<img src="${img}" alt="" width="60" height="60" style="width:60px;height:60px;border-radius:16px;object-fit:cover;object-position:top;flex:none;background:#E9EDF5"><div style="flex:1;min-width:0"><span class="sub" style="font-size:14px;font-weight:600">${when}</span><b style="display:block;font-size:17px;line-height:1.25">${h}</b><p class="sub" style="font-size:15px;line-height:1.35;margin-top:1px">${x}</p></div></li>`;
-  go(`<div class="scr fade" style="padding-bottom:170px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 14px)"><div class="row" style="gap:8px"><img src="icons/bp7-64.png" alt="" width="26" height="26" style="border-radius:7px"><b style="font-size:15px;flex:1">BodyPassport</b><button class="link" id="plogin" style="min-height:44px;font-size:15px" hidden>Войти</button></div>
-    <h1 style="font-size:30px;line-height:1.1;margin-top:14px">${PROGRAM}</h1><p style="margin-top:8px;font-size:17px;line-height:1.4">Домашняя программа под вашу осанку. Автор: Рифат Аюпов, кинезиотерапевт, 12 лет практики.</p>
-    <p style="margin-top:10px;font-size:15px;line-height:1.45;font-weight:600">Фото не уходят с телефона. Программа бесплатная, без карты и регистрации.</p>
-    <ol style="list-style:none;margin:18px 0 0;padding:0">${step('img/lp/ba-front-0.webp', 'Сейчас, 5 минут', 'Тест по 4 фото', 'Покажет, куда уходят голова, плечи и таз')}${step('video/ball_skull.jpg', 'Сразу после теста', 'Ваше первое занятие', 'Упражнения по вашему результату')}${step('video/glute_bridge.jpg', '3 раза в неделю', 'Занятия до 10 минут', 'С голосом и видео')}${step('img/lp/ba-3d-right-0.webp', 'Через 4 недели', 'Повторный тест', 'Сравните себя с сегодняшним днём', 1)}</ol></div>
-    <div class="dock"><button class="btn" id="pnext">Пройти тест, 5 минут</button><button class="btn line" id="pfirst" style="margin-top:8px">Начать занятие без теста</button></div></div>`);
-  langBar(document.querySelector('.scr')); langLinks(document.querySelector('.scr'), '?for=me'); specBar(document.querySelector('.scr')); $('#pnext').onclick = () => pubGoal(); $('#pfirst').onclick = () => pubGoal(true);
+  const step = (n, x) => `<li style="display:flex;gap:12px;align-items:center"><b style="flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:16px">${n}</b><span style="flex:1;font-size:17px;line-height:1.3">${x}</span></li>`;
+  go(`<div class="scr fade"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 10px)"><div class="row" style="gap:8px;min-height:44px"><img src="icons/bp7-64.png" alt="" width="26" height="26" style="border-radius:7px"><b style="font-size:15px;flex:1">${PROGRAM}</b><button class="link" id="plogin" style="min-height:44px;font-size:15px" hidden>Войти</button></div>
+    <h1 style="font-size:30px;line-height:1.12;margin-top:8px">Узнайте, как вы стоите, за 5 минут</h1><p style="margin-top:8px;font-size:17px;line-height:1.4">4 фото на телефон, и сразу первое занятие под вас.</p>
+    <div style="display:flex;gap:16px;align-items:center;margin-top:16px"><ol style="list-style:none;margin:0;padding:0;flex:1;display:grid;gap:14px">${step(1, 'Поставьте телефон на полку')}${step(2, 'Голос скажет, как повернуться')}${step(3, 'Получите свои упражнения')}</ol><img src="img/lp/try-right${LANG === 'ru' ? '' : '-' + LANG}.webp" alt="Пример результата: снимок справа с линиями" width="128" height="160" style="flex:none;width:34%;max-width:150px;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:16px"></div>
+    <p style="margin-top:16px;font-size:16px;line-height:1.4"><b>Бесплатно, без регистрации.</b> Фото не уходят с телефона.</p>
+    <p class="sub" style="margin-top:6px;font-size:15px;line-height:1.4">Автор: Рифат Аюпов, кинезиотерапевт, 12 лет практики.</p></div>
+    <div class="dock"><button class="btn" id="pnext">Начать тест</button><button class="btn ghost" id="pfirst" style="border:0;margin-top:2px">Сейчас неудобно, занятие без камеры</button></div></div>`);
+  const scr = document.querySelector('.scr'); langBar(scr); const ln = langLinks(scr, '?for=me'); if (ln) { ln.style.justifyContent = 'center'; ln.style.padding = '0 12px calc(env(safe-area-inset-bottom) + 8px)'; scr.append(ln); }
+  specBar(scr); $('#pnext').onclick = () => pubGoal(); $('#pfirst').onclick = () => pubGoal(true);
   import('./person.js').then(p => p.meOpen().then(ok => { const b = $('#plogin'); if (ok && b) { b.hidden = false; b.onclick = () => p.mailLogin(pubIntro); } })).catch(() => {});
 }
 const stepBar = n => `<div role="img" aria-label="Шаг ${n} из 3" style="display:flex;gap:6px;flex:1">${[1, 2, 3].map(i => `<i style="flex:1;height:4px;border-radius:2px;background:${i <= n ? 'var(--brand)' : 'var(--line)'}"></i>`).join('')}</div>`;
 /** Один вопрос на экран: ответ сразу ведет дальше. Выбор ставит область первой в программе, остальное решает тест. */
 function pubGoal(first = false) {
   const g = goal();
-  go(`<div class="scr fade" style="padding-bottom:40px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 12px)"><div class="row" style="gap:14px"><button class="round" id="pback" aria-label="Назад">${ic('chevron-left')}</button>${stepBar(1)}</div>
+  go(`<div class="scr fade" style="padding-bottom:40px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 12px)"><div class="row" style="gap:14px"><button class="round" id="pback" aria-label="Назад">${ic('chevron-left')}</button>${first ? '' : stepBar(1)}</div>
     <h1 style="margin-top:16px">Чему уделить больше внимания?</h1><p class="sub" style="margin-top:8px;font-size:16px;line-height:1.45">${first ? 'По этой области будет первое занятие.' : 'С этого начнём. Остальное подберём по фото.'}</p>
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px">${GOALS.map(([k, x]) => `<button class="card" data-g="${k}" aria-pressed="${k === g}" style="display:flex;align-items:center;min-height:60px;padding:0 18px;border:1.5px solid ${k === g ? 'var(--brand)' : 'transparent'};font:600 18px/1.25 var(--font);color:inherit;text-align:left;cursor:pointer"><span style="flex:1">${x}</span>${ic('chevron-right', 's')}</button>`).join('')}</div>
     <button class="btn ghost" id="pskip" style="border:0;margin-top:10px">${first ? 'Не знаю, выберите за меня' : 'Не знаю, пусть решит тест'}</button></div></div>`);
@@ -239,10 +271,12 @@ function laterTest() {
   const d = new Date(); d.setHours(20, 0, 0, 0); if (+d < Date.now() + 30 * 6e4) d.setDate(d.getDate() + 1);
   const p = n => String(n).padStart(2, '0'), st = x => `${x.getFullYear()}${p(x.getMonth() + 1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`, a = st(d), b = st(new Date(+d + 6e5)), url = SITE + (LANG === 'ru' ? '/test' : HOME_URL), name = T('Тест осанки BodyPassport, 5 минут'); track('pub_later', null, false);
   if (/Android/i.test(navigator.userAgent)) window.open('https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: name, details: url, dates: a + '/' + b }), '_blank', 'noopener');
-  else { const x = document.createElement('a'); x.href = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BodyPassport//RU', 'BEGIN:VEVENT', 'UID:bp-later@bodypassport.app', 'DTSTAMP:' + a, 'DTSTART:' + a, 'DTEND:' + b, 'SUMMARY:' + name.replace(',', '\\,'), 'DESCRIPTION:' + url, 'URL:' + url, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', 'DESCRIPTION:' + name.replace(',', '\\,'), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')], { type: 'text/calendar' })); x.download = 'test-osanki.ics'; x.click(); }
+  // Safari на iPhone не открывает файл, собранный на странице: событие отдает сервер, как и напоминания программы
+  else if (device.ios) location.href = '/api/cabinet?' + new URLSearchParams({ a: 'later', l: LANG, s: a, e: b });
+  else { const x = document.createElement('a'); x.href = URL.createObjectURL(new Blob([laterIcs(a, b, LANG)], { type: 'text/calendar' })); x.download = 'test-osanki.ics'; x.click(); }
   toast(T('Сохраните событие в календаре. Адрес:') + ' ' + url.slice(8));
 }
-const PREP_PIC = `<svg viewBox="0 0 320 128" role="img" aria-label="Телефон стоит на уровне пояса, вы в двух-трёх метрах от него" style="width:100%;height:auto;display:block"><rect width="320" height="128" rx="14" fill="#E9EDF5"/><path d="M14 112H306" stroke="#B4BECF" stroke-width="2"/><path d="M44 66H78V112M50 66V112" stroke="#8793AB" stroke-width="4" fill="none"/><rect x="58" y="36" width="8" height="30" rx="2.5" fill="#0B1B3B"/><path d="M68 51 252 13M68 51 252 111" stroke="#4273C0" stroke-width="1.6" stroke-dasharray="5 5"/><g fill="none" stroke="#0B1B3B" stroke-width="7" stroke-linecap="round"><path d="M262 42V72M262 72 256 108M262 72 268 108M262 46 254 70M262 46 270 70"/></g><circle cx="262" cy="26" r="9" fill="#0B1B3B"/><text x="128" y="105" text-anchor="middle" font-family="inherit" font-size="17" font-weight="700" fill="#0B1B3B">2–3 метра</text></svg>`;
+const PREP_PIC = `<svg viewBox="0 0 320 128" role="img" aria-label="Телефон стоит на уровне пояса, вы в двух-трёх метрах от него" style="width:100%;height:auto;max-height:108px;display:block"><rect width="320" height="128" rx="14" fill="#E9EDF5"/><path d="M14 112H306" stroke="#B4BECF" stroke-width="2"/><path d="M44 66H78V112M50 66V112" stroke="#8793AB" stroke-width="4" fill="none"/><rect x="58" y="36" width="8" height="30" rx="2.5" fill="#0B1B3B"/><path d="M68 51 252 13M68 51 252 111" stroke="#4273C0" stroke-width="1.6" stroke-dasharray="5 5"/><g fill="none" stroke="#0B1B3B" stroke-width="7" stroke-linecap="round"><path d="M262 42V72M262 72 256 108M262 72 268 108M262 46 254 70M262 46 270 70"/></g><circle cx="262" cy="26" r="9" fill="#0B1B3B"/><text x="128" y="105" text-anchor="middle" font-family="inherit" font-size="17" font-weight="700" fill="#0B1B3B">2–3 метра</text></svg>`;
 /** Камера сейчас неудобна: сначала занятие по выбранной области, потом тест. Программа под человека все равно начинается с теста. */
 async function tryFirst(back) { track('pub_try', null, false);
   try { const m = await import('./person.js'), t = await loadPairs(); m.startSession(m.todayPlan({ by: {}, zones: [] }, t).slice(0, 1), done => done ? pubTried() : doneLog().some(r => String(r.id).startsWith('pair:')) ? (m.startNoTest(), clientHome()) : typeof back === 'function' ? back() : pubPrep()); } catch (e) { toast('Занятие не открылось: проверьте интернет'); } }
@@ -260,16 +294,20 @@ function phoneCard() { if (matchMedia('(pointer:coarse)').matches || innerWidth 
   return `<div class="card row" style="margin-top:14px;gap:16px;align-items:center"><div style="flex:none;width:128px;height:128px;background:#fff">${c.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div><p style="flex:1;font-size:16px;line-height:1.45"><b>Удобнее с телефона.</b> Наведите на код камеру телефона или откройте на нём ${LANG === 'ru' ? 'bodypassport.app/test' : 'bodypassport.app' + HOME_URL}. Здесь можно загрузить 4 готовых фото.</p></div>`; }
 function pubPrep() {
   const tip = (i, t) => `<div class="row" style="gap:12px;align-items:flex-start">${ic(i, 's')}<span style="flex:1;font-size:16px;line-height:1.4">${t}</span></div>`, back = quickLog().filter(r => r.t !== Q.replace).length;
-  go(`<div class="scr fade" style="padding-bottom:40px"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 12px)"><div class="row" style="gap:14px"><button class="round" id="pback" aria-label="Назад">${ic('chevron-left')}</button>${back ? '' : stepBar(2)}</div>
-    <h1 style="margin-top:16px">${back ? 'Повторный тест' : 'Подготовьтесь к съёмке'}</h1>${back ? '<p class="sub" style="margin-top:8px;font-size:16px;line-height:1.45">Встаньте так же, как в прошлый раз: та же одежда, то же место. Так сравнение будет точнее.</p>' : ''}
-    <p style="font-size:16px;line-height:1.45;margin-top:10px"><b>Фото остаются на вашем телефоне.</b> Мы их не получаем. Закроете страницу, и они исчезнут.</p>
-    ${phoneCard()}<div class="card" style="margin-top:14px;display:flex;flex-direction:column;gap:14px">${PREP_PIC}
+  // главное на одном экране, кнопка всегда видна; все запасные пути в одном списке «Другие варианты»
+  go(`<div class="scr fade"><div class="pad" style="padding-top:calc(env(safe-area-inset-top) + 12px)"><div class="row" style="gap:14px"><button class="round" id="pback" aria-label="Назад">${ic('chevron-left')}</button>${back ? '' : stepBar(2)}</div>
+    <h1 style="margin-top:12px;font-size:28px;line-height:1.15">${back ? 'Повторный тест' : 'Поставьте телефон'}</h1>${back ? '<p class="sub" style="margin-top:8px;font-size:16px;line-height:1.45">Встаньте так же, как в прошлый раз: та же одежда, то же место. Так сравнение будет точнее.</p>' : ''}
+    ${phoneCard()}<div class="card" style="margin-top:12px;display:flex;flex-direction:column;gap:10px">${PREP_PIC}
      ${tip('smartphone', '<b>Телефон на полку или стул,</b> на уровне пояса, экраном к себе.')}
-     ${tip('user', '<b>Раздеваться не нужно.</b> Подойдёт одежда, которая не висит мешком.')}
-     ${tip('play', '<b>Включите звук.</b> Голос скажет, когда повернуться, снимки сделаются сами.')}</div>
-    <details style="margin-top:6px"><summary style="font-size:16px;min-height:44px;display:flex;align-items:center;cursor:pointer">Если мало места</summary><p style="font-size:16px;line-height:1.45">Отойдите насколько можете: на экране должны быть видны и голова, и стопы. Или попросите близкого снять вас спереди, справа, сзади и слева, а здесь нажмите «Загрузить».</p></details>
-    <details${Q.client.height ? ' open' : ''}><summary style="font-size:16px;min-height:44px;display:flex;align-items:center;cursor:pointer">Указать рост, если нужны сантиметры</summary><label for="shgt" class="sub" style="display:block;font-size:15px">Рост, см</label><input id="shgt" class="field" type="text" inputmode="numeric" maxlength="3" value="${esc(Q.client.height || '')}" placeholder="170" style="margin-top:8px"></details>
-    <button class="btn" id="sgo" style="margin-top:12px">${ic('camera', 's')}Включить камеру</button><p class="sub" style="font-size:15px;line-height:1.4;margin-top:10px">Нажимая, вы подтверждаете: вам есть 18 лет, и вы понимаете, что это не диагноз и не замена врачу.</p><p class="sub" style="font-size:15px;text-align:center;margin-top:18px"${back ? ' hidden' : ''}>Сейчас неудобно сниматься?</p><button class="btn line" id="ptry" style="margin-top:8px"${back ? ' hidden' : ''}>Начать с занятия без камеры</button><button class="btn ghost" id="plater" style="border:0;margin-top:2px">Напомнить вечером в календаре</button></div></div>`);
+     ${tip('user', '<b>Раздеваться не нужно.</b> Подойдёт одежда по фигуре.')}
+     ${tip('play', '<b>Включите звук.</b> Голос скажет, как встать, и снимет сам.')}
+     ${device.ios ? tip('check', '<b>iPhone спросит дважды.</b> Оба раза нажмите «Разрешить».') : ''}</div>
+    <details style="margin-top:8px"${Q.client.height ? ' open' : ''}><summary style="font-size:16px;min-height:44px;display:flex;align-items:center;cursor:pointer">Другие варианты</summary>
+     <p style="font-size:16px;line-height:1.45"><b>Мало места.</b> Отойдите насколько можете: на экране должны быть видны и голова, и стопы. Или попросите близкого снять вас спереди, справа, сзади и слева, а здесь нажмите «Загрузить».</p>
+     <label for="shgt" style="display:block;font-size:16px;margin-top:14px"><b>Рост, см.</b> По желанию, если нужны сантиметры.</label><input id="shgt" class="field" type="text" inputmode="numeric" maxlength="3" value="${esc(Q.client.height || '')}" placeholder="170" style="margin-top:8px">
+     <button class="btn line" id="ptry" style="margin-top:14px"${back ? ' hidden' : ''}>Начать с занятия без камеры</button><button class="btn ghost" id="plater" style="border:0;margin-top:2px">Напомнить вечером в календаре</button></details></div>
+    <div class="dock"><button class="btn" id="sgo">${ic('camera', 's')}Включить камеру</button><p class="sub" style="font-size:14px;line-height:1.35;margin-top:8px;text-align:center">Нажимая, вы подтверждаете: вам есть 18 лет, и вы понимаете, что это не диагноз и не замена врачу.</p></div></div>`);
+  if (!cameraBlocked()) prefetchPose(); // модель качается, пока человек читает и ставит телефон, а не когда он уже стоит перед камерой
   $('#plater').onclick = laterTest; $('#ptry').onclick = tryFirst;
   track('pub_prep', null, false);
   $('#pback').onclick = () => quickLog().length || +localStorage.getItem('bp_nt') ? clientHome() : pubGoal();
@@ -305,7 +343,7 @@ function pubResult() {
     <h2 id="pprogh" style="font-size:24px;line-height:1.2;margin-top:26px">${again ? 'Следующие 4 недели' : 'Под это собрана ваша программа'}</h2><div id="pprog" style="margin-top:12px"></div>
     <section class="card" id="pplan" style="margin-top:var(--s3);display:flex;flex-direction:column;gap:12px"><div class="skel" style="height:160px;border-radius:16px"></div></section>
     <p class="sub" style="font-size:14px;margin-top:14px;line-height:1.4">${LEGAL} Это наблюдение положения тела по фото, не диагноз.</p>
-    <button class="btn ghost" id="pagain" style="margin-top:8px;border:0">Переснять</button></div>
+    <button class="btn ghost" id="pagain" style="margin-top:8px;border:0">Проверить фото или переснять</button></div>
     <div class="dock"><button class="btn" id="pstart">${ic('play', 's')}${again ? 'Начать занятие' : 'Начать первое занятие'}</button><button class="btn ghost" id="pcab" style="border:0;margin-top:4px">${again ? 'Сравнить с прошлым тестом' : 'Позже, открыть мою программу'}</button></div></div>`);
   mountFigure($('#pfig'), [rec]); setBack(() => clientHome());
   const home = c => { track('pub_open_cab', { c }, false); clientHome(); };
@@ -313,7 +351,8 @@ function pubResult() {
     host.innerHTML = `<div class="eyebrow">${again ? 'Следующее' : 'Первое'} занятие · ${m.planMinutes(a, t)} мин</div><b style="font-size:20px;line-height:1.25">${esc(m.areaName(a.zone))}</b><p class="sub" style="font-size:16px;line-height:1.45">${f}${esc(a.zone.plan)}</p><div style="display:flex;flex-direction:column;gap:12px">${m.planRows(a, t)}</div>`;
     track('pub_pairs', null, false); $('#pstart').onclick = () => m.startSession(plan, () => home('session')); }).catch(() => { const x = $('#pplan'), st = $('#pstart'); if (x) x.innerHTML = '<p class="sub">Упражнения не загрузились. Проверьте интернет и нажмите «Начать первое занятие» ещё раз.</p>'; if (st) st.onclick = () => home('retry'); });
   $('#pcab').onclick = () => home('result');
-  $('#pagain').onclick = () => { Q = { replace: rec.t, self: { pub: 1, s: '' }, pub: 1, client: { id: 'self', name: '', height: Q.client.height || '' }, views: {}, date: Date.now() }; pubPrep(); };
+  // снимки еще в памяти: показываем их и даем переснять один ракурс; после перезагрузки снимаем заново
+  $('#pagain').onclick = () => { if (Q && Q.pub && REQ.every(v => Q.views[v.id])) { Q.replace = rec.t; return pubCheck(); } Q = { replace: rec.t, self: { pub: 1, s: '' }, pub: 1, client: { id: 'self', name: '', height: Q.client.height || '' }, views: {}, date: Date.now() }; pubPrep(); };
 }
 /** Отметки «Сделано» и ответы после тренировки идут в журнал кабинета (js/quicklog.js), а не только в состояние дня. */
 function pairsStore(host, where) {
@@ -406,7 +445,7 @@ export async function addRemoteQuick(c, r) {
 
 function shoot(i, single = false) {
   const v = VIEWS[i];
-  if (matte()) go(camMatte(i, v)); else go(`<div class="cam qcam" style="display:flex;flex-direction:column">
+  if (Q.pub) go(camPub(i, v)); else if (matte()) go(camMatte(i, v)); else go(`<div class="cam qcam" style="display:flex;flex-direction:column">
     <video id="qv" playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000"></video>
     <svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid meet" style="position:absolute;left:50%;top:8%;height:84%;transform:translateX(-50%);fill:none;stroke:rgba(255,255,255,.55);stroke-width:.7;stroke-dasharray:2 1.6;pointer-events:none" aria-hidden="true">${v.id === 'front' || v.id === 'back' ? SIL.front : SIL.side}</svg>
     <div style="position:relative;padding:calc(env(safe-area-inset-top) + 12px) 16px 0;display:flex;align-items:flex-start;gap:12px">
@@ -468,13 +507,17 @@ function shoot(i, single = false) {
   if ($('#qfile')) $('#qfile').onchange = e => { const f = e.target.files[0]; if (!f) return; const img = new Image(); img.onload = () => { done(img, img.naturalWidth, img.naturalHeight, 0); URL.revokeObjectURL(img.src); }; img.onerror = () => { URL.revokeObjectURL(img.src); toast('Это фото не открылось. Выберите JPG или PNG'); }; img.src = URL.createObjectURL(f); e.target.value = ''; };
   if ($('#qskip')) $('#qskip').onclick = () => { if (Q.pub) { finish(); return pubCheck(); } finish(); if (!single) track('test_done', { c: 'quick' }, false); editor(single ? firstOpen() : 0); };
   $('#qx').onclick = () => { stopCount(); finish(); if (Q.pub) return Object.keys(Q.views).length ? pubCheck() : pubPrep(); if (Q.self) return Object.keys(Q.views).length ? selfCheck() : selfIntro(); if (Object.keys(Q.views).length) editor(firstOpen()); else proHome(); };
-  (async () => { const [c, p] = await Promise.allSettled([startCamera(video), initPose()]), hint = $('#qhint'); if (!hint) return;
+  (async () => { const camP = startCamera(video); if (Q.pub) camP.then(() => { const h = $('#qhint'); if (h && h.textContent === T('Включаю камеру')) h.textContent = 'Готовлю тест, несколько секунд'; }).catch(() => {});
+    const [c, p] = await Promise.allSettled([camP, initPose()]), hint = $('#qhint'); if (!hint || !video.isConnected) return;
     // камера и модель позы ломаются по разным причинам: человеку говорим, что делать, а не «недоступно»
     const n = c.status === 'rejected' && c.reason && c.reason.name;
     const t = p.status === 'rejected' ? 'Не загрузился модуль теста. Проверьте интернет и обновите страницу' : c.status === 'fulfilled' ? '' : n === 'NotAllowedError' ? 'Камера запрещена. Разрешите её в настройках браузера или загрузите готовое фото' : 'Камера недоступна. Загрузите фото кнопкой «Загрузить»';
-    if (t) { hint.textContent = t; hint.style.color = '#FDE68A'; if (Q && Q.pub && c.status === 'rejected' && $('#qshot')) $('#qshot').hidden = true, $('#qshot').style.display = 'none'; if (Q && Q.pub) track('cam_err', { c: p.status === 'rejected' ? 'model' : n || 'camera' }, false); } })();
+    if (t) { hint.textContent = t; hint.style.color = '#FDE68A'; if (Q && Q.pub && c.status === 'rejected' && $('#qshot')) $('#qshot').hidden = true, $('#qshot').style.display = 'none'; if (Q && Q.pub) track('cam_err', { c: p.status === 'rejected' ? 'model' : n || 'camera' }, false);
+      if (Q && Q.pub && c.status === 'rejected') { if (device.iosWeb) openInBrowserSheet(); else if (n !== 'InAppBrowser') camHelp(n); } } })();
 }
-function next(i, single) { if (Q.self) { const nx = REQ.findIndex(w => !Q.views[w.id]); if (!single && nx >= 0) return shoot(nx); finish(); return Q.pub ? pubCheck() : selfCheck(); }
+function next(i, single) { if (Q.self) { const nx = REQ.findIndex(w => !Q.views[w.id]); if (!single && nx >= 0) return shoot(nx); finish();
+  // все четыре снимка без замечаний: сразу отчет, проверка фото доступна из него
+  return Q.pub ? !single && REQ.every(w => Q.views[w.id] && Q.views[w.id].pts && !Q.views[w.id].issue) ? pubResult() : pubCheck() : selfCheck(); }
   if (single) { finish(); return editor(i); } if (i < VIEWS.length - 1 && !Q.views[VIEWS[i + 1].id]) return shoot(i + 1); finish(); track('test_done', { c: 'quick' }, false); editor(0); }
 function finish() { cam.onFrame = null; stopCamera(); voice.release(); if (Q && Q.wasBack != null) { cam.back = Q.wasBack; } }
 const firstOpen = () => Math.max(0, VIEWS.findIndex(v => Q.views[v.id] && !Q.views[v.id].ok));
