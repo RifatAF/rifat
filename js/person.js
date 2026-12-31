@@ -2,7 +2,7 @@
 // Один вопрос на экране: «что мне делать сегодня». Кабинет клиента по ссылке специалиста (clientHome в app.js) остается прежним.
 // Данные на телефоне: bp_quick, bp_done, bp_pairs_fb (js/quicklog.js), область bp_goal, «нет мяча» bp_noball. Расчеты: js/personplan.js.
 import { go, esc, ic, toast, settings, clientHome, specBar } from './app.js';
-import { track, bookLink, RIFAT_TG } from './track.js';
+import { track, bookLink, tgLink } from './track.js';
 import { LANG, T, HOME_URL } from './i18n.js';
 import { langLinks } from './lang.js';
 import { quickLog, doneLog, pairsFeedback, markPair, savePairsFeedback, mergeCabinet, clearCabinet } from './quicklog.js';
@@ -133,7 +133,7 @@ export async function personHome() {
       ${ch.map(r => `<div class="row" style="font-size:16px"><span style="flex:1">${r.n}</span><span class="num sub">${r.from}</span><span style="margin:0 8px;color:var(--faint)">→</span><b class="num" style="color:${col[r.trend]}">${r.to}</b></div>`).join('')}<p class="sub" style="font-size:14px;line-height:1.4">Зелёным то, что изменилось заметно больше погрешности камеры. Поза меняется день ото дня, это не показатель здоровья.</p>`) : '';
   const list = all.length ? `<details class="card" id="pall"><summary style="font-size:18px;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center">Все мои упражнения</summary><div id="pallb"></div>${off.length ? `<p style="font-size:16px;line-height:1.45;margin-top:14px">Убрали из занятий: ${off.map(id => esc((t.cards[id] || {}).title || '')).filter(Boolean).join(', ')}.</p><button class="link" data-act="unskip" style="min-height:44px;font-size:15px">Вернуть их</button>` : ''}</details>` : '';
   const book = card(`<div class="row" style="gap:12px;align-items:flex-start"><img src="img/rifat.jpg" alt="Рифат Аюпов" width="56" height="56" style="width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none"><div style="flex:1;min-width:0"><b style="font-size:18px;line-height:1.25">Разбор с Рифатом</b><p class="sub" style="font-size:15px;line-height:1.45;margin-top:4px">По желанию. Напишите мне в Telegram: проверю точки вручную, объясню, как эти места связаны, и подскажу, что делать.</p></div></div>
-    <a class="btn line" data-consult="cabinet" href="${RIFAT_TG}" target="_blank" rel="noopener" style="${btnLink}">Написать в Telegram</a>`);
+    <a class="btn line" data-consult="cabinet" href="${tgLink()}" target="_blank" rel="noopener" style="${btnLink}">Написать в Telegram</a>`);
   document.body.classList.add('person');
   go(`<div class="scr fade" style="padding-bottom:40px"><div class="pad row" style="padding-top:calc(env(safe-area-inset-top) + 14px)"><h1 style="flex:1">${PROGRAM}</h1><button class="round" id="pset" aria-label="Настройки">${ic('settings')}</button></div>
     <div class="pad" style="display:flex;flex-direction:column;gap:var(--s3);margin-top:var(--s3)">${sp && sp.a ? `<p style="font-size:16px;line-height:1.4">Программу для вас подготовил специалист: <b>${esc(sp.a)}</b>. ${sp.b ? 'Он видит, в какие дни вы занимались и был ли дискомфорт.' : ''}</p>` : ''}${programMap(s)}${nt ? `<p style="font-size:15px">Занятий: <b>${s.sessions} из ${s.total}</b></p>` : mapNote(s)}${today}${first}<div id="pask" style="display:contents"></div><div id="pfig" style="display:contents"></div>${path}${list}${hard || sp || LANG !== 'ru' ? '' /* разбор идет на русском */ : book}

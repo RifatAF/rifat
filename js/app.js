@@ -6,7 +6,7 @@ import { usePairsKey } from './pairs.js';
 import { backupSoon, restoreIfEmpty, downloadBackup, pickRestore } from './backup.js';
 import { stateScores, cnsDelta } from './muscle-logic.js';
 import { P, F, G, Movement, sideView, levelled, analyze, fmt, standSnapshot, sideSnapshot, features } from './analysis.js';
-import { track, bookLink, RIFAT_TG, vasSave, vasLog, vasStats, vasDelta, channel, screenView, deviceInfo } from './track.js';
+import { track, bookLink, tgLink, vasSave, vasLog, vasStats, vasDelta, channel, screenView, deviceInfo } from './track.js';
 import { bugSheet, rateCard, bindRate, installCard, bindInstall, installNow, clientInstallCard, bindClientInstall, platform, installGuide, canInstall, feedbackSheet, shareApp, appLink, mountBugTab, mountBetaBar, exitSurvey, testSurvey } from './grow.js';
 import { proHome, motionViewer, consumerPoses, canSwitchMode } from './pro.js';
 import { seal } from './core.js';
@@ -72,8 +72,8 @@ window.addEventListener('bp-login', () => claimLegacy());
 const tests = () => JSON.parse(localStorage.getItem(K('bp_tests')) || '[]');
 const saveTest = t => { const a = tests(); a.push(t); localStorage.setItem(K('bp_tests'), JSON.stringify(a.slice(-20))); backupSoon(); };
 const bot = () => C.booking + '?start=app_' + encodeURIComponent(REF);
-// разбор результата с автором: с 28.12.2026 без оплаты, пишут Рифату в Telegram (RIFAT_TG). Ссылка с сайта rifataiupov.com: ?for=me
-const consultCard = where => `<a class="card row" href="${RIFAT_TG}" target="_blank" rel="noopener" data-consult="${where}" style="text-decoration:none;color:inherit;align-items:center;gap:12px;margin-top:var(--s3)"><div style="flex:1"><b>Разобрать результат с автором методики</b><p class="sub" style="font-size:14px;margin-top:4px;line-height:1.4">Напишите Рифату в Telegram: разберём, что делать дальше.</p></div>${ic('chevron-right', 's')}</a>`;
+// разбор результата с автором: с 28.12.2026 без оплаты, пишут Рифату в Telegram (tgLink). Ссылка с сайта rifataiupov.com: ?for=me
+const consultCard = where => `<a class="card row" href="${tgLink()}" target="_blank" rel="noopener" data-consult="${where}" style="text-decoration:none;color:inherit;align-items:center;gap:12px;margin-top:var(--s3)"><div style="flex:1"><b>Разобрать результат с автором методики</b><p class="sub" style="font-size:14px;margin-top:4px;line-height:1.4">Напишите Рифату в Telegram: разберём, что делать дальше.</p></div>${ic('chevron-right', 's')}</a>`;
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-consult]'); if (a) { try { track('consult_click', { c: a.dataset.consult }, false); } catch (x) {} } });
 // v2.0: Гипертонус (SHORT), Перерастяжение (HYPER), Слабая (WEAK); NT — мышца этим тестом не измерялась, «нормой» ее не называем
 const TONE_SPEC = { HYPER: ['Перерастяжение', 'var(--hyper)', 'var(--hyperS)', 'перегружена', 'Перерастяжение', 'var(--hyperT)'], SHORT: ['Гипертонус', 'var(--short)', 'var(--short-s)', 'зажата', 'Гипертонус', 'var(--short-t)'],
@@ -1600,7 +1600,7 @@ export function muscle(key) {
       ${st[1] ? `<p class="sub" style="font-size:14px">${st[1]}</p>` : ''}
       ${st[2] ? `<div class="card"><b>Самомассаж</b>${m.tool ? ` <span class="pill" style="min-height:28px;font-size:12px">${m.tool}</span>` : ''}<p style="font-size:15px;line-height:1.45;margin-top:6px">${st[2]}</p></div>` : ''}
       ${st[3].map(id => { const e = ex(id); n++; return `<div class="list-item exr" data-id="${id}">${exThumb(id)}<div style="flex:1"><b style="font-size:16px">${exLabel(e)}</b><div class="sub" style="font-size:13px">${[e.dose, e.durationSec + ' с'].filter(Boolean).join(' · ')}</div></div><span class="step-n">${n}</span></div>`; }).join('')}`).join('')}
-    ${INV() ? '' : `<a class="row-link" href="${RIFAT_TG}" target="_blank" rel="noopener" data-consult="plan" style="color:var(--focus);font-weight:600"><span>Разобрать с Рифатом: написать в Telegram</span>${ic('chevron-right', 's')}</a>`}
+    ${INV() ? '' : `<a class="row-link" href="${tgLink()}" target="_blank" rel="noopener" data-consult="plan" style="color:var(--focus);font-weight:600"><span>Разобрать с Рифатом: написать в Telegram</span>${ic('chevron-right', 's')}</a>`}
    </div>${all.length ? `<div class="dock"><button class="btn" id="go">${ic('play', 's')}Начать комплекс · ${totalMin(all.map(ex))} мин</button></div>` : ''}</div>`);
   const rs = Object.fromEntries(all.map(id => [id, reason]));
   $('#back').onclick = map; app.querySelectorAll('.exr').forEach(el => el.onclick = () => workout([el.dataset.id], rs)); if ($('#go')) $('#go').onclick = () => workout(all, rs);

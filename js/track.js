@@ -19,7 +19,7 @@ const EVENTS = new Set(['app_open', 'plan_minutes', 'onb_done', 'login_ok', 'saf
   'scroll', 'qback', 'retest_pair', 'menu', 'try_click',
   // домашка по ссылке: отправлена или обновлена, клиент открыл новую версию, спросил специалиста
   'hw_sent', 'hw_seen', 'hw_ask',
-  // путь человека с ролика до приема (?for=me): открыл, начал, увидел отчет, кабинет, занятие, нажал «Выбрать день и час». Без замеров и боли
+  // путь человека с ролика до приема (?for=me): открыл, начал, увидел отчет, кабинет, занятие, нажал «Написать в Telegram». Без замеров и боли
   'home_view', 'pub_quick_open', 'pub_inapp', 'pub_quick_start', 'pub_quick_result', 'pub_pairs', 'pub_open_cab', 'pairs_play', 'pairs_play_done', 'consult_click',
   // 3D-просмотр упражнения (c: какое) и гид на /en и /ja (c: язык)
   'move3d', 'moves_open', 'pub_prep', 'pub_later', 'pub_try', 'stats_on', 'stats_no', 'me_open', 'me_login', 'prog_sent', 'pairs_next', 'pairs_play_close', 'pairs_mic', 'pairs_voice_cmd', 'cab_3d', 'pub_safety', 'cab_return', 'cab_save', 'cab_restore', 'cab_remind', 'cab_noball']);
@@ -60,9 +60,11 @@ export function channel() {
 // метка ссылки, по которой человек пришел впервые: «youtube/profile» (ref и utm_campaign). Личный код приглашения не передаем, только слово referral
 export function source() { try { const g = k => (localStorage.getItem(k) || '').replace(/[^\w.-]/g, '').slice(0, 40), r = g('bp_ref'), c = g('bp_camp');
   return (/^r[0-9a-f]{8}$/.test(r) ? 'referral' : r || 'direct') + (c ? '/' + c : ''); } catch (e) { return 'direct'; } }
-/** Ссылка на запись к автору: вместе с человеком на сайт уходит метка, откуда он пришел, чтобы путь не рвался между тестом и записью. */
 /** 28.12.2026, Рифат: разбор пока без оплаты, пишут ему в Telegram. */
 export const RIFAT_TG = 'https://t.me/rifataiupov';
+/** Ссылка в Telegram с готовым черновиком: метка источника видна человеку в тексте, он отправляет сам и может ее стереть. Без метки (direct) строки нет. Замеров и боли тут нет. */
+export const tgLink = () => { const s = source(); return RIFAT_TG + '?text=' + encodeURIComponent('Здравствуйте, Рифат! Пишу из BodyPassport, хочу разбор.' + (s === 'direct' ? '' : `\n\nОткуда узнал: ${s}`)); };
+/** Ссылка на запись к автору: вместе с человеком на сайт уходит метка, откуда он пришел, чтобы путь не рвался между тестом и записью. */
 export const bookLink = camp => `https://rifataiupov.com/?book=1&utm_source=bodypassport&utm_campaign=${camp}&src=${encodeURIComponent(source())}`;
 // экраны: сколько секунд человек провел, сколько раз нажал и сколько раз мимо кнопок (признак «не понял, куда жать»)
 let scr = null;
