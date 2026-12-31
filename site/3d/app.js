@@ -34,9 +34,11 @@ const busy = () => $('dialog[open]') || $('.buy-overlay.open') || !$('#startPick
 
 /* ---- запасной вид ---- */
 function flat() {
-  root.classList.remove('d3', 'ready'); root.classList.add('no3d');
+  root.classList.remove('d3', 'ready', 'lt'); root.classList.add('no3d');
+  /* 3D могло упасть на ходу: возвращаем кнопки пар на место и показываем погашенный текст */
+  const home = $('[data-s=pairs] .pairs'); $$('.over .pairs button').forEach(b => { b.removeAttribute('style'); home.append(b); }); $$('[data-f]').forEach(e => { e.style.opacity = e.style.pointerEvents = ''; });
   const show = () => $$('.sc').forEach(s => { const n = s.dataset.s, st = $('.stage', s), f = hasPicks(n) ? `${n}-${pick}` : n; let i = $('.poster', st); if (!i) { i = new Image(); i.className = 'poster'; i.alt = ''; i.loading = 'lazy'; st.append(i); } if (n === 'hero') $('source', st)?.remove(); i.src = `3d/img/${f}.webp`; });
-  onPick = show; show(); $$('.pairs button').forEach(b => { b.style.transform = ''; });
+  onPick = show; show();
 }
 
 async function start() {
@@ -44,12 +46,13 @@ async function start() {
   if (!gl || still.matches || new URLSearchParams(location.search).has('flat')) return flat();
   const body = await fetch(new URL('body.json', import.meta.url)).then(r => { if (!r.ok) throw Error('body ' + r.status); return r.json(); });
   const E = createEngine(gl, body, { step: mq.matches ? .16 : .13 }), rig = E.rig, W3 = rig.world();
-  let tries = 0, stop = false, W = 0, H = 0, vh = 0, dpr = 1, cap = mq.matches ? 1.5 : 2, cap0 = cap, was = 0, cur = null, last = 0, slow = 0, frames = 0, lt = null, off = false;
+  let tries = 0, stop = false, W = 0, H = 0, vh = 0, dpr = 1, cap = mq.matches ? 1.5 : 2, cap0 = cap, was = 0, cur = null, last = 0, slow = 0, frames = 0, lt = null, off = false, ys = 0, yv = 0, redo = false;
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); stop = true; flat(); });
   root.classList.add('d3');
 
   const secs = $$('.sc').map(el => ({ el, name: el.dataset.s, pin: $('.pin', el), stage: $('.stage', el) })), S = Object.fromEntries(secs.map(s => [s.name, s]));
-  const flow = $('.flow'), faq = $('.faq'), over = $('#over'), lines = $('#lines'), faders = $$('[data-f]').map(el => ({ el, mode: el.dataset.f, sec: S[el.closest('.sc').dataset.s], o: 1 }));
+  const flow = $('.flow'), faq = $('.faq'), head = $('header'), glow = $('.bg i'), probe = document.createElement('div'); probe.style.cssText = 'position:fixed;top:0;width:0;height:100svh;visibility:hidden'; document.body.append(probe);
+  const over = $('#over'), lines = $('#lines'), faders = $$('[data-f]').map(el => ({ el, mode: el.dataset.f, sec: S[el.closest('.sc').dataset.s], o: 1 }));
   /* две непрерывные цепочки: до отзывов и после них */
   const chains = [['hero', 'day', 'why', 'move', 'pairs'], ['first', 'price']].map(n => ({ s: n.map(k => S[k]) }));
 
@@ -77,9 +80,9 @@ async function start() {
 
   /* ---- раскладка читается один раз, при прокрутке её не трогаем ---- */
   function measure() {
-    const y = scrollY, m = mq.matches; W = root.clientWidth; H = canvas.clientHeight; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, cap);
+    if (stop) return; const y = scrollY, m = mq.matches; W = root.clientWidth; H = canvas.clientHeight; vh = probe.clientHeight || innerHeight; dpr = Math.min(devicePixelRatio || 1, cap);
     const w = Math.round(W * dpr), h = Math.round(H * dpr); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    for (const s of secs) { const p = s.pin.getBoundingClientRect(), b = s.stage.getBoundingClientRect(); s.a = p.top + y; s.box = { x: b.left, y: b.top - p.top, w: b.width, h: b.height }; }
+    for (const s of secs) { const p = s.pin.getBoundingClientRect(), b = s.stage.getBoundingClientRect(); s.a = p.top + y; s.ph = p.height; s.box = { x: b.left, y: b.top - p.top, w: b.width, h: b.height }; }
     const f = flow.getBoundingClientRect(); flow.a = f.top + y; flow.b = f.bottom + y; faq.a = faq.getBoundingClientRect().top + y;
     for (const e of faders) { const r = e.el.getBoundingClientRect(); e.top = r.top + y; e.h = r.height; }
     for (const s of secs) s.txt = Math.min(...faders.filter(e => e.sec === s && e.h && e.mode === 'b').map(e => e.top), 1e9);
@@ -95,23 +98,25 @@ async function start() {
     const c = chains[y < (flow.a + flow.b) / 2 ? 0 : 1], X = c.X, n = X.length, key = c.f.map(f => f(y)), zAt = u => c.z1 === undefined ? 0 : c.z0 + (c.z1 - c.z0) * u;
     const st = (i, u) => stateOf(rig, c.s[i].name, pick, u, key, c.z1 === undefined ? 0 : c.s[i] === S.first ? zAt(clamp(u)) : c.z1);
     if (y <= X[0]) return st(0, .5 - (X[0] - y) / (vh * 2.2)); if (y >= X[n - 1]) return st(n - 1, .5 + (y - X[n - 1]) / (vh * 2.2));
-    let i = 0; while (y > X[i + 1]) i++; const t = (y - X[i]) / (X[i + 1] - X[i]), a = st(i, .5 + t * .5), b = st(i + 1, t * .5), L = a.light + (b.light - a.light) * smooth((t - .36) / .3), w = smooth((t - .22) / .56);
+    let i = 0; while (y > X[i + 1]) i++; const t = (y - X[i]) / (X[i + 1] - X[i]), a = st(i, .5 + t * .5), b = st(i + 1, t * .5), L = a.light + (b.light - a.light) * smooth((t - .36) / .3), w = smooth((t - .1) / .8);
     const s = w > 0 ? approach(a, b, w) : a; s.light = L; return s;
   }
-  function texts(y) {
+  /* k: доля пути к нужной яркости за этот кадр. Зависит от времени, поэтому на 60 и 120 Гц одинаково */
+  function texts(y, k) {
     const m = mq.matches;
     for (const e of faders) {
-      const c = (e.top + Math.min(e.h, 120) / 2 - y) / vh, b = (e.top + e.h - y) / vh; if (c > 1.3 || b < -.3) { if (e.o !== 0) e.el.style.opacity = e.o = 0; continue; }
+      const c = (e.top + Math.min(e.h, 120) / 2 - y) / vh, b = (e.top + e.h - y) / vh; if (c > 1.3 || b < -.3) { if (e.o !== 0) e.el.style.opacity = e.o = e.s = 0; continue; }
       /* снизу появляется, у шапки гаснет; высокие и раскрытые блоки гаснут, только когда уходят целиком */
       const t = e.top - y, d = (y - e.sec.a) / vh; let o = smooth((1.04 - c) / .12) * (e.h > 230 || e.mode === 'e' ? smooth((b + .02) / .12) : smooth((t - (m ? 26 : 20)) / 40));
       if (m && e.mode === 't') o *= 1 - smooth((-d - .16) / .30);
-      o = Math.round(o * 50) / 50; if (o !== e.o) { e.o = o; e.el.style.opacity = o; e.el.style.pointerEvents = o < .3 ? 'none' : ''; }
+      e.s = e.s === undefined ? o : e.s + (o - e.s) * k; if (Math.abs(o - e.s) < .006) e.s = o; o = Math.round(e.s * 100) / 100; if (o !== e.o) { e.o = o; e.el.style.opacity = o; e.el.style.pointerEvents = o < .3 ? 'none' : ''; }
     }
   }
-  function labels(fr, y) {
+  function labels(fr, y, ya, ks) {
     const m = mq.matches;
     for (const l of labs) {
-      const s = l.sec, dd = (y - s.a) / vh, d = Math.abs(dd); let o = 1 - smooth(m && s === S.pairs ? (d - .03) / .11 : (d - .10) / .22); if (l.kind === 'cause' && s === S.why) o *= smooth((cur.hot[1].k - .5) * 2);
+      const s = l.sec, dd = (ya - s.a) / vh, d = Math.abs(dd); let o = 1 - smooth(m && s === S.pairs ? (d - .03) / .11 : (d - .10) / .22); if (l.kind === 'cause' && s === S.why) o *= smooth((cur.hot[1].k - .5) * 2);
+      o = l.s = l.s === undefined ? o : l.s + (o - l.s) * ks;
       const q0 = o > .02 && project(fr.cam, fr.at(A[m && s === S.hero && pick === 'knee' && l.kind === 'cause' ? 'hip' : anchor[l.kind] ? anchor[l.kind][pick] : l.kind])), q = q0 && l.place(q0, m, s.box);
       if (!q) { if (l.on !== 0) { l.on = 0; l.el.style.visibility = 'hidden'; l.g.style.display = 'none'; } continue; }
       if (l.on !== 1) { l.on = 1; l.el.style.visibility = 'visible'; l.g.style.display = ''; }
@@ -124,26 +129,35 @@ async function start() {
     }
   }
   const hidden = y => (y >= flow.a + vh * .3 && y + vh <= flow.b - vh * .3) || y >= faq.a + vh * .25;
+  /* свет меняем только у фона и шапки: переменная на всей странице заставляла браузер пересчитывать стили каждого элемента в каждом кадре */
+  let lit = -1;
+  function paint(L, y) {
+    const v = Math.round(L * 250) / 250; if (v !== lit) { lit = v; glow.style.opacity = v; head.style.setProperty('--light', v); }
+    if (lt !== L > .5) { for (const s of secs) s.el.classList.toggle('near', y > s.a - vh * 1.2 && y < s.a + s.ph + vh * .2); root.classList.toggle('lt', lt = L > .5); }
+  }
   function tick(now) {
     if (stop) return; requestAnimationFrame(tick);
+    if (redo) { redo = false; measure(); }
     const dt = Math.min(.1, (now - last) / 1000 || .016), y = scrollY; last = now;
-    if (hidden(y)) { if (!off) { off = true; labs.forEach(l => { l.on = 0; l.el.style.visibility = 'hidden'; l.g.style.display = 'none'; }); } const L = y < faq.a ? 1 : 0; if (lt !== !!L) root.style.setProperty('--light', L); if (lt !== !!L) root.classList.toggle('lt', lt = !!L); return; }
-    const goal = target(y); goal.az += Math.sin(now / 2600) * .07;
-    cur = !cur || off ? goal : approach(cur, goal, 1 - Math.exp(-dt * 13)); off = false;
+    if (hidden(y)) { if (!off) { off = true; labs.forEach(l => { l.on = l.s = 0; l.el.style.visibility = 'hidden'; l.g.style.display = 'none'; }); } const L = y < faq.a ? 1 : 0; if (lt !== !!L) paint(L, y); return; }
+    /* фигура едет за прокруткой на мягкой пружине: разгоняется и докатывается. Сама страница прокручивается как обычно */
+    if (off || !cur) { ys = y; yv = 0; } else { const w = 8, e = Math.exp(-w * dt), d = ys - y, q = (yv + w * d) * dt; yv = (yv - w * q) * e; ys = clamp(y + (d + q) * e, y - vh * 1.5, y + vh * 1.5); }
+    const goal = target(ys); goal.az += Math.sin(now / 2600) * .07;
+    cur = !cur || off ? goal : approach(cur, goal, 1 - Math.exp(-dt * 14)); off = false;
     const fr = frameOf(rig, W3, cur, pick, W, H, now / 1000); E.draw({ ...fr, dpr });
-    root.style.setProperty('--light', cur.light.toFixed(3)); if (lt !== cur.light > .5) root.classList.toggle('lt', lt = cur.light > .5);
-    texts(y); labels(fr, y);
+    paint(cur.light, y); const k = 1 - Math.exp(-dt * 11); texts(y, k); labels(fr, y, ys, k);
     /* слабый телефон: снижаем чёткость, а не плавность. Если не помогло (режим энергосбережения держит 30 кадров), возвращаем */
     if (++frames > 20 && dt < .09) {
       slow = slow ? slow * .94 + dt * .06 : dt;
-      if (frames === 81 && tries && tries < 9 && slow > was * .88) { cap = cap0; tries = 9; measure(); }
-      else if (frames > 81 && tries < 9 && slow > .021 && cap > .9) { was = slow; cap = Math.max(.9, cap * .8); tries++; frames = 0; slow = 0; measure(); }
+      if (frames === 81 && tries && tries < 9 && slow > was * .88) { cap = cap0; tries = 9; redo = true; }
+      else if (frames > 81 && tries < 9 && slow > .021 && cap > .9) { was = slow; cap = Math.max(.9, cap * .8); tries++; frames = 0; slow = 0; redo = true; }
     }
   }
   /* пока человек не выбрал сам, первый экран показывает, что точки переключаются */
   setInterval(() => { if (!touched && !document.hidden && scrollY < 8 && !busy()) { const k = Object.keys(T); setPick(k[(k.indexOf(pick) + 1) % 3]); } }, 3200);
   onPick = measure; let rt; const later = () => { clearTimeout(rt); rt = setTimeout(measure, 60); };
-  addEventListener('resize', later); document.fonts?.ready.then(measure); addEventListener('load', measure); new ResizeObserver(later).observe($('main'));
+  /* адресная строка на телефоне меняет только высоту окна: пересчёт ей не нужен */
+  addEventListener('resize', () => { if (root.clientWidth !== W || canvas.clientHeight !== H || (probe.clientHeight || innerHeight) !== vh) later(); }); document.fonts?.ready.then(measure); addEventListener('load', measure); new ResizeObserver(later).observe($('main'));
   measure(); setPick(pick); requestAnimationFrame(t => { tick(t); root.classList.add('ready'); });
 }
 start().catch(e => { console.error('3D', e); flat(); });
